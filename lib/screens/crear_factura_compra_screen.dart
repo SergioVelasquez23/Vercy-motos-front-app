@@ -973,13 +973,13 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: _pagadoDesdeCaja
-                ? Colors.green.withOpacity(0.15)
-                : Colors.orange.withOpacity(0.1),
+                ? AppTheme.primary.withOpacity(0.15)
+                : AppTheme.secondary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: _pagadoDesdeCaja
-                  ? Colors.green.withOpacity(0.5)
-                  : Colors.orange.withOpacity(0.3),
+                  ? AppTheme.primary.withOpacity(0.5)
+                  : AppTheme.secondary.withOpacity(0.3),
               width: 2,
             ),
           ),
@@ -987,7 +987,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             children: [
               Icon(
                 _pagadoDesdeCaja ? Icons.check_circle : Icons.warning_amber,
-                color: _pagadoDesdeCaja ? Colors.green : Colors.orange,
+                color: _pagadoDesdeCaja ? AppTheme.primary : AppTheme.secondary,
                 size: 28,
               ),
               SizedBox(width: 12),
@@ -998,7 +998,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     Text(
                       'Pagado desde Caja',
                       style: TextStyle(
-                        color: _pagadoDesdeCaja ? Colors.green : Colors.orange,
+                        color: _pagadoDesdeCaja ? AppTheme.primary : AppTheme.secondary,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -1010,8 +1010,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           : 'Esta compra NO afectara el flujo de caja del dia',
                       style: TextStyle(
                         color: _pagadoDesdeCaja
-                            ? Colors.green.shade300
-                            : Colors.orange.shade300,
+                            ? AppTheme.primaryLight
+                            : AppTheme.secondary.withValues(alpha: 0.85),
                         fontSize: 12,
                       ),
                     ),
@@ -1027,10 +1027,10 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     if (value && _esCredito) _origenCompra = 'Contado';
                   });
                 },
-                activeColor: Colors.green,
-                activeTrackColor: Colors.green.withOpacity(0.3),
-                inactiveThumbColor: Colors.orange,
-                inactiveTrackColor: Colors.orange.withOpacity(0.3),
+                activeColor: AppTheme.primary,
+                activeTrackColor: AppTheme.primary.withOpacity(0.3),
+                inactiveThumbColor: AppTheme.secondary,
+                inactiveTrackColor: AppTheme.secondary.withOpacity(0.3),
               ),
             ],
           ),
@@ -1066,13 +1066,13 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: _esCredito
-                  ? Colors.orange.withOpacity(0.12)
-                  : Colors.blue.withOpacity(0.1),
+                  ? AppTheme.secondary.withOpacity(0.12)
+                  : AppTheme.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: _esCredito
-                    ? Colors.orange.withOpacity(0.4)
-                    : Colors.blue.withOpacity(0.3),
+                    ? AppTheme.secondary.withOpacity(0.4)
+                    : AppTheme.primary.withOpacity(0.3),
                 width: 1,
               ),
             ),
@@ -1083,8 +1083,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   'Origen de la Compra',
                   style: TextStyle(
                     color: _esCredito
-                        ? Colors.orange.shade300
-                        : Colors.blue.shade300,
+                        ? AppTheme.secondary.withValues(alpha: 0.85)
+                        : AppTheme.primaryLight,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -1126,7 +1126,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     children: [
                       Icon(
                         Icons.event_available,
-                        color: Colors.orange.shade300,
+                        color: AppTheme.secondary.withValues(alpha: 0.85),
                         size: 18,
                       ),
                       SizedBox(width: 8),
@@ -1136,7 +1136,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           'Vence el ${_formatearFechaISO(_fechaVencimiento)} '
                           '(edita el campo "Vencimiento" de arriba).',
                           style: TextStyle(
-                            color: Colors.orange.shade200,
+                            color: AppTheme.secondary.withValues(alpha: 0.85),
                             fontSize: 12,
                           ),
                         ),
@@ -1152,8 +1152,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                       style: TextStyle(fontSize: 12),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.orange.shade200,
-                      side: BorderSide(color: Colors.orange.withOpacity(0.5)),
+                      foregroundColor: AppTheme.secondary.withValues(alpha: 0.85),
+                      side: BorderSide(color: AppTheme.secondary.withOpacity(0.5)),
                     ),
                   ),
                 ],
