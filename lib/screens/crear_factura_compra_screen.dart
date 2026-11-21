@@ -2104,7 +2104,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         Expanded(
                           flex: 2,
                           child: Text(
-                            item.ingredienteNombre,
+                            item.productoNombre,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 13,
@@ -2354,8 +2354,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         : 0.0;
 
     final item = ItemFacturaCompra(
-      ingredienteId: _productoSeleccionado!.id ?? '',
-      ingredienteNombre: _productoSeleccionado!.nombre,
+      productoId: _productoSeleccionado!.id ?? '',
+      productoNombre: _productoSeleccionado!.nombre,
       cantidad: cantidad,
       unidad: 'UND',
       precioUnitario: precioUnitario,
@@ -2628,8 +2628,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         if (subtotalCalculado != item.subtotal) {
           // Crear una nueva instancia con el subtotal correcto
           return ItemFacturaCompra(
-            ingredienteId: item.ingredienteId,
-            ingredienteNombre: item.ingredienteNombre,
+            productoId: item.productoId,
+            productoNombre: item.productoNombre,
             cantidad: item.cantidad,
             unidad: item.unidad,
             precioUnitario: item.precioUnitario,
@@ -2831,15 +2831,15 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
           // Buscar el producto en la lista de productos disponibles
           Producto? producto;
           try {
-            producto = _productos.firstWhere((p) => p.id == item.ingredienteId);
+            producto = _productos.firstWhere((p) => p.id == item.productoId);
           } catch (e) {
             producto = null;
           }
 
           // Log del valor que se va a enviar
           appLog(
-            '[ACTUALIZAR COSTO] Producto: "+item.ingredienteNombre+" (ID: ' +
-                item.ingredienteId +
+            '[ACTUALIZAR COSTO] Producto: "+item.productoNombre+" (ID: ' +
+                item.productoId +
                 ") - Costo a enviar: " +
                 item.precioUnitario.toString(),
           );
@@ -2848,7 +2848,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             // Validar que el costo sea mayor a 0 antes de actualizar
             if (item.precioUnitario > 0) {
               await _productoService.actualizarCostoProducto(
-                item.ingredienteId,
+                item.productoId,
                 item.precioUnitario,
                 precioActual: producto.precio,
               );

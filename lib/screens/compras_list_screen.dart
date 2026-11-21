@@ -86,7 +86,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
         // Filtro por producto comprado (busca en el nombre de cada item de la compra)
         final matchProducto =
             _filtroProductoController.text.isEmpty ||
-            compra.items.any((item) => item.ingredienteNombre
+            compra.items.any((item) => item.productoNombre
                 .toLowerCase()
                 .contains(_filtroProductoController.text.toLowerCase()));
 

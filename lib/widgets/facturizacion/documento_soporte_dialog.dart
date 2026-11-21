@@ -454,8 +454,8 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
       final base = item.subtotal - item.valorDescuento;
       final lineMap = <String, dynamic>{
         'line_number': (idx + 1).toString(),
-        'description': item.ingredienteNombre.isNotEmpty ? item.ingredienteNombre : 'Producto',
-        'code': item.ingredienteId.isNotEmpty ? item.ingredienteId : 'PROD${idx + 1}',
+        'description': item.productoNombre.isNotEmpty ? item.productoNombre : 'Producto',
+        'code': item.productoId.isNotEmpty ? item.productoId : 'PROD${idx + 1}',
         'invoiced_quantity': item.cantidad.toStringAsFixed(0),
         'base_quantity': item.cantidad.toStringAsFixed(0),
         'quantity_units_id': '1093',
@@ -742,7 +742,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(item.ingredienteNombre, style: TextStyle(fontSize: 12, color: cs.onSurface), overflow: TextOverflow.ellipsis),
+                      child: Text(item.productoNombre, style: TextStyle(fontSize: 12, color: cs.onSurface), overflow: TextOverflow.ellipsis),
                     ),
                     Text(
                       '${item.cantidad.toStringAsFixed(0)} × ${fmt.format(item.precioUnitario)}',

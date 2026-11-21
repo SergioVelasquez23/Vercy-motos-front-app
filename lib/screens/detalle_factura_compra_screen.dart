@@ -162,7 +162,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
                 margin: EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: Text(
-                    item.ingredienteNombre,
+                    item.productoNombre,
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   ),
                   subtitle: Text(

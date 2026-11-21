@@ -113,13 +113,7 @@ class FacturaCompra {
 
   factory FacturaCompra.fromJson(Map<String, dynamic> json) {
     // Primero extraemos los items para poder calcular el total
-    final items =
-        (json['itemsIngredientes']
-                as List<dynamic>?) // Backend usa 'itemsIngredientes'
-            ?.map((item) => ItemFacturaCompra.fromJson(item))
-            .toList() ??
-        (json['items']
-                as List<dynamic>?) // Fallback a 'items' por compatibilidad
+    final items = (json['items'] as List<dynamic>?)
             ?.map((item) => ItemFacturaCompra.fromJson(item))
             .toList() ??
         [];
@@ -264,9 +258,7 @@ class FacturaCompra {
       'total': finalTotal, // Usar el total final calculado
       'pagadoDesdeCaja': pagadoDesdeCaja,
       if (tipoCaja != null) 'tipoCaja': tipoCaja,
-      'itemsIngredientes': itemsJsonList,
-      // ✅ NO enviar 'items' duplicado - el backend procesa ambos arrays causando doble stock
-      'items': [],
+      'items': itemsJsonList,
       'medioPago': 'Efectivo',
       // Origen de la compra (lo usa el backend para decidir si es a crédito y
       // generar la cuenta por pagar). 'formaPago' se mantiene por compatibilidad.
@@ -301,8 +293,8 @@ class FacturaCompra {
 }
 
 class ItemFacturaCompra {
-  final String ingredienteId;
-  final String ingredienteNombre;
+  final String productoId;
+  final String productoNombre;
   final double cantidad;
   final String unidad;
   final double precioUnitario;
@@ -321,8 +313,8 @@ class ItemFacturaCompra {
   final double cantidadBodega; // Cantidad para bodega (solo para PARTE Y PARTE)
 
   ItemFacturaCompra({
-    required this.ingredienteId,
-    required this.ingredienteNombre,
+    required this.productoId,
+    required this.productoNombre,
     required this.cantidad,
     required this.unidad,
     required this.precioUnitario,
@@ -338,16 +330,10 @@ class ItemFacturaCompra {
 
   factory ItemFacturaCompra.fromJson(Map<String, dynamic> json) {
     return ItemFacturaCompra(
-      // ⚠️ El backend usa dos formatos distintos según el endpoint:
-      // - Al CREAR (POST), el controller espera 'ingredienteId'/'ingredienteNombre'
-      //   (protocolo propio, ver CompraController.crearItemIngrediente).
-      // - Al LEER (GET), Jackson serializa el modelo real ItemFactura/LineaDetalle,
-      //   que usa 'productoId'/'productoNombre'/'subtotalItem'. Si solo se busca el
-      //   primer nombre, al editar una compra ya guardada el nombre queda vacío y
-      //   el subtotal en $0.
-      ingredienteId: (json['ingredienteId'] ?? json['productoId'] ?? '').toString(),
-      ingredienteNombre:
-          (json['ingredienteNombre'] ?? json['productoNombre'] ?? '').toString(),
+      // Al crear (POST) y al leer (GET) el backend usa 'productoId'/'productoNombre'; el subtotal
+      // puede venir como 'precioTotal', 'subtotal' o 'subtotalItem'.
+      productoId: (json['productoId'] ?? '').toString(),
+      productoNombre: (json['productoNombre'] ?? '').toString(),
       cantidad: (json['cantidad'] ?? 0).toDouble(),
       unidad: (json['unidad'] ?? '').toString(),
       precioUnitario: (json['precioUnitario'] ?? 0).toDouble(),
@@ -404,8 +390,8 @@ class ItemFacturaCompra {
         : validCantidad * validPrecioUnitario;
 
     return {
-      'ingredienteId': ingredienteId,
-      'ingredienteNombre': ingredienteNombre,
+      'productoId': productoId,
+      'productoNombre': productoNombre,
       'cantidad': validCantidad,
       'unidad': unidad,
       'precioUnitario': validPrecioUnitario,

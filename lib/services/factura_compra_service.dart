@@ -302,14 +302,14 @@ class FacturaCompraService {
       final facturaJson = facturaCompra.toJson();
 
       // Verificar que los items estén presentes en el JSON
-      var itemsIngredientes = facturaJson['itemsIngredientes'] as List<dynamic>;
-      if (itemsIngredientes.isEmpty && facturaCompra.items.isNotEmpty) {
+      var itemsEnviados = facturaJson['items'] as List<dynamic>;
+      if (itemsEnviados.isEmpty && facturaCompra.items.isNotEmpty) {
         // Intentar reconstruir los items manualmente
-        facturaJson['itemsIngredientes'] = facturaCompra.items
+        facturaJson['items'] = facturaCompra.items
             .map(
               (item) => {
-                'ingredienteId': item.ingredienteId,
-                'ingredienteNombre': item.ingredienteNombre,
+                'productoId': item.productoId,
+                'productoNombre': item.productoNombre,
                 'cantidad': item.cantidad,
                 'unidad': item.unidad,
                 'precioUnitario': item.precioUnitario,
@@ -371,14 +371,14 @@ class FacturaCompraService {
               
 
             // Validar que la factura tenga los items y el total correcto
-            if (facturaData!['itemsIngredientes'] is List &&
-                (facturaData['itemsIngredientes'] as List).isEmpty &&
-                facturaJson.containsKey('itemsIngredientes') &&
-                (facturaJson['itemsIngredientes'] as List).isNotEmpty) {
+            if (facturaData!['items'] is List &&
+                (facturaData['items'] as List).isEmpty &&
+                facturaJson.containsKey('items') &&
+                (facturaJson['items'] as List).isNotEmpty) {
                                   
               // Copiar los items enviados a la respuesta
-              facturaData['itemsIngredientes'] =
-                  facturaJson['itemsIngredientes'];
+              facturaData['items'] =
+                  facturaJson['items'];
               facturaData['total'] = calculatedTotal;
             }
 
@@ -701,7 +701,7 @@ class FacturaCompraService {
 
       if (response.statusCode == 204 || response.statusCode == 200) {
         // El backend maneja automáticamente:
-        // - Reversión de stock de productos/ingredientes
+        // - Reversión de stock de productos
         // - Reversión de dinero del cuadre de caja
         // - Registro en historial de ediciones
 
@@ -755,11 +755,11 @@ class FacturaCompraService {
     for (var item in factura.items) {
       try {
         final productoCompleto = await productoService.getProducto(
-          item.ingredienteId,
+          item.productoId,
         );
 
         if (productoCompleto == null) {
-          appLog('⚠️ Reversión: Producto no encontrado: ${item.ingredienteId}');
+          appLog('⚠️ Reversión: Producto no encontrado: ${item.productoId}');
           continue;
         }
 
@@ -798,9 +798,9 @@ class FacturaCompraService {
         }
 
         final movimiento = MovimientoInventario(
-          inventarioId: item.ingredienteId,
-          productoId: item.ingredienteId,
-          productoNombre: item.ingredienteNombre,
+          inventarioId: item.productoId,
+          productoId: item.productoId,
+          productoNombre: item.productoNombre,
           tipoMovimiento: 'Salida',
           motivo:
               'Reversión Compra - Factura ${factura.numeroFactura} ($destino)',
@@ -823,7 +823,7 @@ class FacturaCompraService {
           await inventarioService.registrarMovimiento(movimiento);
           movimientoExitoso = true;
           appLog(
-            '📝 Reversión registrada: ${item.ingredienteNombre} - $destino: '
+            '📝 Reversión registrada: ${item.productoNombre} - $destino: '
             '${(almacenActual + bodegaActual).toInt()} → ${(almacenNuevo + bodegaNuevo).toInt()}',
           );
         } catch (movError) {
@@ -855,7 +855,7 @@ class FacturaCompraService {
         }
       } catch (e) {
         appLog(
-          '⚠️ Error revirtiendo inventario para ${item.ingredienteNombre}: $e',
+          '⚠️ Error revirtiendo inventario para ${item.productoNombre}: $e',
         );
       }
     }

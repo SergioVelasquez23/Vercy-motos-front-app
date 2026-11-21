@@ -1218,8 +1218,8 @@ class _ImportarFacturaCompraPdfScreenState
         final valorImpuesto = subtotal * (porcentajeIva / 100);
 
         items.add(ItemFacturaCompra(
-          ingredienteId: productoId,
-          ingredienteNombre: productoNombre,
+          productoId: productoId,
+          productoNombre: productoNombre,
           cantidad: cantidad,
           unidad: 'UND',
           precioUnitario: costo,

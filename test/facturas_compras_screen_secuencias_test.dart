@@ -81,8 +81,8 @@ FacturaCompra _facturaDeEjemplo({
     estado: 'PROCESADA',
     items: [
       ItemFacturaCompra(
-        ingredienteId: 'p1',
-        ingredienteNombre: 'MOFLE MF NKD CROMADO',
+        productoId: 'p1',
+        productoNombre: 'MOFLE MF NKD CROMADO',
         cantidad: 1,
         unidad: 'UND',
         precioUnitario: 80000,

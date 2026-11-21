@@ -34,8 +34,8 @@ void main() {
   testWidgets('sin descuentos ni retenciones, TOTAL = subtotal + impuesto', (tester) async {
     final items = [
       ItemFacturaCompra(
-        ingredienteId: 'i1',
-        ingredienteNombre: 'Aceite',
+        productoId: 'i1',
+        productoNombre: 'Aceite',
         cantidad: 1,
         unidad: 'UND',
         precioUnitario: 100000,
@@ -56,8 +56,8 @@ void main() {
   testWidgets('con descuento de producto, descuento general en valor, y retenciones, calcula el TOTAL correcto', (tester) async {
     final items = [
       ItemFacturaCompra(
-        ingredienteId: 'i1',
-        ingredienteNombre: 'Aceite',
+        productoId: 'i1',
+        productoNombre: 'Aceite',
         cantidad: 1,
         unidad: 'UND',
         precioUnitario: 100000,
@@ -85,8 +85,8 @@ void main() {
   testWidgets('con descuento general en porcentaje, se calcula sobre el subtotal (no sobre la base ya descontada)', (tester) async {
     final items = [
       ItemFacturaCompra(
-        ingredienteId: 'i1',
-        ingredienteNombre: 'Aceite',
+        productoId: 'i1',
+        productoNombre: 'Aceite',
         cantidad: 1,
         unidad: 'UND',
         precioUnitario: 200000,
