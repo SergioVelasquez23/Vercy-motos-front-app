@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../models/factura_compra.dart';
 import '../models/factura_compra_pdf_preview.dart';
-import '../models/ingrediente.dart';
 import '../models/movimiento_inventario.dart';
 import 'producto_service.dart';
 import 'inventario_service.dart';
@@ -231,75 +230,6 @@ class FacturaCompraService {
       }
     } catch (e) {
       wrapOrThrow(e, context: 'Error al generar número de factura');
-    }
-  }
-
-  Future<List<Ingrediente>> getIngredientesDisponibles() async {
-    try {
-        
-      final response = await http.get(
-        Uri.parse('$baseUrl/ingredientes'),
-        headers: await headers,
-      ).timeout(_timeout);
-
-      if (response.statusCode == 200) {
-        final responseBody = response.body;
-        if (responseBody.isEmpty) {
-            
-          return [];
-        }
-
-        final dynamic jsonData = json.decode(responseBody);
-          
-
-        List<dynamic> dataList;
-
-        // Manejar diferentes tipos de respuesta del servidor
-        if (jsonData is List) {
-          // Si el servidor devuelve directamente una lista
-          dataList = jsonData;
-        } else if (jsonData is Map<String, dynamic>) {
-          // Si el servidor devuelve un objeto con campo 'data'
-          if (jsonData.containsKey('data')) {
-            final data = jsonData['data'];
-            if (data is List) {
-              dataList = data;
-                             } else {
-              throw Exception(
-                'El campo data de ingredientes no contiene una lista válida',
-              );
-            }
-          } else {
-              
-            throw Exception(
-              'Respuesta de ingredientes no tiene el formato esperado',
-            );
-          }
-        } else {
-          throw Exception('Formato de respuesta de ingredientes no válido');
-        }
-
-        // Convertir la lista a objetos Ingrediente
-        final ingredientes = <Ingrediente>[];
-        for (int i = 0; i < dataList.length; i++) {
-          try {
-            final ingredienteJson = dataList[i];
-            if (ingredienteJson is Map<String, dynamic>) {
-              ingredientes.add(Ingrediente.fromJson(ingredienteJson));
-            } else {
-                             }
-          } catch (e) {
-              
-          }
-        }
-
-          
-        return ingredientes;
-      } else {
-        throwBackendError(response.body, response.statusCode, prefix: 'Error al cargar ingredientes');
-      }
-    } catch (e) {
-      wrapOrThrow(e, context: 'Error al cargar ingredientes');
     }
   }
 
