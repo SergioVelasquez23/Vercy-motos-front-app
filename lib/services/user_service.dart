@@ -176,8 +176,9 @@ class UserService {
     }
   }
 
-  // Eliminar usuario
-  Future<bool> deleteUser(String id) async {
+  // Eliminar usuario. El backend lo DESACTIVA (no borra el registro) y exige rol ADMIN/SUPERADMIN;
+  // si falla se lanza el error para que la pantalla lo muestre en vez de dar el éxito por hecho.
+  Future<void> deleteUser(String id) async {
     try {
       final token = await _getToken();
       if (token == null) {
@@ -190,9 +191,33 @@ class UserService {
           'Authorization': 'Bearer $token',
         },
       ).timeout(_timeout);
-      return response.statusCode == 204 || response.statusCode == 200;
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throwBackendError(response.body, response.statusCode, prefix: 'No se pudo eliminar el usuario');
+      }
     } catch (e) {
       wrapOrThrow(e, context: 'Error al eliminar usuario');
+    }
+  }
+
+  // Reactivar un usuario desactivado (PUT /api/users/{id}/reactivar, solo ADMIN/SUPERADMIN).
+  Future<void> reactivateUser(String id) async {
+    try {
+      final token = await _getToken();
+      if (token == null) {
+        throw Exception('Token no encontrado');
+      }
+      final response = await http.put(
+        Uri.parse('$baseUrl/api/users/$id/reactivar'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      ).timeout(_timeout);
+      if (response.statusCode != 200) {
+        throwBackendError(response.body, response.statusCode, prefix: 'No se pudo reactivar el usuario');
+      }
+    } catch (e) {
+      wrapOrThrow(e, context: 'Error al reactivar usuario');
     }
   }
 
