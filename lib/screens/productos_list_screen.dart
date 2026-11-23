@@ -101,7 +101,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
     if (productosCache != null && productosCache.isNotEmpty) {
       setState(() {
         _productos = List.from(productosCache);
-        _aplicarFiltros();
+        _aplicarFiltros(conservarPagina: true);
       });
     }
   }
@@ -128,7 +128,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
       setState(() {
         _productos = productos;
         _categorias = categorias;
-        _aplicarFiltros();
+        _aplicarFiltros(conservarPagina: true);
       });
     } catch (e) {
       showErrorSnackBar(context, 'Error al cargar datos: ${errorMessage(e)}');
@@ -137,7 +137,9 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
     }
   }
 
-  void _aplicarFiltros() {
+  // [conservarPagina]: true al editar, eliminar o refrescar datos (se queda en la página en la que estaba);
+  // false (por defecto) cuando cambia un filtro o se crea un producto (vuelve a la primera).
+  void _aplicarFiltros({bool conservarPagina = false}) {
     setState(() {
       _productosFiltrados = _productos.where((producto) {
         // Filtro por código
@@ -174,7 +176,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
       // Ordenar por nombre
       _productosFiltrados.sort((a, b) => a.nombre.compareTo(b.nombre));
-      resetPagina();
+      if (!conservarPagina) resetPagina();
     });
   }
 
@@ -2190,7 +2192,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
             final index = _productos.indexWhere((p) => p.id == producto.id);
             if (index != -1) {
               _productos[index] = productoActualizado;
-              _aplicarFiltros();
+              _aplicarFiltros(conservarPagina: true);
             }
           });
         }

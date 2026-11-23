@@ -50,6 +50,9 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
   final ImageService _imageService = ImageService();
   final ProductoService _productoService = ProductoService();
   final TextEditingController _searchController = TextEditingController();
+  // Último texto de búsqueda aplicado: el controlador también avisa cuando solo cambia el foco o la
+  // selección (por ejemplo al cerrar el diálogo de editar o eliminar), y eso no debe mover de página.
+  String _ultimaBusqueda = '';
   String? _selectedCategoriaId;
   int _paginaActual = 0;
   int _itemsPorPagina = 20; // Paginación en memoria (frontend)
@@ -213,6 +216,9 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
   }
 
   void _onSearchChanged() {
+    final texto = _searchController.text;
+    if (texto == _ultimaBusqueda) return; // solo foco o selección: se queda en la página actual
+    _ultimaBusqueda = texto;
     setState(() {
       _paginaActual = 0; // Resetear a primera página al buscar
       _aplicarFiltrosYPaginacion();
