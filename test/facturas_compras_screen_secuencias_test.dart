@@ -1,15 +1,10 @@
 // Tests de secuencias "raras" de usuario sobre FacturasComprasScreen,
 // mismo enfoque que facturacion_screen_secuencias_test.dart: confirmar que
-// una sola accion del usuario (eliminar una factura de compra) no dispara
-// la misma peticion de reversion de inventario mas de una vez.
+// una sola accion del usuario (eliminar una factura de compra) envia una sola
+// peticion de eliminacion, incluso con doble-tap.
 //
-// Bug real encontrado en la revision: el boton "Eliminar" de cada factura
-// (y el boton "Eliminar" del dialogo de confirmacion) no tenian ningun guard
-// contra doble-tap. Como el flujo ejecuta revertirInventarioCompra() y LUEGO
-// eliminarFacturaCompra() en secuencia, un doble-tap real podia revertir el
-// inventario dos veces para la misma compra, aunque el segundo intento de
-// eliminar la factura en el backend fallara (error capturado, pero el stock
-// ya habia sido devuelto de mas).
+// El stock lo revierte SOLO el backend al eliminar la compra. Antes la pantalla
+// tambien lo revertia desde el front y se restaba dos veces.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vercy_motos/models/factura_compra.dart';
@@ -25,7 +20,6 @@ class FakeFacturaCompraService extends FacturaCompraService {
   final List<FacturaCompra> facturasIniciales;
 
   int getFacturasCallCount = 0;
-  int revertirInventarioCallCount = 0;
   int eliminarFacturaCallCount = 0;
   final List<String> idsEliminados = [];
 
@@ -47,12 +41,6 @@ class FakeFacturaCompraService extends FacturaCompraService {
   Future<List<FacturaCompra>> getFacturasCompras() async {
     getFacturasCallCount++;
     return List.from(facturasIniciales);
-  }
-
-  @override
-  Future<void> revertirInventarioCompra(FacturaCompra factura) async {
-    revertirInventarioCallCount++;
-    await _simularLatencia();
   }
 
   @override
@@ -155,12 +143,6 @@ void main() {
       await tester.tap(botonEliminarDelDialogo(), warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      expect(
-        fake.revertirInventarioCallCount,
-        1,
-        reason: 'un doble-tap no debe revertir el inventario dos veces para '
-            'la misma compra eliminada',
-      );
       expect(fake.eliminarFacturaCallCount, 1);
       expect(fake.idsEliminados, ['factura-1']);
     },
@@ -176,7 +158,6 @@ void main() {
       await tester.tap(botonEliminarDelDialogo(), warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
-      expect(fake.revertirInventarioCallCount, 1);
       expect(fake.eliminarFacturaCallCount, 1);
       // _cargarFacturas() se llama una vez al montar y otra vez al refrescar
       // despues de eliminar exitosamente.
@@ -194,13 +175,12 @@ void main() {
       await tester.tap(find.text('Cancelar'), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      expect(fake.revertirInventarioCallCount, 0);
       expect(fake.eliminarFacturaCallCount, 0);
     },
   );
 
   testWidgets(
-    'si eliminarFacturaCompra falla DESPUES de revertir el inventario, el error se muestra y no se propaga sin capturar',
+    'si eliminarFacturaCompra falla, el error se muestra y no se propaga sin capturar',
     (tester) async {
       final fake = await montarPantalla(
         tester,
@@ -212,12 +192,6 @@ void main() {
       await tester.tap(botonEliminarDelDialogo(), warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
-      // El inventario SI se revierte (pasa primero en el codigo) aunque
-      // eliminarFacturaCompra falle justo despues - riesgo real documentado
-      // en el reporte: el stock quedo revertido pero la factura sigue
-      // existiendo en el backend (estado inconsistente), no es algo que este
-      // test deba "arreglar".
-      expect(fake.revertirInventarioCallCount, 1);
       expect(fake.eliminarFacturaCallCount, 1);
       expect(
         tester.takeException(),
