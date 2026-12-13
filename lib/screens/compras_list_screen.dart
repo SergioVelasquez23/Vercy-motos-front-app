@@ -752,9 +752,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
     if (result != null) {
       setState(() => _isLoading = true);
       try {
-        // Revertir inventario ANTES de eliminar la factura
-        await _facturaCompraService.revertirInventarioCompra(compra);
-
+        // El stock lo revierte el backend al eliminar: hacerlo también aquí lo restaba dos veces.
         final resultado = await _facturaCompraService.eliminarFacturaCompra(
           compra.id!,
           motivoEliminacion: result.isNotEmpty ? result : null,
