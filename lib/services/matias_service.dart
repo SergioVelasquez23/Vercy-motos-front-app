@@ -8,6 +8,13 @@ import '../utils/payment_mapping.dart' as payment_mapping;
 import 'base_api_service.dart';
 import '../config/constants.dart';
 
+/// `city_id` de Matías para Manizales (ciudad del negocio). El id de Matías NO es el código DIAN del municipio:
+/// 836 es Dosquebradas, 319 es Manizales, 149 Bogotá (catálogo `GET /api/ubl2.1/cities`).
+///
+/// El documento POS se manda a Matías con el `customer` que arma este archivo, sin pasar por el backend que traduce
+/// la ciudad por nombre (la factura normal sí), así que aquí se usa la ciudad del negocio. Antes era '836' para todos.
+const String kMatiasCiudadPorDefecto = '319';
+
 /// Servicio para integración con API de Facturación Matias
 /// Cubre: Facturas, Nota Crédito, Nota Débito, Doc. Soporte,
 ///        Nota Ajuste DS, POS Electrónico, Nómina y ajustes.
@@ -579,7 +586,7 @@ class MatiasService {
       'tax_level_id': 5, // TODO: leer responsableIVA del cliente
       'company_name': nombreCliente,
       'dni': (nit?.isNotEmpty == true) ? nit : '222222222222',
-      'city_id': '836', // TODO: agregar campo cityId al modelo Cliente
+      'city_id': kMatiasCiudadPorDefecto,
       'country_id': '45',
       'address': direccion.isNotEmpty ? direccion : 'Sin dirección',
       'postal_code': '000000',
@@ -598,7 +605,7 @@ class MatiasService {
       'tax_level_id': 5,
       'company_name': 'Consumidor Final',
       'dni': '222222222222', // DNI estándar DIAN para consumidor final
-      'city_id': '836',
+      'city_id': kMatiasCiudadPorDefecto,
       'country_id': '45',
       'address': 'Sin dirección',
       'postal_code': '000000',
