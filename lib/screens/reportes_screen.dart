@@ -1007,12 +1007,6 @@ class _ReportesScreenState extends State<ReportesScreen>
                     value: 'No disponible',
                     icon: Icons.calendar_today,
                   ),
-            _buildSummaryCard(
-              title: 'Total pedidos',
-              value:
-                  'Cargando...', // Este valor se debería obtener de un endpoint
-              icon: Icons.receipt_long,
-            ),
           ],
         ),
         SizedBox(height: 20),
@@ -1837,7 +1831,10 @@ class _ReportesScreenState extends State<ReportesScreen>
           SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => context.push('/rentabilidad'),
-            style: ElevatedButton.styleFrom(backgroundColor: primary),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
+            ),
             child: Text('Abrir Rentabilidad'),
           ),
         ],

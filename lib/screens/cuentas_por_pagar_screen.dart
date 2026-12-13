@@ -363,6 +363,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
       },
       backgroundColor: Theme.of(context).colorScheme.surface,
       selectedColor: Colors.white,
+      labelStyle: isSelected ? const TextStyle(color: Colors.black87) : null,
       checkmarkColor: AppTheme.warning,
     );
   }

@@ -327,6 +327,9 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                           },
                           backgroundColor: Theme.of(context).colorScheme.surface,
                           selectedColor: Colors.white,
+                          labelStyle: soloActivos
+                              ? const TextStyle(color: Colors.black87)
+                              : null,
                           checkmarkColor: AppTheme.primary,
                         ),
                         const SizedBox(width: 8),
@@ -384,6 +387,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
       },
       backgroundColor: Theme.of(context).colorScheme.surface,
       selectedColor: Colors.white,
+      labelStyle: isSelected ? const TextStyle(color: Colors.black87) : null,
       checkmarkColor: AppTheme.primary,
     );
   }
