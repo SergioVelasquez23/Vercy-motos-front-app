@@ -8,6 +8,7 @@ import '../services/proveedor_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_utils.dart';
 import '../utils/logger.dart';
+import '../widgets/caja/pagar_desde_caja.dart';
 import '../widgets/common/screen_header.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
@@ -106,6 +107,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
 
   Future<void> _registrarPago(CuentaPorPagar cuenta) async {
     final TextEditingController montoController = TextEditingController();
+    var desdeCaja = false;
 
     final result = await showDialog<double>(
       context: context,
@@ -146,6 +148,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
               ),
               autofocus: true,
             ),
+            PagarDesdeCajaCheckbox(onChanged: (v) => desdeCaja = v),
           ],
         ),
         actions: [
@@ -173,12 +176,24 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
       ),
     );
 
-    if (result != null) {
-      await _procesarPago(cuenta, result);
+    if (result == null || !mounted) return;
+    String? caja;
+    if (desdeCaja) {
+      caja = await showEleccionCajaDialog(
+        context,
+        titulo: '¿De qué caja salió el dinero?',
+        detalle: 'El pago se restará del efectivo de esa caja.',
+      );
+      if (caja == null) return;
     }
+    await _procesarPago(cuenta, result, caja);
   }
 
-  Future<void> _procesarPago(CuentaPorPagar cuenta, double monto) async {
+  Future<void> _procesarPago(
+    CuentaPorPagar cuenta,
+    double monto,
+    String? cajaDeOrigen,
+  ) async {
     try {
       appLog('🔵 [PAGO CxP] Iniciando registro de pago');
       appLog('📋 Cuenta ID: ${cuenta.id}');
@@ -190,6 +205,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
         cuentaId: cuenta.id!,
         montoPago: monto,
         observaciones: 'Pago registrado desde aplicación',
+        cajaDeOrigen: cajaDeOrigen,
       );
 
       appLog('📨 [PAGO CxP] Respuesta del backend:');

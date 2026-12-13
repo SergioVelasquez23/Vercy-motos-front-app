@@ -258,28 +258,6 @@ class ReportesService {
     }
   }
 
-  // Obtener ventas por categoría
-  Future<List<Map<String, dynamic>>> getVentasPorCategoria([
-    int limite = 5,
-  ]) async {
-    try {
-      final response = await _apiService.get<List<Map<String, dynamic>>>(
-        '/reportes/ventas-por-categoria?limite=$limite',
-        (json) => List<Map<String, dynamic>>.from(json),
-      );
-
-      if (response.isSuccess) {
-        return response.data ?? [];
-      } else {
-                   return [];
-      }
-    } catch (e) {
-        
-      // Si el endpoint no existe aún, podemos devolver datos simulados temporales
-      rethrow;
-    }
-  }
-
   // MÉTODOS ADICIONALES PARA CUADRE DE CAJA (si se necesitan en el futuro)
 
   // Obtener cuadre de caja del día

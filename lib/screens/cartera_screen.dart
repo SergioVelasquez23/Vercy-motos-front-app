@@ -65,10 +65,6 @@ class _CarteraScreenState extends State<CarteraScreen> {
           elevation: 0,
           actions: [
             IconButton(
-              icon: const Icon(Icons.notifications),
-              onPressed: () => context.push('/alertas'),
-            ),
-            IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: _cargarResumen,
             ),
@@ -361,15 +357,6 @@ class _CarteraScreenState extends State<CarteraScreen> {
                 Icons.schedule,
                 Colors.blue,
                 () => context.push('/gastos-programados'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildAccesoCard(
-                'Alertas',
-                Icons.notifications,
-                Colors.purple,
-                () => context.push('/alertas'),
               ),
             ),
           ],

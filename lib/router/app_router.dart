@@ -163,6 +163,8 @@ GoRouter buildAppRouter(UserProvider userProvider) => GoRouter(
         ),
         GoRoute(
           path: '/facturas-compras/detalle',
+          // Al recargar la página la compra ya no está en memoria: volver a la lista
+          redirect: (c, s) => s.extra is FacturaCompra ? null : '/facturas-compras',
           builder: (c, s) => DetalleFacturaCompraScreen(factura: s.extra as FacturaCompra),
         ),
         GoRoute(path: '/gastos', builder: (c, s) => GastosScreen(mostrarFormulario: true)),
