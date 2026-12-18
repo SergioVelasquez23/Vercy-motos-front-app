@@ -88,4 +88,40 @@ void main() {
       expect(_teclear(''), '');
     });
   });
+
+  group('Cupo de crédito y costo/precio del importador PDF', () {
+    test('el cupo precargado se lee igual al guardar', () {
+      for (final cupo in [0.0, 500000.0, 5000000.0, 12500000.0]) {
+        final texto = CurrencyUtils.formatForMilesInputAuto(cupo);
+        expect(CurrencyUtils.parseDecimal(texto), cupo, reason: '"$texto"');
+      }
+    });
+
+    test('un cupo escrito a mano con puntos de miles no se pierde', () {
+      // Antes: double.tryParse("5.000.000") = null -> el cupo quedaba en 0.
+      expect(double.tryParse('5.000.000'), isNull);
+      expect(CurrencyUtils.parseDecimal(_teclear('5000000')), 5000000);
+      expect(CurrencyUtils.parseDecimal('5.000.000'), 5000000);
+    });
+
+    test('costo del PDF (con decimales) se precarga y se lee igual', () {
+      for (final costo in [13460.0, 13460.5, 42500.0, 999.99, 1234567.89]) {
+        final texto = CurrencyUtils.formatForMilesInputAuto(costo);
+        expect(CurrencyUtils.parseDecimal(texto), costo, reason: '"$texto"');
+      }
+    });
+
+    test('precio de venta nuevo: "1.500" ya no pasa como 1,5', () {
+      // Validación del importador: el precio debe ser > 0 y razonable.
+      final nuevoPrecio = CurrencyUtils.parseDecimalOrNull(_teclear('1.500'));
+      expect(nuevoPrecio, 1500);
+      // Vacío = no cambia el precio actual.
+      expect(CurrencyUtils.parseDecimalOrNull(''), isNull);
+    });
+
+    test('sin precio escrito, el precio de venta cae al costo', () {
+      expect(CurrencyUtils.parseDecimalOrDefault('', 13460), 13460);
+      expect(CurrencyUtils.parseDecimalOrDefault(_teclear('18000'), 13460), 18000);
+    });
+  });
 }

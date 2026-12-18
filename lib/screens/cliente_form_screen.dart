@@ -6,6 +6,7 @@ import '../utils/submit_guard.dart';
 import '../services/colombia_location_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
+import '../utils/currency_utils.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/legal_texts.dart';
 import '../utils/snackbar_helper.dart';
@@ -171,7 +172,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
     // Comercial
     _condicionPago = c.condicionPago;
     _diasCreditoController.text = c.diasCredito.toString();
-    _cupoCreditoController.text = c.cupoCredito.toString();
+    _cupoCreditoController.text = CurrencyUtils.formatForMilesInputAuto(c.cupoCredito);
   }
 
   @override
@@ -856,6 +857,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                   prefixText: '\$ ',
                 ),
                 keyboardType: TextInputType.number,
+                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                 enabled: _condicionPago == 'credito',
               ),
             ),
@@ -1014,7 +1016,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
         regimenTributario: _regimenTributario,
         condicionPago: _condicionPago,
         diasCredito: int.tryParse(_diasCreditoController.text) ?? 0,
-        cupoCredito: double.tryParse(_cupoCreditoController.text) ?? 0,
+        cupoCredito: CurrencyUtils.parseDecimal(_cupoCreditoController.text),
         saldoActual: widget.cliente?.saldoActual ?? 0,
         estado: widget.cliente?.estado ?? 'activo',
         fechaCreacion: widget.cliente?.fechaCreacion ?? DateTime.now(),
