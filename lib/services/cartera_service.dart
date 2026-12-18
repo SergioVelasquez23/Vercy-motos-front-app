@@ -37,7 +37,10 @@ class CarteraService {
           return '$base. $detalle';
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      // El body no era JSON: se muestra solo el mensaje base.
+      appLog('⚠️ [CARTERA] No se pudo leer el detalle del error: $e');
+    }
     return base;
   }
 
@@ -969,7 +972,9 @@ class CarteraService {
         //   montoAbono: monto,
         //   saldoPendiente: 0,
         // );
-      } catch (_) {}
+      } catch (e) {
+        appLog('⚠️ [CARTERA] Alerta de pago CxP falló: $e');
+      }
     });
   }
 }
