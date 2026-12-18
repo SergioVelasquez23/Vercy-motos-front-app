@@ -120,6 +120,45 @@ class DocumentosCache {
     });
   }
 
+  /// El backend limita el tamaño de página a 200. Cuando se pide más (modo
+  /// "traer todo" al abrir un documento desde Informes) se recorren las
+  /// páginas hasta completar; si no, solo llegaban los 200 más recientes y los
+  /// pedidos más viejos "no existían".
+  static const int _maxPaginaBackend = 200;
+
+  Future<PaginaDocumentos> _traerPedidos({
+    required int page,
+    required int size,
+    required DateTime? desde,
+    required bool incluirLocales,
+  }) async {
+    if (size <= _maxPaginaBackend) {
+      return _pedidoService.getTodosDocumentosPagadosPagina(
+        page: page,
+        size: size,
+        desde: desde,
+        incluirLocales: incluirLocales,
+      );
+    }
+    final todos = <Pedido>[];
+    var total = 0;
+    var p = 0;
+    while (true) {
+      final r = await _pedidoService.getTodosDocumentosPagadosPagina(
+        page: p,
+        size: _maxPaginaBackend,
+        desde: desde,
+        incluirLocales: incluirLocales,
+      );
+      todos.addAll(r.items);
+      total = r.total;
+      if (!r.esPaginado) return PaginaDocumentos(todos, todos.length, false);
+      p++;
+      if (r.items.length < _maxPaginaBackend || todos.length >= total) break;
+    }
+    return PaginaDocumentos(todos, total, true);
+  }
+
   Future<void> _cargarDesdeRed({
     required int page,
     required int size,
@@ -135,14 +174,12 @@ class DocumentosCache {
         ? _facturaService.getFacturas()
         : Future.value(_facturas ?? const []);
 
-    final pedidosFuture = _pedidoService
-        .getTodosDocumentosPagadosPagina(
-          page: page,
-          size: size,
-          desde: desde,
-          incluirLocales: incluirLocales,
-        )
-        .catchError((Object e) {
+    final pedidosFuture = _traerPedidos(
+      page: page,
+      size: size,
+      desde: desde,
+      incluirLocales: incluirLocales,
+    ).catchError((Object e) {
       appLog('⚠️ DocumentosCache: fallo al cargar pedidos pagados: $e');
       return const PaginaDocumentos([], 0, false);
     });
