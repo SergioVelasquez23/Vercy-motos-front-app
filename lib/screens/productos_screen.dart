@@ -754,19 +754,19 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
 
     // PRECIOS OPCIONALES
     final precioVentaOpc1Controller = TextEditingController(
-      text: isEditing ? (producto.precioVentaOpc1?.toString() ?? '') : '',
+      text: isEditing ? CurrencyUtils.formatForMilesInputOrEmpty(producto.precioVentaOpc1) : '',
     );
     final precioVentaOpc2Controller = TextEditingController(
-      text: isEditing ? (producto.precioVentaOpc2?.toString() ?? '') : '',
+      text: isEditing ? CurrencyUtils.formatForMilesInputOrEmpty(producto.precioVentaOpc2) : '',
     );
     final precioVentaOpc3Controller = TextEditingController(
-      text: isEditing ? (producto.precioVentaOpc3?.toString() ?? '') : '',
+      text: isEditing ? CurrencyUtils.formatForMilesInputOrEmpty(producto.precioVentaOpc3) : '',
     );
     final precioVentaOpc4Controller = TextEditingController(
-      text: isEditing ? (producto.precioVentaOpc4?.toString() ?? '') : '',
+      text: isEditing ? CurrencyUtils.formatForMilesInputOrEmpty(producto.precioVentaOpc4) : '',
     );
     final precioVentaOpc5Controller = TextEditingController(
-      text: isEditing ? (producto.precioVentaOpc5?.toString() ?? '') : '',
+      text: isEditing ? CurrencyUtils.formatForMilesInputOrEmpty(producto.precioVentaOpc5) : '',
     );
 
     // CLASIFICACIÓN
@@ -1863,6 +1863,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 controller: precioVentaOpc1Controller,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                                 decoration: InputDecoration(
                                   labelText: 'Precio de Venta Opción 1',
                                   prefixText: '\$ ',
@@ -1879,6 +1880,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 controller: precioVentaOpc2Controller,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                                 decoration: InputDecoration(
                                   labelText: 'Precio de Venta Opción 2',
                                   prefixText: '\$ ',
@@ -1895,6 +1897,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 controller: precioVentaOpc3Controller,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                                 decoration: InputDecoration(
                                   labelText: 'Precio de Venta Opción 3',
                                   prefixText: '\$ ',
@@ -1911,6 +1914,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 controller: precioVentaOpc4Controller,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                                 decoration: InputDecoration(
                                   labelText: 'Precio de Venta Opción 4',
                                   prefixText: '\$ ',
@@ -1927,6 +1931,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 controller: precioVentaOpc5Controller,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                                 decoration: InputDecoration(
                                   labelText: 'Precio de Venta Opción 5',
                                   prefixText: '\$ ',
@@ -2582,21 +2587,11 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     ? nitProveedorController.text
                                     : null,
                                 // PRECIOS OPCIONALES
-                                precioVentaOpc1: double.tryParse(
-                                  precioVentaOpc1Controller.text,
-                                ),
-                                precioVentaOpc2: double.tryParse(
-                                  precioVentaOpc2Controller.text,
-                                ),
-                                precioVentaOpc3: double.tryParse(
-                                  precioVentaOpc3Controller.text,
-                                ),
-                                precioVentaOpc4: double.tryParse(
-                                  precioVentaOpc4Controller.text,
-                                ),
-                                precioVentaOpc5: double.tryParse(
-                                  precioVentaOpc5Controller.text,
-                                ),
+                                precioVentaOpc1: CurrencyUtils.parseDecimalOrNull(precioVentaOpc1Controller.text),
+                                precioVentaOpc2: CurrencyUtils.parseDecimalOrNull(precioVentaOpc2Controller.text),
+                                precioVentaOpc3: CurrencyUtils.parseDecimalOrNull(precioVentaOpc3Controller.text),
+                                precioVentaOpc4: CurrencyUtils.parseDecimalOrNull(precioVentaOpc4Controller.text),
+                                precioVentaOpc5: CurrencyUtils.parseDecimalOrNull(precioVentaOpc5Controller.text),
                                 // BODEGA Y UBICACIONES
                                 almacen: int.tryParse(almacenController.text),
                                 bodega: int.tryParse(bodegaController.text),
@@ -2738,21 +2733,11 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     ? nitProveedorController.text
                                     : null,
                                 // PRECIOS OPCIONALES
-                                precioVentaOpc1: double.tryParse(
-                                  precioVentaOpc1Controller.text,
-                                ),
-                                precioVentaOpc2: double.tryParse(
-                                  precioVentaOpc2Controller.text,
-                                ),
-                                precioVentaOpc3: double.tryParse(
-                                  precioVentaOpc3Controller.text,
-                                ),
-                                precioVentaOpc4: double.tryParse(
-                                  precioVentaOpc4Controller.text,
-                                ),
-                                precioVentaOpc5: double.tryParse(
-                                  precioVentaOpc5Controller.text,
-                                ),
+                                precioVentaOpc1: CurrencyUtils.parseDecimalOrNull(precioVentaOpc1Controller.text),
+                                precioVentaOpc2: CurrencyUtils.parseDecimalOrNull(precioVentaOpc2Controller.text),
+                                precioVentaOpc3: CurrencyUtils.parseDecimalOrNull(precioVentaOpc3Controller.text),
+                                precioVentaOpc4: CurrencyUtils.parseDecimalOrNull(precioVentaOpc4Controller.text),
+                                precioVentaOpc5: CurrencyUtils.parseDecimalOrNull(precioVentaOpc5Controller.text),
                                 // BODEGA Y UBICACIONES
                                 almacen: int.tryParse(almacenController.text),
                                 bodega: int.tryParse(bodegaController.text),
