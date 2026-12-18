@@ -12,7 +12,7 @@ class CajaUiHelpers {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
         boxShadow: AppTheme.cardShadow,
       ),
       child: Padding(
@@ -62,7 +62,7 @@ class CajaUiHelpers {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 SizedBox(height: 2),
                 Text(
@@ -84,11 +84,11 @@ class CajaUiHelpers {
   static Widget buildInfoRow(BuildContext context, IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), size: 18),
+        Icon(icon, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), size: 18),
         SizedBox(width: 8),
         Text(
           '$label: ',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 14),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 14),
         ),
         Expanded(
           child: Text(

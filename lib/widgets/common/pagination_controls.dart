@@ -32,7 +32,7 @@ class PaginationControls extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
-          top: BorderSide(color: AppTheme.primary.withOpacity(0.2)),
+          top: BorderSide(color: AppTheme.primary.withValues(alpha: 0.2)),
         ),
       ),
       // Wrap en vez de Row: en una pantalla ancha se ve en una sola línea, y
@@ -45,7 +45,7 @@ class PaginationControls extends StatelessWidget {
         children: [
           IconButton(
             icon: Icon(Icons.arrow_back_ios, size: 18),
-            color: paginaActual > 0 ? AppTheme.primary : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: paginaActual > 0 ? AppTheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
             onPressed: paginaActual > 0 ? onPaginaAnterior : null,
           ),
           Container(
@@ -66,7 +66,7 @@ class PaginationControls extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.2),
+              color: AppTheme.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -82,7 +82,7 @@ class PaginationControls extends StatelessWidget {
             icon: Icon(Icons.arrow_forward_ios, size: 18),
             color: paginaActual < totalPaginas - 1
                 ? AppTheme.primary
-                : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
             onPressed: paginaActual < totalPaginas - 1
                 ? onSiguientePagina
                 : null,

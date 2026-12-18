@@ -334,7 +334,7 @@ class _ImportarFacturaCompraPdfScreenState
                         margin: const EdgeInsets.only(top: 4),
                         constraints: const BoxConstraints(maxHeight: 180),
                         decoration: BoxDecoration(
-                          border: Border.all(color: cs.onSurface.withOpacity(0.2)),
+                          border: Border.all(color: cs.onSurface.withValues(alpha: 0.2)),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: ListView(
@@ -345,7 +345,7 @@ class _ImportarFacturaCompraPdfScreenState
                               title: Text(p.nombre, style: TextStyle(color: cs.onSurface, fontSize: 13)),
                               subtitle: Text(
                                 'Costo actual: ${CurrencyUtils.format(p.costo)}',
-                                style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 11),
+                                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 11),
                               ),
                               onTap: () {
                                 seleccionado = p;
@@ -420,7 +420,7 @@ class _ImportarFacturaCompraPdfScreenState
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: Text('Cancelar', style: TextStyle(color: cs.onSurface.withOpacity(0.7))),
+                child: Text('Cancelar', style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7))),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
@@ -575,7 +575,7 @@ class _ImportarFacturaCompraPdfScreenState
                 Text(
                   'Plantilla',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 13,
                   ),
                 ),
@@ -586,7 +586,7 @@ class _ImportarFacturaCompraPdfScreenState
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
@@ -610,7 +610,7 @@ class _ImportarFacturaCompraPdfScreenState
                   'Vas a poder revisar y editar cada línea antes de crear la compra.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -675,7 +675,7 @@ class _ImportarFacturaCompraPdfScreenState
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: cs.surface,
-            border: Border(top: BorderSide(color: cs.onSurface.withOpacity(0.1))),
+            border: Border(top: BorderSide(color: cs.onSurface.withValues(alpha: 0.1))),
           ),
           child: Row(
             children: [
@@ -687,7 +687,7 @@ class _ImportarFacturaCompraPdfScreenState
                     Text(
                       'Base gravable: ${CurrencyUtils.format(_totalSubtotal)}   ·   '
                       'IVA: ${CurrencyUtils.format(_totalIva)}',
-                      style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12),
+                      style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 12),
                     ),
                     Text(
                       'Total: ${CurrencyUtils.format(_totalConIva)}   ·   '
@@ -724,7 +724,7 @@ class _ImportarFacturaCompraPdfScreenState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      color: AppTheme.warning.withOpacity(0.15),
+      color: AppTheme.warning.withValues(alpha: 0.15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -760,7 +760,7 @@ class _ImportarFacturaCompraPdfScreenState
               const SizedBox(height: 4),
               Text(
                 'Factura proveedor N° ${_preview!.numeroFacturaProveedor}',
-                style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12),
+                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 12),
               ),
             ],
             const SizedBox(height: 12),
@@ -811,7 +811,7 @@ class _ImportarFacturaCompraPdfScreenState
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _pagadoDesdeCaja,
-              activeColor: AppTheme.success,
+              activeThumbColor: AppTheme.success,
               title: Text('Pagado desde caja', style: TextStyle(color: cs.onSurface)),
               onChanged: (v) => setState(() => _pagadoDesdeCaja = v),
             ),
@@ -834,7 +834,7 @@ class _ImportarFacturaCompraPdfScreenState
     final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Text('Destino para todas: ', style: TextStyle(color: cs.onSurface.withOpacity(0.7))),
+        Text('Destino para todas: ', style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7))),
         const SizedBox(width: 8),
         DropdownButton<String>(
           value: _destinoGlobal,
@@ -889,7 +889,7 @@ class _ImportarFacturaCompraPdfScreenState
                   const Spacer(),
                   Text(
                     'Código: ${fila.original.codigoBarras ?? fila.original.codigoInterno ?? fila.original.plu}',
-                    style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 11),
+                    style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 11),
                   ),
                   IconButton(
                     icon: Icon(Icons.delete_outline, color: AppTheme.error, size: 20),
@@ -1002,7 +1002,7 @@ class _ImportarFacturaCompraPdfScreenState
                   Text(
                     'Costo actual: ${CurrencyUtils.format(fila.original.costoActual!)} → nuevo: ${CurrencyUtils.format(costo)}'
                     '   |   Stock: ALM ${fila.original.cantidadAlmacen ?? 0} / BOD ${fila.original.cantidadBodega ?? 0}',
-                    style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 12),
+                    style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 12),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -1073,9 +1073,9 @@ class _ImportarFacturaCompraPdfScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(texto, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
     );

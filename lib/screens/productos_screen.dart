@@ -287,7 +287,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
             padding: EdgeInsets.all(AppTheme.spacingXLarge),
             decoration: AppTheme.elevatedCardDecoration.copyWith(
               border: Border.all(
-                color: AppTheme.error.withOpacity(0.3),
+                color: AppTheme.error.withValues(alpha: 0.3),
                 width: 1.5,
               ),
             ),
@@ -297,7 +297,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                 Container(
                   padding: EdgeInsets.all(AppTheme.spacingMedium),
                   decoration: BoxDecoration(
-                    color: AppTheme.error.withOpacity(0.1),
+                    color: AppTheme.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(50),
                   ),
                   child: Icon(
@@ -322,7 +322,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                   child: Text(
                     _error!,
                     style: AppTheme.bodyMedium.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -427,7 +427,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
               color: Theme.of(context).colorScheme.surface,
               border: Border(
                 bottom: BorderSide(
-                  color: AppTheme.primary.withOpacity(0.2),
+                  color: AppTheme.primary.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -440,12 +440,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                       width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: Offset(0, 2),
                       ),
@@ -457,7 +457,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                     decoration: InputDecoration(
                       hintText: 'Buscar producto...',
                       hintStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 16,
                       ),
                       prefixIcon: Container(
@@ -642,7 +642,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
           ),
           content: Text(
             '¿Está seguro que desea eliminar ${producto.nombre}?',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8)),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8)),
           ),
           actions: [
             TextButton(
@@ -1005,7 +1005,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                         width: 120,
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                           ),
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1044,10 +1044,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Nombre',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1085,7 +1085,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Código Interno',
                                   labelStyle: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                       0.7,
                                     ),
                                   ),
@@ -1095,11 +1095,11 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   ),
                                   helperText: 'Código único del sistema',
                                   helperStyle: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     fontSize: 11,
                                   ),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1120,7 +1120,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Código de Barras',
                                   labelStyle: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                       0.7,
                                     ),
                                   ),
@@ -1131,11 +1131,11 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText:
                                       'Escanea o ingresa el código manualmente',
                                   helperStyle: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     fontSize: 11,
                                   ),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1183,7 +1183,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Producto o Servicio',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1211,7 +1211,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Ej: Repuesto, Aceite, Llanta',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1228,7 +1228,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Ej: Motos, Accesorios',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1245,7 +1245,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Subcategoría específica',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1261,7 +1261,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Marca',
                                   prefixIcon: Icon(Icons.branding_watermark),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1282,10 +1282,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Descripción (Opcional)',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1304,12 +1304,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Precio',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixText: '\$ ',
                         prefixStyle: TextStyle(color: AppTheme.primary),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1330,12 +1330,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Costo',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixText: '\$ ',
                         prefixStyle: TextStyle(color: AppTheme.primary),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1356,12 +1356,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Impuestos',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixText: '\$ ',
                         prefixStyle: TextStyle(color: AppTheme.primary),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1383,7 +1383,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Utilidad (Automática)',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixText: '\$ ',
                         prefixStyle: TextStyle(color: AppTheme.primary),
@@ -1393,17 +1393,17 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                           size: 20,
                         ),
                         filled: true,
-                        fillColor: Colors.green.withOpacity(0.1),
+                        fillColor: Colors.green.withValues(alpha: 0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: Colors.green.withOpacity(0.5),
+                            color: Colors.green.withValues(alpha: 0.5),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: Colors.green.withOpacity(0.5),
+                            color: Colors.green.withValues(alpha: 0.5),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -1438,9 +1438,9 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: color.withOpacity(0.1),
+                            color: color.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: color.withOpacity(0.3)),
+                            border: Border.all(color: color.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1471,7 +1471,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     ? '(Bueno)'
                                     : '(Bajo)',
                                 style: TextStyle(
-                                  color: color.withOpacity(0.8),
+                                  color: color.withValues(alpha: 0.8),
                                   fontSize: 12,
                                 ),
                               ),
@@ -1518,7 +1518,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'NO = las compras no le suman stock',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1537,7 +1537,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Porcentaje de impuesto (0-100)',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1555,7 +1555,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Cantidad mínima para alerta',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1573,7 +1573,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Cantidad ideal en existencia',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1591,7 +1591,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Ubicación general del producto',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1631,7 +1631,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Nombre Proveedor',
                                   prefixIcon: Icon(Icons.business),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1647,7 +1647,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'NIT Proveedor (sin DV)',
                                   prefixIcon: Icon(Icons.badge),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1690,7 +1690,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Número de almacén',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1709,7 +1709,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   helperText: 'Número de bodega',
                                   helperStyle: TextStyle(fontSize: 11),
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1724,7 +1724,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Ubicación 1',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1739,7 +1739,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Ubicación 2',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1754,7 +1754,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Ubicación 3',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1769,7 +1769,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Ubicación 4',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1784,7 +1784,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Localización Ubicación 1',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1798,7 +1798,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Localización Ubicación 2',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1812,7 +1812,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Localización Ubicación 3',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1826,7 +1826,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                 decoration: InputDecoration(
                                   labelText: 'Localización Ubicación 4',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1867,7 +1867,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Precio de Venta Opción 1',
                                   prefixText: '\$ ',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1883,7 +1883,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Precio de Venta Opción 2',
                                   prefixText: '\$ ',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1899,7 +1899,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Precio de Venta Opción 3',
                                   prefixText: '\$ ',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1915,7 +1915,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Precio de Venta Opción 4',
                                   prefixText: '\$ ',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1931,7 +1931,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   labelText: 'Precio de Venta Opción 5',
                                   prefixText: '\$ ',
                                   filled: true,
-                                  fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                                  fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -1952,10 +1952,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Categoría',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1991,14 +1991,14 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Estado',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixIcon: Icon(
                           Icons.toggle_on,
                           color: AppTheme.primary,
                         ),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -2075,10 +2075,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Tipo de Producto',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -2113,10 +2113,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                     Container(
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.primary.withOpacity(0.1),
+                        color: AppTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
@@ -2135,7 +2135,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   ? 'Los combos permiten al cliente elegir entre ingredientes opcionales (ej: pollo, res, cerdo)'
                                   : 'Los productos individuales permiten al cliente seleccionar cualquier ingrediente disponible al momento del pedido',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                             ),
@@ -2183,10 +2183,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       Container(
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppTheme.primary.withOpacity(0.3),
+                            color: AppTheme.primary.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -2206,7 +2206,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   (ing) => Text(
                                     '• ${ing.ingredienteNombre}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                         0.8,
                                       ),
                                       fontSize: 11,
@@ -2230,7 +2230,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   (ing) => Text(
                                     '• ${ing.ingredienteNombre}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                         0.8,
                                       ),
                                       fontSize: 11,
@@ -2253,10 +2253,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                         decoration: InputDecoration(
                           labelText: 'Estado',
                           labelStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           filled: true,
-                          fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                          fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -2291,10 +2291,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                         decoration: InputDecoration(
                           labelText: 'Descripción',
                           labelStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           filled: true,
-                          fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                          fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -2318,7 +2318,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                           ),
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -2329,7 +2329,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                             Text(
                               'Selecciona los ingredientes que estarán disponibles para este producto:',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                               ),
                             ),
@@ -2374,12 +2374,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     },
                                     selectedColor: AppTheme.primary,
                                     backgroundColor: Theme.of(context).colorScheme.surface
-                                        .withOpacity(0.5),
+                                        .withValues(alpha: 0.5),
                                     checkmarkColor: Colors.white,
                                     side: BorderSide(
                                       color: isSelected
                                           ? AppTheme.primary
-                                          : Theme.of(context).colorScheme.onSurface.withOpacity(
+                                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                               0.3,
                                             ),
                                     ),
@@ -2995,7 +2995,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                           Container(
                             padding: EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppTheme.primary.withOpacity(0.1),
+                              color: AppTheme.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -3003,7 +3003,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   ? '• Ingredientes requeridos: Se incluyen automáticamente\n• Ingredientes opcionales: El cliente puede elegir'
                                   : '• Solo ingredientes requeridos: Se descuentan automáticamente del inventario',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                             ),
@@ -3019,7 +3019,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   TabBar(
                                     labelColor: AppTheme.primary,
                                     unselectedLabelColor: Theme.of(context).colorScheme.onSurface
-                                        .withOpacity(0.6),
+                                        .withValues(alpha: 0.6),
                                     indicatorColor: AppTheme.primary,
                                     tabs: [
                                       Tab(text: 'Requeridos'),
@@ -3138,7 +3138,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                   child: Text(
                     'No hay ingredientes ${esOpcional ? 'opcionales' : 'requeridos'} configurados',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -3148,7 +3148,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                   itemBuilder: (context, index) {
                     final ingrediente = ingredientes[index];
                     return Card(
-                      color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                       child: ListTile(
                         title: Text(
                           ingrediente.ingredienteNombre,
@@ -3157,7 +3157,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                         subtitle: Text(
                           'Cantidad: ${ingrediente.cantidadNecesaria}',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                         ),
                         trailing: IconButton(
@@ -3255,7 +3255,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       decoration: InputDecoration(
                         labelText: 'Buscar ingrediente...',
                         labelStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         prefixIcon: Icon(Icons.search, color: AppTheme.primary),
                         suffixIcon: searchController.text.isNotEmpty
@@ -3271,7 +3271,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                               )
                             : null,
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                        fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -3292,7 +3292,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                       child: Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                           ),
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -3304,7 +3304,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     Icon(
                                       Icons.search_off,
                                       size: 48,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                         0.5,
                                       ),
                                     ),
@@ -3312,7 +3312,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     Text(
                                       'No se encontraron ingredientes',
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                           0.7,
                                         ),
                                       ),
@@ -3343,7 +3343,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                     subtitle: Text(
                                       '${ingrediente.categoria} - ${ingrediente.unidad} - Stock: ${ingrediente.cantidad}',
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 
                                           0.7,
                                         ),
                                         fontSize: 12,
@@ -3357,7 +3357,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                         : null,
                                     selected: isSelected,
                                     selectedTileColor: AppTheme.primary
-                                        .withOpacity(0.1),
+                                        .withValues(alpha: 0.1),
                                     onTap: () {
                                       dialogSetState(() {
                                         selectedIngrediente = ingrediente;
@@ -3380,10 +3380,10 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                             decoration: InputDecoration(
                               labelText: 'Cantidad necesaria',
                               labelStyle: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
                               filled: true,
-                              fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.3),
+                              fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -3874,7 +3874,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                     Text(
                       'Producto',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -3918,7 +3918,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                               decoration: InputDecoration(
                                 hintText: 'Buscar producto...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -3982,7 +3982,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                               Text(
                                 'Cantidad',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 12,
                                 ),
                               ),
@@ -4045,7 +4045,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppTheme.primary.withOpacity(0.3),
+                            color: AppTheme.primary.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -4054,7 +4054,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                             Text(
                               'Vista previa',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -4080,7 +4080,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Cancelar',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 ),
               ),
               ElevatedButton.icon(
@@ -4100,7 +4100,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                 label: Text('Imprimir'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primary,
-                  disabledBackgroundColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  disabledBackgroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
             ],

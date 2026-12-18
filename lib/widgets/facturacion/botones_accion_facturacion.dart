@@ -84,7 +84,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                     icon: Icon(Icons.picture_as_pdf_outlined, size: 18),
                     label: Text('Vista previa del PDF (sin guardar)'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+                      foregroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
                       padding: EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
@@ -102,7 +102,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                       label: Text('Guardar Borrador'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Theme.of(context).colorScheme.onSurface,
-                        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                         padding: EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),

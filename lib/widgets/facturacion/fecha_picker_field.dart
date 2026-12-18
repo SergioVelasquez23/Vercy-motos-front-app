@@ -37,7 +37,7 @@ class FechaPickerField extends StatelessWidget {
           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           suffixIcon: Icon(
             Icons.calendar_today,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             size: 18,
           ),
           filled: true,

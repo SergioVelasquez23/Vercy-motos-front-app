@@ -307,14 +307,14 @@ class _TipoCajaButton extends StatelessWidget {
           border: Border.all(
             color: seleccionado
                 ? Colors.transparent
-                : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             SizedBox(height: 4),
             Text(
