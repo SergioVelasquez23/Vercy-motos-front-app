@@ -1304,9 +1304,7 @@ class PedidoService implements IPedidoService {
     } catch (e) {
       // Si ya es un error estructurado del backend, respetar su mensaje real
       if (e is BackendException) rethrow;
-      if (e.toString().contains('TimeoutException') ||
-          e.toString().contains('SocketException') ||
-          e.toString().contains('connection')) {
+      if (isNetworkError(e)) {
         throw Exception(
           'Error de conexión a internet. Verifica tu conectividad WiFi.',
         );

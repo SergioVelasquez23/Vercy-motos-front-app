@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
+
+import 'package:http/http.dart' as http;
 
 /// Mirrors the backend `ErrorCode` enum from `GlobalExceptionHandler.java`.
 ///
@@ -248,8 +252,54 @@ Never throwBackendError(String body, int statusCode, {String? prefix}) =>
 /// ```
 Never wrapOrThrow(Object e, {String context = 'Error de conexión'}) {
   if (e is BackendException) throw e;
+  if (e is NetworkException || e is SessionExpiredException) throw e;
+  if (isNetworkError(e)) {
+    throw NetworkException('$context: $e', isTimeout: isTimeoutError(e));
+  }
   throw Exception('$context: $e');
 }
+
+// ── Errores tipados (no detectar por texto) ──────────────────────────────────
+
+/// Fallo de red o timeout (sin respuesta del servidor).
+///
+/// En web el texto de estos errores cambia entre navegadores, por eso se
+/// detecta por tipo con [isNetworkError] y no con `e.toString().contains(...)`.
+class NetworkException implements Exception {
+  final String message;
+  final bool isTimeout;
+  const NetworkException(this.message, {this.isTimeout = false});
+
+  @override
+  String toString() => message;
+}
+
+/// El backend respondió 401: la sesión expiró o las credenciales no valen.
+class SessionExpiredException implements Exception {
+  final String message;
+  const SessionExpiredException(
+      [this.message = 'No autorizado. Verifica tus credenciales.']);
+
+  @override
+  String toString() => message;
+}
+
+/// `true` si [e] es un fallo de red: sin conexión, timeout o error del cliente
+/// HTTP (en web, `http.ClientException` es lo que lanza el navegador).
+bool isNetworkError(Object e) =>
+    e is NetworkException ||
+    e is TimeoutException ||
+    e is SocketException ||
+    e is http.ClientException;
+
+/// `true` si [e] es un timeout.
+bool isTimeoutError(Object e) =>
+    (e is NetworkException && e.isTimeout) || e is TimeoutException;
+
+/// `true` si [e] indica sesión vencida (401).
+bool isSessionExpired(Object e) =>
+    e is SessionExpiredException ||
+    (e is BackendException && e.statusCode == 401);
 
 /// Extracts the user-facing message from any exception.
 ///

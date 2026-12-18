@@ -118,7 +118,7 @@ class AuthService {
       }
     } catch (e) {
       String errorMsg;
-      if (e.toString().contains('SocketException')) {
+      if (isNetworkError(e)) {
         errorMsg =
             'No se pudo conectar al servidor. Comprueba tu conexión a internet y que estás en la misma red que el servidor.';
       } else {
