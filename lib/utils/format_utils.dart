@@ -305,3 +305,7 @@ String formatDateOnly(DateTime dateTime) {
     return 'Fecha inválida';
   }
 }
+
+void _pruebaTrinquete() {
+  final sinUso = 42; // warning intencional: unused_local_variable
+}
