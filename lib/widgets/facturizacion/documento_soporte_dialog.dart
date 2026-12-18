@@ -160,7 +160,11 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
         _proveedores = lista;
         _matchProveedorPorNit();
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        showWarningSnackBar(context, 'No se pudieron cargar los proveedores. Inténtalo de nuevo.');
+      }
+    }
   }
 
   void _matchProveedorPorNit() {

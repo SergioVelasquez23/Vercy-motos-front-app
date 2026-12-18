@@ -1311,7 +1311,9 @@ class _ImportarFacturaCompraPdfScreenState
         try {
           final cacheProvider = Provider.of<DatosCacheProvider>(context, listen: false);
           await cacheProvider.forceRefreshProductos();
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('⚠️ No se refrescó el caché de productos tras importar: $e');
+        }
       }
 
       if (mounted) {

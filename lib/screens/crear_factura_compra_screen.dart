@@ -2536,6 +2536,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
 
   /// Carga un borrador en el formulario
   void _cargarBorrador(Map<String, dynamic> b) {
+    int itemsNoRecuperados = 0;
     setState(() {
       _numeroFactura = b['numeroFactura'];
       if (b['fechaFactura'] != null) {
@@ -2551,11 +2552,22 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         for (final item in b['items'] as List) {
           try {
             _items.add(ItemFacturaCompra.fromJson(item as Map<String, dynamic>));
-          } catch (_) {}
+          } catch (e) {
+            itemsNoRecuperados++;
+            appLog('⚠️ Borrador de compra: ítem no recuperable: $e');
+          }
         }
       }
     });
-    showSuccessSnackBar(context, 'Borrador cargado correctamente');
+    if (itemsNoRecuperados > 0) {
+      showWarningSnackBar(
+        context,
+        'Borrador cargado, pero $itemsNoRecuperados producto(s) no se pudieron recuperar. Revisa los ítems antes de guardar.',
+        duration: const Duration(seconds: 8),
+      );
+    } else {
+      showSuccessSnackBar(context, 'Borrador cargado correctamente');
+    }
   }
 
   Future<void> _guardarFactura() async {
