@@ -20,6 +20,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/common/screen_header.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 import '../config/constants.dart';
 
 class CotizacionesListScreen extends StatefulWidget {
@@ -28,7 +29,7 @@ class CotizacionesListScreen extends StatefulWidget {
 }
 
 class _CotizacionesListScreenState extends State<CotizacionesListScreen>
-    with PaginacionMixin<CotizacionesListScreen> {
+    with PaginacionMixin<CotizacionesListScreen>, SubmitGuard {
   final CotizacionService _cotizacionService = CotizacionService();
   final ClienteService _clienteService = ClienteService();
   final NegocioInfoService _negocioInfoService = NegocioInfoService();
@@ -100,6 +101,14 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
   }
 
   Future<void> _convertirEnPedidoAsesor(Cotizacion cotizacion) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Se está convirtiendo una cotización. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _convertirEnPedidoAsesorImpl(cotizacion));
+  }
+
+  Future<void> _convertirEnPedidoAsesorImpl(Cotizacion cotizacion) async {
     // Antes de confirmar, ver qué hay en bodega: lo que no alcance se excluye del pedido.
     // Si la verificación falla no se bloquea la conversión, solo no se muestra el detalle.
     List<DisponibilidadItem>? disponibilidad;

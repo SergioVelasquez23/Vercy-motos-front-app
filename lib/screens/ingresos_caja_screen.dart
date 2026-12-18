@@ -8,6 +8,7 @@ import '../utils/datetime_utils.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class IngresosCajaScreen extends StatefulWidget {
   const IngresosCajaScreen({super.key});
@@ -16,7 +17,7 @@ class IngresosCajaScreen extends StatefulWidget {
   _IngresosCajaScreenState createState() => _IngresosCajaScreenState();
 }
 
-class _IngresosCajaScreenState extends State<IngresosCajaScreen> {
+class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuard {
   final IngresoCajaService _service = IngresoCajaService();
   List<IngresoCaja> _ingresos = [];
   List<IngresoCaja> _ingresosFiltrados = [];
@@ -140,6 +141,14 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> {
   }
 
   void _mostrarDialogoNuevoIngreso() async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Se está registrando un ingreso. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _mostrarDialogoNuevoIngresoImpl());
+  }
+
+  Future<void> _mostrarDialogoNuevoIngresoImpl() async {
     final result = await showDialog<IngresoCaja>(
       context: context,
       builder: (context) => Dialog(child: _IngresoCajaForm()),
