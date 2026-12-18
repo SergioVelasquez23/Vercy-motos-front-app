@@ -105,6 +105,9 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
     if (widget.filtroInicial != null && widget.filtroInicial!.isNotEmpty) {
       _filtroNumero = widget.filtroInicial!;
       _filtroNumeroController.text = _filtroNumero;
+      // Llegamos desde Informes con un ID exacto: no ocultar las ventas LOCAL
+      // (antes del corte DIAN o tipo LOCAL), si no el documento "no existe".
+      _mostrarLocales = true;
     }
     _cargarDocumentos();
     _cargarCantidadMatias();
