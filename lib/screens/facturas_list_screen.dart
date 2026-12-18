@@ -108,9 +108,31 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
       // Llegamos desde Informes con un ID exacto: no ocultar las ventas LOCAL
       // (antes del corte DIAN o tipo LOCAL), si no el documento "no existe".
       _mostrarLocales = true;
+      _cargarPedidoDirecto(widget.filtroInicial!);
     }
     _cargarDocumentos();
     _cargarCantidadMatias();
+  }
+
+  // true cuando la lista completa ya llegó: evita que la respuesta rápida del
+  // pedido suelto pise a la lista si llega después.
+  bool _listaCompletaCargada = false;
+
+  /// Al abrir desde Informes con un ID, traer ese pedido directo (1 petición)
+  /// y mostrarlo ya, mientras la lista completa (varias páginas) sigue
+  /// cargando en segundo plano.
+  Future<void> _cargarPedidoDirecto(String id) async {
+    try {
+      final pedido = await _pedidoService.getPedidoById(id);
+      if (!mounted || pedido == null || _listaCompletaCargada) return;
+      setState(() {
+        _pedidosPagados = [pedido];
+        _isLoading = false;
+        _aplicarFiltros();
+      });
+    } catch (e) {
+      appLog('⚠️ _cargarPedidoDirecto: $e');
+    }
   }
 
   Future<void> _cargarCantidadMatias() async {
@@ -172,6 +194,7 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
       appLog('📄 Facturas: ${facturas.length} · 🎯 pedidos página: ${pedidos.length}');
 
       if (!mounted) return;
+      _listaCompletaCargada = true;
       setState(() {
         _facturas = facturas;
         _pedidosPagados = pedidos;
