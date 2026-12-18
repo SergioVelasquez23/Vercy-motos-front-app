@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../providers/user_provider.dart';
+import '../widgets/caja/pagar_desde_caja.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../models/gasto_programado.dart';
 import '../services/cartera_service.dart';
@@ -8,6 +11,7 @@ import '../utils/currency_utils.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class GastosProgramadosScreen extends StatefulWidget {
   const GastosProgramadosScreen({Key? key}) : super(key: key);
@@ -17,7 +21,8 @@ class GastosProgramadosScreen extends StatefulWidget {
       _GastosProgramadosScreenState();
 }
 
-class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
+class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
+    with SubmitGuard {
   final CarteraService _carteraService = CarteraService();
 
   List<GastoProgramado> gastos = [];
@@ -130,6 +135,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
   Future<void> _marcarComoPagado(GastoProgramado gasto) async {
     final TextEditingController montoController = TextEditingController();
     montoController.text = CurrencyUtils.formatForMilesInputAuto(gasto.montoEstimado);
+    var desdeCaja = false;
 
     final result = await showDialog<double>(
       context: context,
@@ -154,6 +160,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
               ),
               autofocus: true,
             ),
+            PagarDesdeCajaCheckbox(onChanged: (v) => desdeCaja = v),
           ],
         ),
         actions: [
@@ -181,9 +188,17 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
       ),
     );
 
-    if (result != null) {
-      await _procesarPago(gasto, result);
+    if (result == null || !mounted) return;
+    String? caja;
+    if (desdeCaja) {
+      caja = await showEleccionCajaDialog(
+        context,
+        titulo: '¿De qué caja salió el dinero?',
+        detalle: 'El gasto se restará del efectivo de esa caja.',
+      );
+      if (caja == null) return;
     }
+    await runGuarded(() => _procesarPago(gasto, result, caja));
   }
 
   Future<void> _eliminarGasto(GastoProgramado gasto) async {
@@ -223,11 +238,19 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
     }
   }
 
-  Future<void> _procesarPago(GastoProgramado gasto, double montoReal) async {
+  Future<void> _procesarPago(
+    GastoProgramado gasto,
+    double montoReal,
+    String? cajaDeOrigen,
+  ) async {
     try {
       final response = await _carteraService.marcarGastoComoPagado(
         gasto.id!,
         montoReal,
+        cajaDeOrigen: cajaDeOrigen,
+        responsable: cajaDeOrigen != null
+            ? context.read<UserProvider>().userName
+            : null,
       );
       if (response.isSuccess) {
         showSuccessSnackBar(context, 'Gasto marcado como pagado');
@@ -304,6 +327,9 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
                           },
                           backgroundColor: Theme.of(context).colorScheme.surface,
                           selectedColor: Colors.white,
+                          labelStyle: soloActivos
+                              ? const TextStyle(color: Colors.black87)
+                              : null,
                           checkmarkColor: AppTheme.primary,
                         ),
                         const SizedBox(width: 8),
@@ -361,6 +387,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen> {
       },
       backgroundColor: Theme.of(context).colorScheme.surface,
       selectedColor: Colors.white,
+      labelStyle: isSelected ? const TextStyle(color: Colors.black87) : null,
       checkmarkColor: AppTheme.primary,
     );
   }

@@ -305,6 +305,7 @@ class CarteraService {
     required String observaciones,
     String? numeroFactura,
     String? proveedorNombre,
+    String? cajaDeOrigen, // LOCAL o ENVIOS si salió en efectivo de la caja
   }) async {
     try {
       // Endpoint explícito sin variables para mayor claridad
@@ -326,6 +327,8 @@ class CarteraService {
         'monto_pago': montoPago,
         'observaciones': observaciones,
         'fecha_pago': DateTime.now().toIso8601String(),
+        if (cajaDeOrigen != null) 'pagadoDesdeCaja': true,
+        if (cajaDeOrigen != null) 'tipoCaja': cajaDeOrigen,
       };
 
       appLog('   📦 Body JSON: ${json.encode(body)}');
@@ -540,8 +543,10 @@ class CarteraService {
   /// Marca un gasto programado como pagado
   Future<ApiResponse<String>> marcarGastoComoPagado(
     String gastoId,
-    double montoReal,
-  ) async {
+    double montoReal, {
+    String? cajaDeOrigen, // LOCAL o ENVIOS si salió en efectivo de la caja
+    String? responsable,
+  }) async {
     try {
       final String url = _baseApiService.buildUrl(
         '$_baseEndpoint/gastos-programados/$gastoId/pagar',
@@ -551,6 +556,9 @@ class CarteraService {
       final Map<String, dynamic> body = {
         'fecha_pago': DateTime.now().toIso8601String(),
         'monto_real': montoReal,
+        if (cajaDeOrigen != null) 'pagadoDesdeCaja': true,
+        if (cajaDeOrigen != null) 'tipoCaja': cajaDeOrigen,
+        if (responsable != null) 'responsable': responsable,
       };
 
       final http.Response response = await _baseApiService.httpClient

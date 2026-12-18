@@ -33,7 +33,6 @@ class _ReportesScreenState extends State<ReportesScreen>
   DateTime _fechaFin = DateTime.now();
   String _periodoSeleccionado = 'Últimos 7 días';
   bool _mostrarFiltrosAvanzados = false;
-  String? _selectedCategoria;
   String? _selectedProducto;
   String? _selectedCliente;
   String? _selectedFormaPago;
@@ -52,7 +51,6 @@ class _ReportesScreenState extends State<ReportesScreen>
   // Datos para los gráficos (ya no simulados)
   List<Map<String, dynamic>> _ventasPorDia = [];
   List<Map<String, dynamic>> _ventasTopProductos = [];
-  List<Map<String, dynamic>> _ventasCategoria = [];
 
   @override
   void initState() {
@@ -159,7 +157,6 @@ class _ReportesScreenState extends State<ReportesScreen>
       await Future.wait([
         _cargarVentasPorDia(),
         _cargarTopProductos(),
-        _cargarVentasPorCategoria(),
       ]);
 
       if (mounted) {
@@ -227,44 +224,6 @@ class _ReportesScreenState extends State<ReportesScreen>
       if (mounted) {
         setState(() {
           _ventasTopProductos = productos;
-        });
-      }
-    } catch (e) {
-        
-      rethrow;
-    }
-  }
-
-  Future<void> _cargarVentasPorCategoria() async {
-    try {
-      // Intentar obtener datos del endpoint
-      try {
-        // Llamar al API para obtener ventas por categoría
-        final categorias = await _reportesService.getVentasPorCategoria();
-
-        if (mounted) {
-          setState(() {
-            _ventasCategoria = categorias;
-          });
-        }
-        return;
-      } catch (e) {
-          
-          
-      }
-
-      // Si el endpoint no está disponible, usamos datos temporales
-      final categorias = [
-        {'categoria': 'Platos Fuertes', 'ventas': 5320000, 'porcentaje': 42},
-        {'categoria': 'Bebidas', 'ventas': 2180000, 'porcentaje': 17},
-        {'categoria': 'Entradas', 'ventas': 1845000, 'porcentaje': 15},
-        {'categoria': 'Postres', 'ventas': 985000, 'porcentaje': 8},
-        {'categoria': 'Otros', 'ventas': 2270000, 'porcentaje': 18},
-      ];
-
-      if (mounted) {
-        setState(() {
-          _ventasCategoria = categorias;
         });
       }
     } catch (e) {
@@ -380,6 +339,8 @@ class _ReportesScreenState extends State<ReportesScreen>
               controller: _tabController,
               isScrollable: true,
               indicatorColor: Colors.white,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
               indicatorWeight: 3,
               tabs: [
                 Tab(text: 'Dashboard'),
@@ -870,44 +831,6 @@ class _ReportesScreenState extends State<ReportesScreen>
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       decoration: InputDecoration(
-                        labelText: 'Categoría',
-                        labelStyle: TextStyle(color: textLight),
-                        border: OutlineInputBorder(),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: primary),
-                        ),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                      ),
-                      style: TextStyle(color: textDark),
-                      dropdownColor: cardBg,
-                      initialValue: _selectedCategoria,
-                      hint: Text('Todas', style: TextStyle(color: textLight)),
-                      onChanged: (String? value) {
-                        setState(() {
-                          _selectedCategoria = value;
-                        });
-                      },
-                      items:
-                          <String>[
-                            'Platos Fuertes',
-                            'Bebidas',
-                            'Entradas',
-                            'Postres',
-                          ].map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                    ),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      decoration: InputDecoration(
                         labelText: 'Forma de pago',
                         labelStyle: TextStyle(color: textLight),
                         border: OutlineInputBorder(),
@@ -961,7 +884,6 @@ class _ReportesScreenState extends State<ReportesScreen>
                       _periodoSeleccionado = 'Últimos 7 días';
                       _fechaInicio = DateTime.now().subtract(Duration(days: 7));
                       _fechaFin = DateTime.now();
-                      _selectedCategoria = null;
                       _selectedProducto = null;
                       _selectedCliente = null;
                       _selectedFormaPago = null;
@@ -1085,12 +1007,6 @@ class _ReportesScreenState extends State<ReportesScreen>
                     value: 'No disponible',
                     icon: Icons.calendar_today,
                   ),
-            _buildSummaryCard(
-              title: 'Total pedidos',
-              value:
-                  'Cargando...', // Este valor se debería obtener de un endpoint
-              icon: Icons.receipt_long,
-            ),
           ],
         ),
         SizedBox(height: 20),
@@ -1165,44 +1081,6 @@ class _ReportesScreenState extends State<ReportesScreen>
                         ),
                       )
                     : _buildTablaProductosMasVendidos(),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 20),
-
-        // Ventas por categoría
-        Card(
-          color: cardBg,
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Ventas por Categoría',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: textDark,
-                  ),
-                ),
-                SizedBox(height: 16),
-                SizedBox(
-                  height: 300,
-                  child: _ventasCategoria.isEmpty
-                      ? Center(
-                          child: Text(
-                            'No hay datos de categorías disponibles',
-                            style: TextStyle(color: textLight),
-                          ),
-                        )
-                      : _buildPieChartCategorias(),
-                ),
               ],
             ),
           ),
@@ -1653,109 +1531,6 @@ class _ReportesScreenState extends State<ReportesScreen>
     );
   }
 
-  Widget _buildPieChartCategorias() {
-    if (_ventasCategoria.isEmpty) {
-      return Center(
-        child: Text(
-          'No hay datos de categorías disponibles',
-          style: TextStyle(color: textLight),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: PieChart(
-            PieChartData(
-              sections: _ventasCategoria.asMap().entries.map((entry) {
-                int idx = entry.key;
-                Map<String, dynamic> categoria = entry.value;
-                final List<Color> colorList = [
-                  primary,
-                  accentOrange,
-                  primary.withOpacity(0.7),
-                  accentOrange.withOpacity(0.7),
-                  Colors.amber,
-                ];
-
-                return PieChartSectionData(
-                  color: colorList[idx % colorList.length],
-                  value: (categoria['porcentaje'] ?? 0).toDouble(),
-                  title: '${categoria['porcentaje'] ?? 0}%',
-                  radius: 100,
-                  titleStyle: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                );
-              }).toList(),
-              sectionsSpace: 2,
-              centerSpaceRadius: 40,
-              startDegreeOffset: -90,
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 1,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: _ventasCategoria.asMap().entries.map((entry) {
-              int idx = entry.key;
-              Map<String, dynamic> categoria = entry.value;
-              final List<Color> colorList = [
-                primary,
-                accentOrange,
-                primary.withOpacity(0.7),
-                accentOrange.withOpacity(0.7),
-                Colors.amber,
-              ];
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colorList[idx % colorList.length],
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            categoria['categoria'],
-                            style: TextStyle(
-                              color: textDark,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            _formatearNumero(categoria['ventas']),
-                            style: TextStyle(color: textLight, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildReporteVentas() {
     return SingleChildScrollView(
       padding: EdgeInsets.all(16),
@@ -2043,550 +1818,27 @@ class _ReportesScreenState extends State<ReportesScreen>
     );
   }
 
-  // Nuevo método para reporte de utilidad
+  // La utilidad real se calcula en la pantalla de Rentabilidad
   Widget _buildReporteUtilidad() {
-    return Container(
-      color: bgDark,
+    return Center(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Filtros superiores
-          Container(
-            padding: EdgeInsets.all(16),
-            color: cardBg,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.analytics, color: primary, size: 24),
-                    SizedBox(width: 12),
-                    Text(
-                      'Análisis de Utilidad',
-                      style: TextStyle(
-                        color: textDark,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 16),
-                // Filtros de fecha
-                Row(
-                  children: [
-                    Expanded(child: _buildDateRangePicker()),
-                    SizedBox(width: 16),
-                    ElevatedButton.icon(
-                      onPressed: _cargarReporteUtilidad,
-                      icon: Icon(Icons.refresh),
-                      label: Text('Actualizar'),
-                      style: ElevatedButton.styleFrom(backgroundColor: primary),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Contenido del reporte
-          Expanded(
-            child: _isLoading
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircularProgressIndicator(color: primary),
-                        SizedBox(height: 16),
-                        Text(
-                          'Calculando utilidades...',
-                          style: TextStyle(color: textLight),
-                        ),
-                      ],
-                    ),
-                  )
-                : _errorMessage != null
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.error, color: Colors.red, size: 64),
-                        SizedBox(height: 16),
-                        Text(
-                          _errorMessage!,
-                          style: TextStyle(color: Colors.red),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _cargarReporteUtilidad,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primary,
-                          ),
-                          child: Text('Reintentar'),
-                        ),
-                      ],
-                    ),
-                  )
-                : SingleChildScrollView(
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        // Tarjetas de resumen
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildUtilidadCard(
-                                'Total Ventas',
-                                '\$500,000',
-                                Colors.blue,
-                              ),
-                            ),
-                            SizedBox(width: 16),
-                            Expanded(
-                              child: _buildUtilidadCard(
-                                'Total Costos',
-                                '\$300,000',
-                                Colors.red,
-                              ),
-                            ),
-                            SizedBox(width: 16),
-                            Expanded(
-                              child: _buildUtilidadCard(
-                                'Utilidad Bruta',
-                                '\$200,000',
-                                Colors.green,
-                              ),
-                            ),
-                            SizedBox(width: 16),
-                            Expanded(
-                              child: _buildUtilidadCard(
-                                'Margen %',
-                                '40%',
-                                Colors.orange,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 24),
-
-                        // Gráfico de utilidad por producto
-                        Container(
-                          padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Utilidad por Producto (Top 10)',
-                                style: TextStyle(
-                                  color: textDark,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 20),
-                              SizedBox(
-                                height: 300,
-                                child: BarChart(
-                                  BarChartData(
-                                    alignment: BarChartAlignment.spaceAround,
-                                    maxY: 100000,
-                                    barTouchData: BarTouchData(enabled: false),
-                                    titlesData: FlTitlesData(
-                                      show: true,
-                                      bottomTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: true,
-                                          reservedSize: 40,
-                                          getTitlesWidget: (value, meta) {
-                                            const products = [
-                                              'Hamburguesa',
-                                              'Pizza',
-                                              'Pasta',
-                                              'Ensalada',
-                                              'Bebida',
-                                            ];
-                                            if (value.toInt() <
-                                                products.length) {
-                                              return Padding(
-                                                padding: EdgeInsets.only(
-                                                  top: 8,
-                                                ),
-                                                child: Text(
-                                                  products[value.toInt()],
-                                                  style: TextStyle(
-                                                    color: textLight,
-                                                    fontSize: 10,
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                            return Text('');
-                                          },
-                                        ),
-                                      ),
-                                      leftTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: true,
-                                          reservedSize: 50,
-                                          getTitlesWidget: (value, meta) {
-                                            return Text(
-                                              '\$${(value / 1000).toStringAsFixed(0)}k',
-                                              style: TextStyle(
-                                                color: textLight,
-                                                fontSize: 10,
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      topTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: false,
-                                        ),
-                                      ),
-                                      rightTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: false,
-                                        ),
-                                      ),
-                                    ),
-                                    borderData: FlBorderData(show: false),
-                                    barGroups: [
-                                      BarChartGroupData(
-                                        x: 0,
-                                        barRods: [
-                                          BarChartRodData(
-                                            toY: 85000,
-                                            color: primary,
-                                          ),
-                                        ],
-                                      ),
-                                      BarChartGroupData(
-                                        x: 1,
-                                        barRods: [
-                                          BarChartRodData(
-                                            toY: 72000,
-                                            color: primary,
-                                          ),
-                                        ],
-                                      ),
-                                      BarChartGroupData(
-                                        x: 2,
-                                        barRods: [
-                                          BarChartRodData(
-                                            toY: 61000,
-                                            color: primary,
-                                          ),
-                                        ],
-                                      ),
-                                      BarChartGroupData(
-                                        x: 3,
-                                        barRods: [
-                                          BarChartRodData(
-                                            toY: 45000,
-                                            color: primary,
-                                          ),
-                                        ],
-                                      ),
-                                      BarChartGroupData(
-                                        x: 4,
-                                        barRods: [
-                                          BarChartRodData(
-                                            toY: 38000,
-                                            color: primary,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 24),
-
-                        // Tabla detallada de productos
-                        Container(
-                          padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Detalle de Utilidad por Producto',
-                                style: TextStyle(
-                                  color: textDark,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 16),
-                              _buildUtilidadTable(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Método auxiliar para las tarjetas de utilidad
-  Widget _buildUtilidadCard(String titulo, String valor, Color color) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(titulo, style: TextStyle(color: textLight, fontSize: 14)),
-          SizedBox(height: 8),
           Text(
-            valor,
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+            'El análisis de utilidad está en Rentabilidad',
+            style: TextStyle(color: textDark),
+          ),
+          SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => context.push('/rentabilidad'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
             ),
+            child: Text('Abrir Rentabilidad'),
           ),
         ],
       ),
     );
-  }
-
-  // Método auxiliar para la tabla de utilidad
-  Widget _buildUtilidadTable() {
-    return Table(
-      columnWidths: {
-        0: FlexColumnWidth(3),
-        1: FlexColumnWidth(1.5),
-        2: FlexColumnWidth(1.5),
-        3: FlexColumnWidth(1.5),
-        4: FlexColumnWidth(1),
-      },
-      children: [
-        // Encabezados
-        TableRow(
-          children: [
-            _buildTableHeader('Producto'),
-            _buildTableHeader('Precio'),
-            _buildTableHeader('Costo'),
-            _buildTableHeader('Utilidad'),
-            _buildTableHeader('Margen %'),
-          ],
-        ),
-        // Datos de ejemplo (aquí irían los datos reales del servicio)
-        ..._buildUtilidadTableRows(),
-      ],
-    );
-  }
-
-  Widget _buildTableHeader(String text) {
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: primary.withOpacity(0.1),
-        border: Border.all(color: primary.withOpacity(0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: textDark,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  List<TableRow> _buildUtilidadTableRows() {
-    // Datos de ejemplo (en producción vendrían del servicio)
-    final productos = [
-      {
-        'nombre': 'Hamburguesa Clásica',
-        'precio': 15000,
-        'costo': 8000,
-        'vendidos': 120,
-      },
-      {
-        'nombre': 'Pizza Margarita',
-        'precio': 25000,
-        'costo': 12000,
-        'vendidos': 85,
-      },
-      {
-        'nombre': 'Pasta Carbonara',
-        'precio': 18000,
-        'costo': 9500,
-        'vendidos': 95,
-      },
-      {
-        'nombre': 'Ensalada César',
-        'precio': 12000,
-        'costo': 6000,
-        'vendidos': 65,
-      },
-      {
-        'nombre': 'Bebida Grande',
-        'precio': 5000,
-        'costo': 2000,
-        'vendidos': 200,
-      },
-    ];
-
-    return productos.map((producto) {
-      final precio = producto['precio'] as int;
-      final costo = producto['costo'] as int;
-      final utilidad = precio - costo;
-      final margen = ((utilidad / precio) * 100);
-
-      return TableRow(
-        children: [
-          _buildTableCell(producto['nombre'].toString(), textDark),
-          _buildTableCell(CurrencyUtils.format(precio.toDouble()), textLight),
-          _buildTableCell(
-            CurrencyUtils.format(costo.toDouble()),
-            Colors.red.shade300,
-          ),
-          _buildTableCell(
-            CurrencyUtils.format(utilidad.toDouble()),
-            Colors.green.shade300,
-          ),
-          _buildTableCell(
-            '${margen.toStringAsFixed(1)}%',
-            margen > 30
-                ? Colors.green
-                : margen > 15
-                ? Colors.orange
-                : Colors.red,
-          ),
-        ],
-      );
-    }).toList();
-  }
-
-  Widget _buildTableCell(String text, Color color) {
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: textLight.withOpacity(0.2)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontSize: 12),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  // Método para selector de rango de fechas (reutilizado para utilidad)
-  Widget _buildDateRangePicker() {
-    return DropdownButtonFormField<String>(
-      decoration: InputDecoration(
-        labelText: 'Período',
-        labelStyle: TextStyle(color: primary),
-        border: OutlineInputBorder(borderSide: BorderSide(color: textLight)),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: primary),
-        ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      ),
-      style: TextStyle(color: textDark),
-      dropdownColor: cardBg,
-      initialValue: _periodoSeleccionado,
-      onChanged: (String? value) {
-        if (value != null) {
-          setState(() {
-            _periodoSeleccionado = value;
-            switch (value) {
-              case 'Hoy':
-                _fechaInicio = DateTime.now();
-                _fechaFin = DateTime.now();
-                break;
-              case 'Ayer':
-                _fechaInicio = DateTime.now().subtract(Duration(days: 1));
-                _fechaFin = DateTime.now().subtract(Duration(days: 1));
-                break;
-              case 'Esta semana':
-                _fechaInicio = DateTime.now().subtract(
-                  Duration(days: DateTime.now().weekday - 1),
-                );
-                _fechaFin = DateTime.now();
-                break;
-              case 'Últimos 7 días':
-                _fechaInicio = DateTime.now().subtract(Duration(days: 7));
-                _fechaFin = DateTime.now();
-                break;
-              case 'Este mes':
-                _fechaInicio = DateTime(
-                  DateTime.now().year,
-                  DateTime.now().month,
-                  1,
-                );
-                _fechaFin = DateTime.now();
-                break;
-            }
-          });
-          _cargarReporteUtilidad();
-        }
-      },
-      items:
-          <String>[
-            'Hoy',
-            'Ayer',
-            'Esta semana',
-            'Últimos 7 días',
-            'Este mes',
-          ].map<DropdownMenuItem<String>>((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value, style: TextStyle(color: textDark)),
-            );
-          }).toList(),
-    );
-  }
-
-  // Método para cargar datos del reporte de utilidad
-  Future<void> _cargarReporteUtilidad() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      // Aquí iría la llamada al servicio para obtener datos reales
-      // await _reportesService.obtenerReporteUtilidad(_fechaInicio, _fechaFin);
-
-      // Simular carga
-      await Future.delayed(Duration(seconds: 1));
-
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-        
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage =
-              'Error al cargar el reporte de utilidad: ${errorMessage(e)}';
-        });
-      }
-    }
   }
 }

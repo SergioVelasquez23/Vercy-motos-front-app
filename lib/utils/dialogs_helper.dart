@@ -157,7 +157,11 @@ Future<ImageSource?> showImageSourceDialog(BuildContext context) {
 
 /// Pregunta con qué caja se va a facturar un pedido de asesor: LOCAL o
 /// ENVIOS. Retorna `'LOCAL'` / `'ENVIOS'`, o `null` si el usuario canceló.
-Future<String?> showEleccionCajaDialog(BuildContext context) {
+Future<String?> showEleccionCajaDialog(
+  BuildContext context, {
+  String titulo = '¿Con qué caja se factura?',
+  String detalle = 'Elige dónde va a quedar registrado el cobro de este pedido.',
+}) {
   final onSurface = Theme.of(context).colorScheme.onSurface;
   return showDialog<String>(
     context: context,
@@ -173,7 +177,7 @@ Future<String?> showEleccionCajaDialog(BuildContext context) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '¿Con qué caja se factura?',
+                titulo,
                 style: TextStyle(
                   color: onSurface,
                   fontSize: 17,
@@ -182,7 +186,7 @@ Future<String?> showEleccionCajaDialog(BuildContext context) {
               ),
               const SizedBox(height: 6),
               Text(
-                'Elige dónde va a quedar registrado el cobro de este pedido.',
+                detalle,
                 style: TextStyle(color: onSurface.withOpacity(0.6), fontSize: 13),
               ),
               const SizedBox(height: 18),
