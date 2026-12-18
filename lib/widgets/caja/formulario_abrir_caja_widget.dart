@@ -39,7 +39,7 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
                 userProvider.userName ?? 'Usuario no identificado',
                 Icons.badge,
               ),
-              Divider(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
+              Divider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
               CajaUiHelpers.buildInfoTile(
                 context,
                 'Fecha y Hora',
@@ -66,13 +66,13 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 18),
                 decoration: InputDecoration(
                   hintText: 'Ingrese el monto inicial',
-                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
@@ -84,7 +84,7 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
                     margin: EdgeInsets.all(8),
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.15),
+                      color: AppTheme.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(Icons.attach_money, color: AppTheme.primary),
@@ -94,13 +94,13 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
               SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.info_outline, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                  Icon(Icons.info_outline, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                   SizedBox(width: 6),
                   Text(
                     'Este será el dinero con el que inicia la caja',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -120,13 +120,13 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'ID o nombre de la máquina',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
@@ -138,7 +138,7 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
                 margin: EdgeInsets.all(8),
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.secondary.withOpacity(0.15),
+                  color: AppTheme.secondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.computer, color: AppTheme.secondary),
@@ -159,13 +159,13 @@ class FormularioAbrirCajaWidget extends StatelessWidget {
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Observaciones adicionales (opcional)',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),

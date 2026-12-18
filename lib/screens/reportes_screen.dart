@@ -25,7 +25,7 @@ class _ReportesScreenState extends State<ReportesScreen>
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
   Color get accentOrange => AppTheme.secondary;
 
   late TabController _tabController;
@@ -330,7 +330,7 @@ class _ReportesScreenState extends State<ReportesScreen>
               color: primary,
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -401,7 +401,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                         Shadow(
                           offset: Offset(1, 1),
                           blurRadius: 3,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                         ),
                       ],
                     ),
@@ -446,7 +446,7 @@ class _ReportesScreenState extends State<ReportesScreen>
             trailingIcon: null,
           ),
           Spacer(),
-          Divider(color: Colors.grey.withOpacity(0.3)),
+          Divider(color: Colors.grey.withValues(alpha: 0.3)),
           _buildDrawerItem(
             icon: Icons.home,
             text: 'Dashboard',
@@ -724,7 +724,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                                     producto.nombre,
                                     style: TextStyle(color: textDark),
                                   ),
-                                  hoverColor: primary.withOpacity(0.1),
+                                  hoverColor: primary.withValues(alpha: 0.1),
                                   onTap: () => onSelected(producto),
                                 );
                               },
@@ -811,7 +811,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                                     cliente.numeroIdentificacion,
                                     style: TextStyle(color: textLight, fontSize: 12),
                                   ),
-                                  hoverColor: primary.withOpacity(0.1),
+                                  hoverColor: primary.withValues(alpha: 0.1),
                                   onTap: () => onSelected(cliente),
                                 );
                               },
@@ -1110,7 +1110,7 @@ class _ReportesScreenState extends State<ReportesScreen>
               Container(
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: primary.withOpacity(0.15),
+                  color: primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: primary, size: 28),
@@ -1183,7 +1183,7 @@ class _ReportesScreenState extends State<ReportesScreen>
           enabled: true,
           touchTooltipData: BarTouchTooltipData(
             tooltipBgColor: cardBg,
-            tooltipBorder: BorderSide(color: primary.withOpacity(0.2)),
+            tooltipBorder: BorderSide(color: primary.withValues(alpha: 0.2)),
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               if (group.x < 0 || group.x >= _ventasPorDia.length) {
                 return null;
@@ -1271,7 +1271,7 @@ class _ReportesScreenState extends State<ReportesScreen>
           horizontalInterval: maxY / 4, // 4 líneas horizontales
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: Colors.grey.withOpacity(0.2),
+              color: Colors.grey.withValues(alpha: 0.2),
               strokeWidth: 1,
               dashArray: [5, 5],
             );
@@ -1290,7 +1290,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                 backDrawRodData: BackgroundBarChartRodData(
                   show: true,
                   toY: maxY,
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withValues(alpha: 0.1),
                 ),
               ),
             ],
@@ -1337,7 +1337,7 @@ class _ReportesScreenState extends State<ReportesScreen>
             width: double.infinity,
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
               borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
             ),
             child: Row(
@@ -1364,10 +1364,10 @@ class _ReportesScreenState extends State<ReportesScreen>
                 return Container(
                   margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: cardBg.withOpacity(0.7),
+                    color: cardBg.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.grey.shade800.withOpacity(0.3),
+                      color: Colors.grey.shade800.withValues(alpha: 0.3),
                       width: 0.5,
                     ),
                   ),
@@ -1382,7 +1382,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                             Container(
                               padding: EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: primary.withOpacity(0.1),
+                                color: primary.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Icon(
@@ -1422,7 +1422,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                                 Text(
                                   'Cantidad: ',
                                   style: TextStyle(
-                                    color: textDark.withOpacity(0.7),
+                                    color: textDark.withValues(alpha: 0.7),
                                     fontSize: 13,
                                   ),
                                 ),
@@ -1477,9 +1477,9 @@ class _ReportesScreenState extends State<ReportesScreen>
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: WidgetStateProperty.all(
-            Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
           ),
-          dataRowColor: WidgetStateProperty.all(cardBg.withOpacity(0.7)),
+          dataRowColor: WidgetStateProperty.all(cardBg.withValues(alpha: 0.7)),
           columns: [
             DataColumn(
               label: Text(

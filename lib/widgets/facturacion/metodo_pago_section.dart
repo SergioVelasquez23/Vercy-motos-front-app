@@ -59,7 +59,7 @@ class MetodoPagoSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,13 +91,13 @@ class MetodoPagoSection extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppTheme.primary.withOpacity(0.2)
+                        ? AppTheme.primary.withValues(alpha: 0.2)
                         : Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
                           ? AppTheme.primary
-                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                       width: isSelected ? 2 : 1,
                     ),
                   ),
@@ -108,7 +108,7 @@ class MetodoPagoSection extends StatelessWidget {
                         metodo['icon'],
                         color: isSelected
                             ? AppTheme.primary
-                            : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 24,
                       ),
                       SizedBox(width: 8),
@@ -135,9 +135,9 @@ class MetodoPagoSection extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.orange.withOpacity(0.4)),
+                border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
@@ -156,7 +156,7 @@ class MetodoPagoSection extends StatelessWidget {
           // Campos para pago múltiple
           if (metodoPago == 'multiple') ...[
             SizedBox(height: 20),
-            Divider(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3)),
+            Divider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3)),
             SizedBox(height: 16),
             Text(
               'Distribución del pago',
@@ -178,7 +178,7 @@ class MetodoPagoSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                       SizedBox(height: 8),
@@ -205,7 +205,7 @@ class MetodoPagoSection extends StatelessWidget {
                             color: AppTheme.primary,
                           ),
                           hintText: '0.00',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         onChanged: (value) => onMontoChanged(),
                       ),
@@ -272,7 +272,7 @@ class MetodoPagoSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                       SizedBox(height: 8),
@@ -299,7 +299,7 @@ class MetodoPagoSection extends StatelessWidget {
                             color: AppTheme.primary,
                           ),
                           hintText: '0.00',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         onChanged: (value) => onMontoChanged(),
                       ),
@@ -316,7 +316,7 @@ class MetodoPagoSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                       SizedBox(height: 8),
@@ -343,7 +343,7 @@ class MetodoPagoSection extends StatelessWidget {
                             color: AppTheme.primary,
                           ),
                           hintText: '0.00',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         onChanged: (value) => onMontoChanged(),
                       ),
@@ -425,9 +425,9 @@ class MetodoPagoSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -483,7 +483,7 @@ class MetodoPagoSection extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         SizedBox(height: 8),
@@ -502,7 +502,7 @@ class MetodoPagoSection extends StatelessWidget {
             fillColor: Theme.of(context).colorScheme.surface,
             prefixIcon: Icon(icon, color: AppTheme.primary),
             hintText: '0.00',
-            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
           onChanged: (value) => onMontoChanged(),
         ),

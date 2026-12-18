@@ -55,7 +55,7 @@ class CategoriaFilterRow extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? AppTheme.primary
-                : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
           ),
         ),
         child: Text(

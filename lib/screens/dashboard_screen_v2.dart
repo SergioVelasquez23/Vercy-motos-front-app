@@ -567,7 +567,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
             children: [
               Text(
                 'Ingrese el nuevo objetivo de ventas:',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
               SizedBox(height: 16),
               TextField(
@@ -576,14 +576,14 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
                   labelText: 'Objetivo (\$)',
-                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   prefixText: '\$',
-                  prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   border: OutlineInputBorder(
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: AppTheme.primary),
@@ -597,7 +597,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -830,7 +830,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                       borderRadius: BorderRadius.circular(20),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppTheme.primary.withOpacity(
+                                          color: AppTheme.primary.withValues(alpha: 
                                             0.1,
                                           ),
                                           blurRadius: 30,
@@ -874,7 +874,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                                         Text(
                                                           'Cargando estadísticas del dashboard...',
                                                           style: AppTheme.bodyMedium.copyWith(
-                                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                                           ),
                                                         ),
                                                       ],
@@ -1022,12 +1022,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primaryLight.withOpacity(0.5),
+          color: AppTheme.primaryLight.withValues(alpha: 0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1040,10 +1040,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryLight.withOpacity(0.08),
+              color: AppTheme.primaryLight.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primaryLight.withOpacity(0.15),
+                color: AppTheme.primaryLight.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -1057,7 +1057,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryLight.withOpacity(0.4),
+                        color: AppTheme.primaryLight.withValues(alpha: 0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1136,7 +1136,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                           color: Theme.of(context)
                                               .colorScheme
                                               .onSurface
-                                              .withOpacity(0.7),
+                                              .withValues(alpha: 0.7),
                                           fontSize: 10,
                                         ),
                                       ),
@@ -1162,7 +1162,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                         color: Theme.of(context)
                                             .colorScheme
                                             .onSurface
-                                            .withOpacity(0.7),
+                                            .withValues(alpha: 0.7),
                                         fontSize: 10,
                                       ),
                                     ),
@@ -1184,7 +1184,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                 intervalo > 0 ? intervalo : null,
                             getDrawingHorizontalLine: (value) {
                               return FlLine(
-                                color: Colors.grey.withOpacity(0.18),
+                                color: Colors.grey.withValues(alpha: 0.18),
                                 strokeWidth: 1,
                               );
                             },
@@ -1239,12 +1239,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primary.withOpacity(0.5),
+          color: AppTheme.primary.withValues(alpha: 0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1257,10 +1257,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -1274,7 +1274,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withOpacity(0.4),
+                        color: AppTheme.primary.withValues(alpha: 0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1298,7 +1298,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     Text(
                       'PRODUCTOS MES ACTUAL',
                       style: TextStyle(
-                        color: AppTheme.primary.withOpacity(0.7),
+                        color: AppTheme.primary.withValues(alpha: 0.7),
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1344,7 +1344,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     child: Text(
                       'No hay datos de productos',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -1368,7 +1368,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               child: Text(
                                 producto['nombre'] ?? 'Producto',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 10,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -1401,10 +1401,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(color: AppTheme.metal.withOpacity(0.5), width: 1.2),
+        border: Border.all(color: AppTheme.metal.withValues(alpha: 0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1420,10 +1420,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               vertical: AppTheme.spacingSmall,
             ),
             decoration: BoxDecoration(
-              color: AppTheme.metal.withOpacity(0.08),
+              color: AppTheme.metal.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
-                color: AppTheme.metal.withOpacity(0.15),
+                color: AppTheme.metal.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -1432,11 +1432,11 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.metal.withOpacity(0.15),
+                    color: AppTheme.metal.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.metal.withOpacity(0.3),
+                        color: AppTheme.metal.withValues(alpha: 0.3),
                         blurRadius: 8,
                         spreadRadius: 0,
                       ),
@@ -1461,7 +1461,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                       Text(
                         'MES ACTUAL (SIN CONSUMIDOR FINAL)',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -1507,7 +1507,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     child: Text(
                       'No hay datos de clientes',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -1556,10 +1556,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.5), width: 1.2),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1572,10 +1572,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -1589,7 +1589,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withOpacity(0.4),
+                        color: AppTheme.primary.withValues(alpha: 0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1627,7 +1627,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         drawVerticalLine: false,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                             strokeWidth: 1,
                           );
                         },
@@ -1653,7 +1653,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                     Text(
                                       dia,
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -1681,7 +1681,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               return Text(
                                 '\$${_formatCurrency(value)}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 8,
                                 ),
                               );
@@ -1733,10 +1733,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.5), width: 1.2),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1749,10 +1749,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -1766,7 +1766,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withOpacity(0.4),
+                        color: AppTheme.primary.withValues(alpha: 0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1804,7 +1804,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         drawVerticalLine: false,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                             strokeWidth: 1,
                           );
                         },
@@ -1830,7 +1830,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                     Text(
                                       mes,
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -1858,7 +1858,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               return Text(
                                 '\$${_formatCurrency(value)}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 8,
                                 ),
                               );
@@ -2030,12 +2030,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primary.withOpacity(0.5),
+          color: AppTheme.primary.withValues(alpha: 0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -2047,10 +2047,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -2188,7 +2188,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               child: Text(
                 'Sin productos top en stock bajo',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 12,
                 ),
               ),
@@ -2216,9 +2216,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     return Container(
       padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.06),
+        color: color.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withOpacity(0.18)),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2231,7 +2231,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
@@ -2276,9 +2276,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.secondary.withOpacity(0.05),
+        color: AppTheme.secondary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.secondary.withOpacity(0.15)),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.15)),
       ),
       child: Row(
         children: [
@@ -2316,7 +2316,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: AppTheme.secondary.withOpacity(0.1),
+              color: AppTheme.secondary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -2350,12 +2350,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         border: Border.all(
-          color: AppTheme.primary.withOpacity(0.5),
+          color: AppTheme.primary.withValues(alpha: 0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -2371,10 +2371,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               vertical: AppTheme.spacingSmall,
             ),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 width: 0.5,
               ),
             ),
@@ -2384,11 +2384,11 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withOpacity(0.15),
+                    color: AppTheme.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withOpacity(0.3),
+                        color: AppTheme.primary.withValues(alpha: 0.3),
                         blurRadius: 8,
                         spreadRadius: 0,
                       ),
@@ -2425,7 +2425,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         Text(
                           'Cargando vendedores...',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                              ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                       ],
                     ),
@@ -2453,7 +2453,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             border: Border.all(
                               color: puesto <= 3
                                   ? AppTheme.primary
-                                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                                  : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                               width: puesto <= 3 ? 2 : 1,
                             ),
                             boxShadow: AppTheme.cardShadow,
@@ -2512,7 +2512,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               Text(
                                 '${vendedor['cantidadPedidos'] ?? 0} pedidos',
                                 style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             ],
                           ),
@@ -2699,7 +2699,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
 
   /// Estado vacío para gráficas sin datos.
   Widget _buildEmptyChartState(String message, IconData icon) {
-    final muted = Theme.of(context).colorScheme.onSurface.withOpacity(0.4);
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -578,7 +578,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: estadoColor.withOpacity(0.1),
+                    color: estadoColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -697,10 +697,10 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.secondary.withOpacity(0.1),
+                  color: AppTheme.secondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppTheme.secondary.withOpacity(0.3),
+                    color: AppTheme.secondary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -906,7 +906,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                           style: TextStyle(fontSize: 14),
                         ),
                         value: tieneDescuento,
-                        activeColor: AppTheme.warning,
+                        activeThumbColor: AppTheme.warning,
                         onChanged: (value) {
                           setDialogState(() => tieneDescuento = value);
                         },
@@ -932,7 +932,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                           style: TextStyle(fontSize: 14),
                         ),
                         value: esRecurrente,
-                        activeColor: AppTheme.warning,
+                        activeThumbColor: AppTheme.warning,
                         onChanged: (value) {
                           setDialogState(() => esRecurrente = value);
                         },

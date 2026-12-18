@@ -597,7 +597,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                       size: 18,
                       color: AppTheme.primary,
                     ),
-                    hoverColor: AppTheme.primary.withOpacity(0.3),
+                    hoverColor: AppTheme.primary.withValues(alpha: 0.3),
                     onTap: () => onSelected(dep),
                   );
                 },
@@ -729,7 +729,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                       size: 18,
                       color: AppTheme.primary,
                     ),
-                    hoverColor: AppTheme.primary.withOpacity(0.3),
+                    hoverColor: AppTheme.primary.withValues(alpha: 0.3),
                     onTap: () => onSelected(mun),
                   );
                 },
@@ -908,7 +908,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
               title: RichText(
                 text: TextSpan(
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                     fontSize: 12,
                   ),
                   children: [

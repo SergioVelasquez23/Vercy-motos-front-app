@@ -1283,15 +1283,15 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       hintText: 'Buscar cliente...',
-                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       prefixIcon: Icon(
                         Icons.search,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                       suffixIcon: Icon(
                         Icons.arrow_drop_down,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   );
@@ -1327,7 +1327,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
-                                      color: onSurface.withOpacity(0.12),
+                                      color: onSurface.withValues(alpha: 0.12),
                                       width: 1,
                                     ),
                                   ),
@@ -1336,7 +1336,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                   children: [
                                     CircleAvatar(
                                       backgroundColor: AppTheme.primary
-                                          .withOpacity(0.2),
+                                          .withValues(alpha: 0.2),
                                       radius: 18,
                                       child: Text(
                                         cliente.nombreCompleto.isNotEmpty
@@ -1369,7 +1369,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                             Text(
                                               'Doc: ${cliente.numeroIdentificacion}',
                                               style: TextStyle(
-                                                color: onSurface.withOpacity(0.7),
+                                                color: onSurface.withValues(alpha: 0.7),
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -1570,7 +1570,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
                   suffixIcon: Icon(Icons.calendar_today, size: 16,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaCompra != null
@@ -1580,7 +1580,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     fontSize: 13,
                     color: _fechaCompra != null
                         ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -1599,7 +1599,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
                   suffixIcon: Icon(Icons.calendar_today, size: 16,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaDctoPago != null
@@ -1609,7 +1609,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     fontSize: 13,
                     color: _fechaDctoPago != null
                         ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -1671,14 +1671,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               },
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
-                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withOpacity(0.6)),
+                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaCompra != null
                       ? '${_fechaCompra!.day.toString().padLeft(2,'0')}/${_fechaCompra!.month.toString().padLeft(2,'0')}/${_fechaCompra!.year}'
                       : 'mm/dd/yyyy',
                   style: TextStyle(
-                    color: _fechaCompra != null ? onSurface : onSurface.withOpacity(0.5),
+                    color: _fechaCompra != null ? onSurface : onSurface.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                 ),
@@ -1742,14 +1742,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               },
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
-                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withOpacity(0.6)),
+                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaDctoPago != null
                       ? '${_fechaDctoPago!.year}-${_fechaDctoPago!.month.toString().padLeft(2,'0')}-${_fechaDctoPago!.day.toString().padLeft(2,'0')}'
                       : '2026-02-18',
                   style: TextStyle(
-                    color: _fechaDctoPago != null ? onSurface : onSurface.withOpacity(0.5),
+                    color: _fechaDctoPago != null ? onSurface : onSurface.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                 ),
@@ -1841,13 +1841,13 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               borderSide: BorderSide(
                                 color: _codigoBarrasController.text.isNotEmpty
                                     ? AppTheme.primary
-                                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                                 width: 2,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                                 width: 1,
                               ),
                             ),
@@ -1864,7 +1864,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
                             hintText: 'Escanee o ingrese código',
-                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             prefixIcon: Icon(
                               Icons.qr_code_scanner,
                               color: AppTheme.primary,
@@ -1974,7 +1974,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                     ),
                                     hintText: 'Código...',
                                     hintStyle: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 13,
                                     ),
                                     filled: true,
@@ -2090,7 +2090,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                         ? 'No hay productos disponibles'
                                         : 'Escribe al menos 2 letras...',
                                     hintStyle: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 13,
                                     ),
                                     filled: true,
@@ -2101,7 +2101,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                     ),
                                     suffixIcon: Icon(
                                       Icons.arrow_drop_down,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       size: 20,
                                     ),
                                   ),
@@ -2139,8 +2139,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                               decoration: BoxDecoration(
                                                 border: Border(
                                                   bottom: BorderSide(
-                                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                        .withOpacity(0.2),
+                                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                        .withValues(alpha: 0.2),
                                                     width: 1,
                                                   ),
                                                 ),
@@ -2163,7 +2163,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                                         ? 'Código: ${option.codigo}'
                                                         : 'Código: ${option.id}',
                                                     style: TextStyle(
-                                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                                       fontSize: 12,
                                                     ),
                                                   ),
@@ -2200,7 +2200,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           decoration: InputDecoration(
                             labelText: 'Cantidad',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
@@ -2225,7 +2225,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           decoration: InputDecoration(
                             labelText: 'Valor unit',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             prefixText: '\$',
                             prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -2247,16 +2247,16 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         child: TextField(
                           enabled: false,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 14,
                           ),
                           decoration: InputDecoration(
                             labelText: 'Valor tot',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
-                            fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                            fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -2302,7 +2302,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         border: Border.all(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.3),
                           width: 1,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -2383,7 +2383,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 child: Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primary.withOpacity(0.15),
+                                    color: AppTheme.primary.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Column(
@@ -2414,7 +2414,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 child: Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Colors.orange.withOpacity(0.15),
+                                    color: Colors.orange.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Column(
@@ -2463,14 +2463,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               decoration: InputDecoration(
                                 labelText: 'Origen',
                                 labelStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 border: OutlineInputBorder(),
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 filled: true,
                                 fillColor: Theme.of(context).colorScheme.surface,
                                 prefixIcon: Icon(Icons.warehouse,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                               items: ['BODEGA', 'ALMACÉN']
                                   .map((o) => DropdownMenuItem(value: o, child: Text(o)))
@@ -2483,7 +2483,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                             Text(
                               'Selecciona de dónde vender',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontStyle: FontStyle.italic,
                               ),
@@ -2505,7 +2505,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         fillColor: Theme.of(context).colorScheme.surface,
                       );
                       final labelStyle = TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       );
                       final fieldStyle = TextStyle(
@@ -2636,12 +2636,12 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               Icon(
                 Icons.shopping_cart_outlined,
                 size: 64,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
               SizedBox(height: 16),
               Text(
                 'No hay productos agregados',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
               ),
             ],
           ),
@@ -2663,7 +2663,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.2),
+              color: AppTheme.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             child: Row(
@@ -2770,7 +2770,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             itemCount: _items.length,
             separatorBuilder: (context, index) => Divider(
               height: 1,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.2),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.2),
             ),
             itemBuilder: (context, index) {
               final item = _items[index];
@@ -2846,7 +2846,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               Icon(
                                 Icons.edit,
                                 size: 14,
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                             ],
                           ),
@@ -2862,8 +2862,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: item.origen == 'BODEGA'
-                              ? Colors.blue.withOpacity(0.2)
-                              : Colors.orange.withOpacity(0.2),
+                              ? Colors.blue.withValues(alpha: 0.2)
+                              : Colors.orange.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -2926,7 +2926,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     _retencionesExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ],
               ),
@@ -3104,7 +3104,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -3121,7 +3121,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             suffixText: suffix,
-            suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       ],
@@ -3541,12 +3541,12 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       children: [
                         Text(
                           '${borrador.items.length} productos - ${CurrencyUtils.format(borrador.total)}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         Text(
                           '${borrador.fecha.day}/${borrador.fecha.month}/${borrador.fecha.year}',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                             fontSize: 12,
                           ),
                         ),
@@ -3799,7 +3799,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Quedaron guardados solo en este dispositivo porque no se pudieron procesar. Cargalos cuando el problema esté resuelto (ej. abrir caja) y volvé a intentar "Guardar y Pagar".',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                   ),
                 ),
                 Expanded(
@@ -3824,7 +3824,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           children: [
                             Text(
                               '$fechaStr · $nItems ítem(s)',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                             ),
                             Text(
                               motivo,
@@ -3870,7 +3870,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
             ),
           ],
         ),
@@ -4121,7 +4121,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             Text(
               'Esta deuda quedará pendiente de pago y aparecerá en la sección de Cartera.',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                 fontSize: 13,
               ),
             ),
@@ -4785,7 +4785,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     Container(
                       padding: EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.success.withOpacity(0.2),
+                        color: AppTheme.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -4810,7 +4810,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           Text(
                             'Total: ${CurrencyUtils.format(total)}',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontSize: 14,
                             ),
                           ),
@@ -4848,10 +4848,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 horizontal: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.red.withOpacity(0.3),
+                                  color: Colors.red.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -4891,10 +4891,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 horizontal: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.primary.withOpacity(0.1),
+                                color: AppTheme.primary.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: AppTheme.primary.withOpacity(0.3),
+                                  color: AppTheme.primary.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -4932,7 +4932,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     },
                     child: Text(
                       'Cerrar',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 ],
@@ -5580,7 +5580,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           children: [
             Text(
               'Personaliza el nombre del archivo PDF:',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
             ),
             SizedBox(height: 12),
             TextField(
@@ -5589,7 +5589,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Nombre del archivo',
-                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surface,
                 border: OutlineInputBorder(
@@ -5597,7 +5597,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   borderSide: BorderSide.none,
                 ),
                 suffixText: '.pdf',
-                suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
           ],
@@ -5607,7 +5607,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           ElevatedButton.icon(

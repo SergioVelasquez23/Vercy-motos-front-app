@@ -156,7 +156,7 @@ class _RolesScreenState extends State<RolesScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF6B00).withOpacity(0.2),
+                    color: const Color(0xFFFF6B00).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(

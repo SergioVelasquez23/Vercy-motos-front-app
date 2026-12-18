@@ -118,7 +118,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
               Container(
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.2),
+                  color: AppTheme.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -174,7 +174,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                   Text(
                     'Tipo de Ubicación',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 13,
                     ),
                   ),
@@ -185,7 +185,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     child: DropdownButtonHideUnderline(
@@ -290,7 +290,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                           onChanged: (value) {
                             setDialogState(() => activa = value);
                           },
-                          activeColor: AppTheme.primary,
+                          activeThumbColor: AppTheme.primary,
                         ),
                       ],
                     ),
@@ -304,7 +304,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
               onPressed: guardando ? null : () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -391,7 +391,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
         ),
         SizedBox(height: 6),
         TextField(
@@ -401,20 +401,20 @@ class _BodegasScreenState extends State<BodegasScreen> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
             ),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
               ),
             ),
             focusedBorder: OutlineInputBorder(
@@ -467,15 +467,15 @@ class _BodegasScreenState extends State<BodegasScreen> {
           children: [
             Text(
               '¿Estás seguro de que deseas eliminar "${bodega.nombre}"?',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
             SizedBox(height: 12),
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -497,7 +497,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           ElevatedButton(
@@ -553,7 +553,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                     Text(
                       'Gestiona las bodegas, almacenes y puntos de inventario',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: isMobile ? 12 : 14,
                       ),
                     ),
@@ -755,8 +755,8 @@ class _BodegasScreenState extends State<BodegasScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: bodega.activa
-              ? AppTheme.primary.withOpacity(0.3)
-              : Colors.grey.withOpacity(0.3),
+              ? AppTheme.primary.withValues(alpha: 0.3)
+              : Colors.grey.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -767,8 +767,8 @@ class _BodegasScreenState extends State<BodegasScreen> {
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: bodega.activa
-                  ? AppTheme.primary.withOpacity(0.1)
-                  : Colors.grey.withOpacity(0.1),
+                  ? AppTheme.primary.withValues(alpha: 0.1)
+                  : Colors.grey.withValues(alpha: 0.1),
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             child: Row(
@@ -777,8 +777,8 @@ class _BodegasScreenState extends State<BodegasScreen> {
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: bodega.activa
-                        ? AppTheme.primary.withOpacity(0.2)
-                        : Colors.grey.withOpacity(0.2),
+                        ? AppTheme.primary.withValues(alpha: 0.2)
+                        : Colors.grey.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -805,7 +805,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                         Text(
                           bodega.codigo!,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                           ),
                         ),
@@ -817,8 +817,8 @@ class _BodegasScreenState extends State<BodegasScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: bodega.activa
-                        ? AppTheme.success.withOpacity(0.2)
-                        : Colors.grey.withOpacity(0.2),
+                        ? AppTheme.success.withValues(alpha: 0.2)
+                        : Colors.grey.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -857,7 +857,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                       child: Text(
                         bodega.descripcion!,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 12,
                         ),
                         maxLines: 2,
@@ -873,7 +873,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(12)),
             ),
             child: Row(
@@ -937,12 +937,12 @@ class _BodegasScreenState extends State<BodegasScreen> {
       padding: EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          Icon(icon, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           SizedBox(width: 6),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
               overflow: TextOverflow.ellipsis,
             ),
           ),

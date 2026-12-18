@@ -415,14 +415,14 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         ),
         content: Text(
           '¿Está seguro de eliminar este gasto?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           TextButton(
@@ -483,7 +483,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Container(
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.2),
+                  color: AppTheme.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.category, color: AppTheme.primary, size: 24),
@@ -509,23 +509,23 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Nombre *',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     hintText: 'Ej: Servicios Públicos, Nómina...',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
                     ),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -541,23 +541,23 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: 'Descripción (opcional)',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     hintText: 'Descripción del tipo de gasto',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
                     ),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -574,7 +574,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               onPressed: guardando ? null : () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -659,7 +659,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Container(
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.2),
+                  color: AppTheme.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.business, color: AppTheme.primary, size: 24),
@@ -685,23 +685,23 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Nombre del Proveedor *',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     hintText: 'Ej: Transportes XYZ',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
                     ),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -716,23 +716,23 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Teléfono (opcional)',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     hintText: 'Ej: +57 300 1234567',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
                     ),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -749,7 +749,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               onPressed: guardando ? null : () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -870,7 +870,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Container(
                 padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.15),
+                  color: AppTheme.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 ),
                 child: Icon(Icons.receipt_long, color: AppTheme.primary, size: 22),
@@ -942,11 +942,11 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -989,9 +989,9 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.primary.withOpacity(0.05),
+        color: AppTheme.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1046,7 +1046,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 13,
           ),
         ),
@@ -1059,7 +1059,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             prefixText: '\$ ',
-            prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             border: OutlineInputBorder(
@@ -1099,7 +1099,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         Text(
           'Caja:',
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -1113,7 +1113,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             border: Border.all(
               color: Theme.of(
                 context,
-              ).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+              ).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
             ),
           ),
           child: DropdownButtonFormField<String>(
@@ -1132,7 +1132,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               border: InputBorder.none,
               hintText: 'Caja',
               hintStyle: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 15,
               ),
             ),
@@ -1177,7 +1177,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Text(
                 'Proveedor',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1230,7 +1230,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                 color: Theme.of(context).colorScheme.surface,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 
                                     0.3,
                                   ),
                                 ),
@@ -1264,12 +1264,12 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                   border: InputBorder.none,
                                   hintText: 'Buscar proveedor...',
                                   hintStyle: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     fontSize: 15,
                                   ),
                                   prefixIcon: Icon(
                                     Icons.search,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     size: 20,
                                   ),
                                   suffixIcon:
@@ -1277,7 +1277,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                       ? IconButton(
                                           icon: Icon(
                                             Icons.clear,
-                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                             size: 18,
                                           ),
                                           onPressed: () {
@@ -1290,7 +1290,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                         )
                                       : Icon(
                                           Icons.arrow_drop_down,
-                                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                         ),
                                 ),
                               ),
@@ -1333,7 +1333,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                                   bottom: BorderSide(
                                                     color: AppTheme
                                                         .textSecondary
-                                                        .withOpacity(0.15),
+                                                        .withValues(alpha: 0.15),
                                                     width: 1,
                                                   ),
                                                 ),
@@ -1363,13 +1363,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     child: IconButton(
                       icon: Icon(
                         Icons.add,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 24,
                       ),
                       padding: EdgeInsets.zero,
@@ -1390,7 +1390,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Text(
                 'Fecha:',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1413,7 +1413,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -1421,7 +1421,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     children: [
                       Icon(
                         Icons.calendar_today,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                       SizedBox(width: 10),
@@ -1436,7 +1436,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       ),
                       Icon(
                         Icons.close,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                     ],
@@ -1455,7 +1455,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Text(
                 'Vencimiento:',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1480,7 +1480,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -1488,7 +1488,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     children: [
                       Icon(
                         Icons.calendar_today,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                       SizedBox(width: 10),
@@ -1500,14 +1500,14 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                           style: TextStyle(
                             color: _fechaVencimiento != null
                                 ? Theme.of(context).colorScheme.onSurface
-                                : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 15,
                           ),
                         ),
                       ),
                       Icon(
                         Icons.close,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                     ],
@@ -1526,7 +1526,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Text(
                 'Tipo de Gasto:',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1541,7 +1541,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                         ),
                       ),
                       child: DropdownButtonFormField<String>(
@@ -1559,7 +1559,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                           border: InputBorder.none,
                           hintText: 'Tipo de Gasto',
                           hintStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 15,
                           ),
                         ),
@@ -1570,7 +1570,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                             value: null,
                             child: Text(
                               'Tipo de Gasto',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ),
                           ..._tiposGasto.map(
@@ -1593,13 +1593,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       ),
                     ),
                     child: IconButton(
                       icon: Icon(
                         Icons.add,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 24,
                       ),
                       padding: EdgeInsets.zero,
@@ -1629,7 +1629,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
               Text(
                 'Forma de Pago:',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1641,7 +1641,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                   ),
                 ),
                 child: DropdownButtonFormField<String>(
@@ -1658,7 +1658,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     border: InputBorder.none,
                     hintText: 'Forma de Pago',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 15,
                     ),
                   ),
@@ -1688,7 +1688,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                 Text(
                   'Documento Soporte',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1719,15 +1719,15 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     child: Switch(
                       value: _documentoSoporte,
                       onChanged: (v) => setState(() => _documentoSoporte = v),
-                      activeColor: AppTheme.primary,
-                      activeTrackColor: AppTheme.primary.withOpacity(0.3),
+                      activeThumbColor: AppTheme.primary,
+                      activeTrackColor: AppTheme.primary.withValues(alpha: 0.3),
                     ),
                   ),
                   SizedBox(width: 4),
                   Text(
                     _documentoSoporte ? 'Sí' : 'No',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1745,7 +1745,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             Text(
               'Pagado desde Caja',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -1760,15 +1760,15 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     child: Switch(
                       value: _pagadoDesdeCaja,
                       onChanged: (v) => setState(() => _pagadoDesdeCaja = v),
-                      activeColor: AppTheme.primary,
-                      activeTrackColor: AppTheme.primary.withOpacity(0.3),
+                      activeThumbColor: AppTheme.primary,
+                      activeTrackColor: AppTheme.primary.withValues(alpha: 0.3),
                     ),
                   ),
                   SizedBox(width: 4),
                   Text(
                     _pagadoDesdeCaja ? 'Sí' : 'No',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1867,9 +1867,9 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          left: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
-          right: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
-          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
+          left: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
+          right: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
+          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
         ),
       ),
       child: Row(
@@ -1928,9 +1928,9 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          left: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
-          right: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
-          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3)),
+          left: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
+          right: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
+          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
         ),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(8),
@@ -1956,7 +1956,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   ),
                   hintText: 'Ingrese el concepto...',
                   hintStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 16,
                   ),
                   filled: true,
@@ -2022,7 +2022,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       ),
                       hintText: '0,00',
                       hintStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 16,
                       ),
                       filled: true,
@@ -2088,12 +2088,12 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 _calcularTotalNuevoConcepto(),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -2128,7 +2128,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         Text(
           'Descripción',
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
@@ -2140,7 +2140,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15),
           decoration: InputDecoration(
             hintText: '',
-            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             contentPadding: EdgeInsets.all(16),
@@ -2183,9 +2183,9 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
     final resumen = Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.primary.withOpacity(0.06),
+        color: AppTheme.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.15)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2194,7 +2194,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
           _buildResumenRow('Descuento', _descuentoGasto),
           _buildResumenRow('Impuestos', _impuestosGasto),
           SizedBox(height: 8),
-          Divider(color: AppTheme.primary.withOpacity(0.2)),
+          Divider(color: AppTheme.primary.withValues(alpha: 0.2)),
           SizedBox(height: 4),
           _buildResumenRow('Total', _totalGasto, isTotal: true),
         ],
@@ -2236,7 +2236,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
           width: 90,
           child: Text(
             label,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
           ),
         ),
         Expanded(
@@ -2251,7 +2251,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                 vertical: 14,
               ),
               suffixText: '%',
-              suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               filled: true,
               fillColor: Theme.of(context).colorScheme.surface,
               border: OutlineInputBorder(
@@ -2275,7 +2275,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
           Text(
             label,
             style: TextStyle(
-              color: isTotal ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: isTotal ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               fontSize: isTotal ? 18 : 16,
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
             ),
@@ -2285,7 +2285,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isTotal
-                  ? AppTheme.primary.withOpacity(0.14)
+                  ? AppTheme.primary.withValues(alpha: 0.14)
                   : Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(6),
             ),
@@ -2325,7 +2325,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             backgroundColor: AppTheme.primary,
             padding: EdgeInsets.symmetric(vertical: 18),
             elevation: 2,
-            shadowColor: AppTheme.primary.withOpacity(0.4),
+            shadowColor: AppTheme.primary.withValues(alpha: 0.4),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             ),
@@ -2568,7 +2568,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                           decoration: InputDecoration(
                             labelText: 'Filtrar por Cuadre',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             border: OutlineInputBorder(),
                           ),
@@ -2605,18 +2605,18 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         decoration: InputDecoration(
                           labelText: 'Buscar por concepto',
-                          labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(
                             Icons.search,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           suffixIcon:
                               _conceptoBusquedaController.text.isNotEmpty
                               ? IconButton(
                                   icon: Icon(
                                     Icons.clear,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   ),
                                   onPressed: () {
                                     _conceptoBusquedaController.clear();
@@ -2668,14 +2668,14 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                         child: Container(
                           padding: EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.calendar_today,
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
                               SizedBox(width: 8),
                               Text(
@@ -2720,14 +2720,14 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                         child: Container(
                           padding: EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.calendar_today,
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
                               SizedBox(width: 8),
                               Text(
@@ -2751,7 +2751,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                     child: Text(
                       'Mostrando ${gastosMostrar.length} de ${_gastos.length} gastos',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 14,
                       ),
                     ),
@@ -2771,7 +2771,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       Icon(
                         Icons.search_off,
                         size: 64,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                       SizedBox(height: 16),
                       Text(
@@ -2779,7 +2779,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                             ? 'No hay gastos registrados'
                             : 'No se encontraron gastos con los filtros aplicados',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 16,
                         ),
                         textAlign: TextAlign.center,
@@ -2830,13 +2830,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                 Icon(
                                   Icons.category,
                                   size: 16,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 SizedBox(width: 4),
                                 Text(
                                   gasto.tipoGastoNombre,
                                   style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     fontSize: 14,
                                   ),
                                 ),
@@ -2844,13 +2844,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                 Icon(
                                   Icons.calendar_today,
                                   size: 16,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 SizedBox(width: 4),
                                 Text(
                                   gasto.fechaFormateada,
                                   style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     fontSize: 14,
                                   ),
                                 ),
@@ -2863,13 +2863,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                   Icon(
                                     Icons.business,
                                     size: 16,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   ),
                                   SizedBox(width: 4),
                                   Text(
                                     gasto.proveedor!,
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -2883,13 +2883,13 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                                   Icon(
                                     Icons.receipt,
                                     size: 16,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Factura: ${gasto.numeroFactura}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 14,
                                     ),
                                   ),

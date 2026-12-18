@@ -152,7 +152,7 @@ class _AnomaliasScreenState extends State<AnomaliasScreen> {
       return [
         Card(
           elevation: 2,
-          color: Colors.green.withOpacity(0.08),
+          color: Colors.green.withValues(alpha: 0.08),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
@@ -186,7 +186,7 @@ class _AnomaliasScreenState extends State<AnomaliasScreen> {
     return [
       Card(
         elevation: 2,
-        color: Colors.red.withOpacity(0.06),
+        color: Colors.red.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Row(
