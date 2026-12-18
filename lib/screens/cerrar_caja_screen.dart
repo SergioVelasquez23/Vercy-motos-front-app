@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../models/cuadre_caja.dart';
 import '../services/cuadre_caja_service.dart';
-import '../services/pedido_service.dart';
 import '../services/resumen_cierre_completo_service.dart';
 import '../services/backup_inventario_service.dart';
 import '../models/resumen_cierre_completo.dart';
@@ -73,7 +72,6 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
   double _valorTotalVentas = 0.0;
 
   // Servicio de pedidos
-  final PedidoService _pedidoService = PedidoService();
 
   @override
   void initState() {
@@ -1654,7 +1652,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     if (gasto.fecha != null) ...[
                       SizedBox(height: 4),
                       Text(
-                        'Fecha: ${_formatearFecha(gasto.fecha!)}',
+                        'Fecha: ${_formatearFecha(gasto.fecha)}',
                         style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
@@ -1774,7 +1772,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     ],
                     if (compra.fecha != null) ...[
                       Text(
-                        'Fecha: ${_formatearFecha(compra.fecha!)}',
+                        'Fecha: ${_formatearFecha(compra.fecha)}',
                         style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
@@ -1855,7 +1853,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     if (compra.fecha != null) ...[
                       SizedBox(height: 4),
                       Text(
-                        'Fecha: ${_formatearFecha(compra.fecha!)}',
+                        'Fecha: ${_formatearFecha(compra.fecha)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),

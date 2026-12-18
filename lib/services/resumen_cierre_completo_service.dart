@@ -87,7 +87,7 @@ class ResumenCierreCompletoService {
               }
               return _integrarDatosCuadreCompleto(resumen, cuadreCompleto);
             }
-          } catch (e, stackTrace) {
+          } catch (e) {
               
               
           }
@@ -101,7 +101,7 @@ class ResumenCierreCompletoService {
       } else {
         throwBackendError(response.body, response.statusCode, prefix: 'Error al obtener resumen de cierre');
       }
-    } on TimeoutException catch (e) {
+    } on TimeoutException {
         
       throw Exception(
         'La solicitud tardó demasiado tiempo. Por favor, intenta nuevamente.',

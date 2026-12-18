@@ -3404,7 +3404,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '✓ ${producto!.nombre} - ${CurrencyUtils.format(producto.precio)}',
+                  '✓ ${producto.nombre} - ${CurrencyUtils.format(producto.precio)}',
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),

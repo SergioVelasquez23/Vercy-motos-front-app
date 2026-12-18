@@ -321,7 +321,7 @@ class _BodegasScreenState extends State<BodegasScreen> {
                       try {
                         if (esEdicion) {
                           await _bodegaService.actualizarBodega(
-                            bodega!.id!,
+                            bodega.id!,
                             nombre: nombreController.text.trim(),
                             codigo: codigoController.text.trim(),
                             tipo: tipoSeleccionado,

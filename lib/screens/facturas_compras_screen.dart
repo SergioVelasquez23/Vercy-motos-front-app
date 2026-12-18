@@ -34,7 +34,6 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
   String _filtroPagoCaja = 'TODOS'; // TODOS, PAGADAS_CAJA, NO_PAGADAS_CAJA
 
   // Variable para controlar el timeout del botón guardar factura
-  bool _guardandoFactura = false;
 
   // Los Scrollbar de los filtros de Estado/Pago no traian su propio
   // ScrollController: sin uno compartido con su SingleChildScrollView,

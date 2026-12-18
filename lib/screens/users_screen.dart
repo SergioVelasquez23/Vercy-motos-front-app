@@ -72,7 +72,7 @@ class _UsersScreenState extends State<UsersScreen> {
       _cargarRolesUsuariosEnSegundoPlano(usersResult);
 
         
-    } catch (e, stackTrace) {
+    } catch (e) {
         
         
 

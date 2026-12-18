@@ -163,7 +163,7 @@ String formatCurrency(dynamic value) {
         
       return '\$0';
     }
-  } catch (e, stackTrace) {
+  } catch (e) {
 
 
 
