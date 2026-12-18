@@ -474,15 +474,12 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
       if (mounted) {
         // Determinar mensaje de error específico
         String errorMsg = 'Error al cargar preview';
-        if (e.toString().contains('timeout') ||
-            e.toString().contains('Timeout')) {
+        if (isTimeoutError(e)) {
           errorMsg =
               'El servidor tardó demasiado. Intenta con un rango de fechas menor.';
-        } else if (e.toString().contains('No autorizado') ||
-            e.toString().contains('401')) {
+        } else if (isSessionExpired(e)) {
           errorMsg = 'Sesión expirada. Vuelve a iniciar sesión.';
-        } else if (e.toString().contains('Sin conexión') ||
-            e.toString().contains('SocketException')) {
+        } else if (isNetworkError(e)) {
           errorMsg = 'Sin conexión a internet. Verifica tu red.';
         } else {
           errorMsg = errorMessage(e);

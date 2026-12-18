@@ -170,9 +170,7 @@ class ProductoService {
         timeoutPerAttempt: _getFastTimeoutForEnvironment(),
         shouldRetry: (error) {
           // Reintentar en timeouts y errores de red
-          return error is TimeoutException ||
-              error.toString().contains('SocketException') ||
-              error.toString().contains('Connection');
+          return isNetworkError(error);
         },
         onRetry: (attempt, delay) {
             
@@ -247,9 +245,7 @@ class ProductoService {
       operation: () => http.get(Uri.parse(url), headers: headers),
       timeoutPerAttempt: _getFastTimeoutForEnvironment(),
       shouldRetry: (error) {
-        return error is TimeoutException ||
-            error.toString().contains('SocketException') ||
-            error.toString().contains('Connection');
+        return isNetworkError(error);
       },
     );
 
@@ -339,9 +335,7 @@ class ProductoService {
         operation: () => http.get(Uri.parse(url), headers: headers),
         timeoutPerAttempt: _getFastTimeoutForEnvironment(),
         shouldRetry: (error) {
-          return error is TimeoutException ||
-              error.toString().contains('SocketException') ||
-              error.toString().contains('Connection');
+          return isNetworkError(error);
         },
         onRetry: (attempt, delay) {
           _logProducto(
@@ -636,9 +630,7 @@ class ProductoService {
         // parseo o un 4xx/5xx no cambia el resultado y solo suma tiempo de
         // espera antes de caer al respaldo de abajo.
         shouldRetry: (error) {
-          return error is TimeoutException ||
-              error.toString().contains('SocketException') ||
-              error.toString().contains('Connection');
+          return isNetworkError(error);
         },
       );
 

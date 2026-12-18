@@ -1362,11 +1362,11 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
     } catch (e) {
       if (mounted) {
         String errorMsg = 'Error al cargar el libro contable';
-        if (e.toString().contains('timeout') || e.toString().contains('Timeout')) {
+        if (isTimeoutError(e)) {
           errorMsg = 'El servidor tardó demasiado. Intenta con un período con menos datos.';
-        } else if (e.toString().contains('No autorizado') || e.toString().contains('401')) {
+        } else if (isSessionExpired(e)) {
           errorMsg = 'Sesión expirada. Vuelve a iniciar sesión.';
-        } else if (e.toString().contains('Sin conexión') || e.toString().contains('SocketException')) {
+        } else if (isNetworkError(e)) {
           errorMsg = 'Sin conexión a internet. Verifica tu red.';
         } else {
           errorMsg = errorMessage(e);
