@@ -1,21 +1,19 @@
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'format_utils.dart';
 
 /// Utilidades específicas para formateo de moneda en el sistema de cartera
 class CurrencyUtils {
-  static final NumberFormat _formatter = NumberFormat('#,##0', 'es_CO');
+  // Una sola implementación del formato de pesos en toda la app:
+  // formatNumberWithDots (format_utils.dart), que redondea al entero, usa
+  // puntos de miles y devuelve "0" para NaN/infinito.
 
-  /// Formatea un valor como moneda con símbolo de peso
+  /// Formatea un valor como moneda con símbolo de peso.
   /// Ejemplo: 55500 -> $55.500
-  static String format(double value) {
-    return '\$${_formatter.format(value)}';
-  }
+  static String format(double value) => '\$${formatNumberWithDots(value)}';
 
-  /// Formatea un valor como moneda sin símbolo
+  /// Formatea un valor como moneda sin símbolo.
   /// Ejemplo: 55500 -> 55.500
-  static String formatPlain(double value) {
-    return _formatter.format(value);
-  }
+  static String formatPlain(double value) => formatNumberWithDots(value);
 
   /// Formatea un valor con puntos de miles y, si tiene parte decimal, un
   /// último punto como separador decimal — el mismo formato que produce
