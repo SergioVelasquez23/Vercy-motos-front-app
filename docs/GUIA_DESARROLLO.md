@@ -24,7 +24,7 @@ Si dos archivos hacen lo mismo, el día que cambie la regla solo se corrige uno.
 | Hoy | Debería ser |
 |---|---|
 | 56 helpers locales `_formatearMonto`, `_formatearFecha`, `_formatearPorcentaje`, `_parseToDouble`… repartidos en ~25 archivos | `CurrencyUtils` para dinero y porcentajes; un solo helper de fechas (ver §4.3) |
-| **Dos** sistemas de moneda en paralelo: `CurrencyUtils.format()` (121 usos) y `formatCurrency()` de `format_utils.dart` (~155 usos) | `CurrencyUtils` es el oficial. `formatCurrency` debe quedar como envoltorio que delega en él, y no usarse en código nuevo |
+| ~~Dos implementaciones de moneda en paralelo~~ ✅ resuelto: `CurrencyUtils.format()` y `formatCurrency()` usan la misma implementación (`formatNumberWithDots`), fijada por tests | En código nuevo, `CurrencyUtils.format` para un `double`; `formatCurrency` solo si el valor puede venir como texto o nulo |
 | 33 servicios definen su propio `baseUrl` y 11 su propio `_getHeaders()` | `BaseApiService` ya tiene `getHeaders()`, `get<T>`, `getList<T>`, `post<T>`, `put<T>`, `delete` con timeout de 15 s |
 | 38 `DateFormat(...)` creados en cada pantalla | Formatos de fecha definidos una vez y reutilizados |
 
@@ -205,7 +205,7 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - Proteger `main` en GitHub: PR obligatorio y "Flutter CI" en verde para mergear.
 - Terminar y mergear el trinquete del analizador en CI (que el número de warnings solo pueda bajar). Hoy `main` corre `flutter analyze --no-fatal-warnings`, que solo falla si el código no compila.
 - Decidir el helper oficial de fechas (§4.3).
-- Volver `formatCurrency` un envoltorio de `CurrencyUtils`.
+- ✅ Una sola implementación de moneda (`CurrencyUtils` y `formatCurrency` comparten `formatNumberWithDots`).
 - **Meta:** las decisiones tomadas y escritas en esta guía.
 
 ### Fase 1 — Limpieza mecánica (2–4 semanas, bajo riesgo)

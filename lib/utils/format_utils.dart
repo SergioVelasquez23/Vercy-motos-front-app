@@ -85,8 +85,11 @@ String _formatNumberManually(num value) {
     // con NumberFormat.currency(decimalDigits: 0) usado en pdf_export_service.dart
     // y con toStringAsFixed(0)/round() usados en otros lados — antes truncaba
     // y podía mostrar un peso menos que esas otras partes de la app).
-    final bool isNegative = value < 0;
-    int intValue = value.round().abs();
+    // El signo se decide DESPUÉS de redondear: -0.4 redondea a 0 y debe
+    // mostrarse "0", no "-0".
+    final int rounded = value.round();
+    final bool isNegative = rounded < 0;
+    int intValue = rounded.abs();
 
     // Validar que el resultado sea un número válido
     final numStr = intValue.toString();
@@ -128,49 +131,13 @@ String _formatNumberManually(num value) {
   }
 }
 
-/// Formatea un precio como string con el símbolo de peso y separadores de miles
-/// ULTRA-ROBUSTO: Nunca se corrompe, sin importar qué operaciones se hagan
-///
+/// Formatea un precio con símbolo de peso y separadores de miles.
+/// Acepta num, String (con símbolos o comas de miles) o null.
 /// Ejemplo: 55500 -> $55.500
-/// GARANTIZADO: Nunca devuelve caracteres especiales o símbolos raros
-String formatCurrency(dynamic value) {
-  try {
-    // Log para debugging cuando se corrompe
-    final originalValue = value;
-
-    final formatted = formatNumberWithDots(value);
-
-    // Verificación ESTRICTA del formato resultante
-    final validPattern = RegExp(r'^-?\d{1,3}(\.\d{3})*$');
-    final isZero = formatted == '0';
-
-    if (validPattern.hasMatch(formatted) || isZero) {
-      // Aplicar detección y corrección de corrupción
-      final cleanFormatted = _detectAndFixCorruption(formatted, originalValue);
-      final result = '\$${cleanFormatted}';
-
-      // Verificación final - el resultado debe tener solo estos caracteres
-      if (RegExp(r'^[\$\-\d\.]+$').hasMatch(result)) {
-        return result;
-      } else {
-          
-        return '\$0';
-      }
-    } else {
-        
-                 
-        
-        
-      return '\$0';
-    }
-  } catch (e) {
-
-
-
-
-    return '\$0'; // Fallback absoluto
-  }
-}
+///
+/// En código nuevo con un double ya conocido, preferir CurrencyUtils.format:
+/// ambas usan la misma implementación (formatNumberWithDots).
+String formatCurrency(dynamic value) => '\$${formatNumberWithDots(value)}';
 
 /// Formatea un valor como moneda redondeado HACIA ARRIBA al siguiente
 /// múltiplo de 1000 (ej. 2.023.991 -> $2.024.000). Pensado para resúmenes de
@@ -195,49 +162,6 @@ String formatCurrencyRoundedTo1000(dynamic value) {
 void clearFormatCache() {
   _formatCache.clear();
     
-}
-
-/// Detectar y corregir automáticamente números corruptos
-String _detectAndFixCorruption(String formatted, dynamic originalValue) {
-  // Detectar patrones de corrupción comunes
-  final corruptionPatterns = [
-    RegExp(
-      r'[^\d\.\-\$]',
-    ), // Caracteres que no son dígitos, puntos, guiones o $
-    RegExp(r'[^\x20-\x7E]'), // Caracteres no ASCII imprimibles
-    RegExp(
-      r'[\u0080-\uFFFF]',
-    ), // Caracteres Unicode que pueden aparecer como grises
-  ];
-
-  bool isCorrupted = false;
-  for (final pattern in corruptionPatterns) {
-    if (pattern.hasMatch(formatted)) {
-      isCorrupted = true;
-        
-        
-        
-      break;
-    }
-  }
-
-  if (isCorrupted) {
-      
-    clearFormatCache(); // Limpiar cache inmediatamente
-
-    // Intentar reparar extrayendo solo números
-    final cleanValue = formatted.replaceAll(RegExp(r'[^\d\.]'), '');
-    if (cleanValue.isNotEmpty) {
-      final repaired = formatNumberWithDots(double.tryParse(cleanValue) ?? 0);
-        
-      return repaired;
-    } else {
-        
-      return '0';
-    }
-  }
-
-  return formatted;
 }
 
 /// Formatea una fecha en formato legible dd/MM/yyyy hh:mm AM/PM (12 horas)
