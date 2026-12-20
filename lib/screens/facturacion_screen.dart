@@ -1000,7 +1000,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         MetodoPagoSection(
                           metodoPago: _metodoPago,
                           metodosPago: _metodosPago,
-                          totalAPagar: _calcularTotalParaIndicadorMixto(),
+                          totalAPagar: _totalesActuales().total,
                           onMetodoPagoChanged: (value) {
                             setState(() {
                               _metodoPago = value;
@@ -1037,7 +1037,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           onGuardarYPagar: _guardarYPagar,
                           onGuardarComoDeuda: _guardarComoDeuda,
                           onVistaPrevia: _mostrarVistaPreviaFactura,
-                          dctoGeneralController: _dctoGeneralController,
+                          totalAPagar: _totalesActuales().total,
                         ),
                         SizedBox(height: 80),
                       ],
@@ -3924,12 +3924,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-      final totalImpuestosBorrador = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
+      // El borrador guarda el descuento general pero no las retenciones
+      // (no se restauran al cargarlo), así que su total no las resta.
       final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
-      final totalDescuentos = totalDctoProductos + dctoGeneral;
-      final total = subtotal + totalImpuestosBorrador - totalDescuentos;
+      final totalesBorrador = calculos.calcularTotalesFactura(
+        items: _items,
+        dctoGeneral: dctoGeneral,
+      );
+      final subtotal = totalesBorrador.subtotal;
+      final totalImpuestosBorrador = totalesBorrador.totalImpuestos;
+      final totalDescuentos = totalesBorrador.totalDescuentos;
+      final total = totalesBorrador.total;
 
       final pedido = Pedido(
         id: 'temp-${DateTime.now().millisecondsSinceEpoch}',
@@ -4053,7 +4058,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   SizedBox(height: 8),
                   _buildDeudaInfoRow(
                     'Total:',
-                    CurrencyUtils.format(_items.fold(0.0, (sum, item) => sum + item.subtotal + item.valorImpuesto - item.valorDescuento)),
+                    CurrencyUtils.format(_totalesActuales().total),
                   ),
                   SizedBox(height: 8),
                   _buildDeudaInfoRow(
@@ -4094,10 +4099,16 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     if (confirmar != true) return;
 
     // 🚀 CAPTURAR DATOS ANTES DE LIMPIAR
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestosDeuda = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoDeuda = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final total = subtotal + totalImpuestosDeuda - totalDctoDeuda;
+    // Mismo total que muestra el panel de totales y que se cobra al pagar.
+    final retencionPct = double.tryParse(_retencionController.text) ?? 0;
+    final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
+    final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
+    final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+    final totalesDeuda = _totalesActuales();
+    final subtotal = totalesDeuda.subtotal;
+    final totalImpuestosDeuda = totalesDeuda.totalImpuestos;
+    final totalDctoDeuda = totalesDeuda.totalDescuentos;
+    final total = totalesDeuda.total;
     final userName =
         Provider.of<UserProvider>(context, listen: false).userName ?? 'Sistema';
     final nombreFacturador = _nombreFacturador(userName);
@@ -4132,6 +4143,13 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           totalImpuestos: totalImpuestosDeuda,
           totalDescuentos: totalDctoDeuda,
           totalFinal: total,
+          retencion: retencionPct,
+          valorRetencion: totalesDeuda.retencionValor,
+          reteIVA: reteIVAPct,
+          valorReteIVA: totalesDeuda.reteIVAValor,
+          reteICA: reteICAPct,
+          valorReteICA: totalesDeuda.reteICAValor,
+          descuentoGeneral: dctoGeneral,
           notas:
               'DEUDA - Registrada el ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
           tipoCaja: widget.tipoCaja,
@@ -4177,15 +4195,12 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
   /// usa _guardarYPagar (y, por separado, TotalesSection para mostrarlo en
   /// pantalla). Se usa para el indicador en vivo de "Pago Múltiple": cuánto
   /// llevan sumado los montos repartidos frente a lo que falta cobrar.
-  double _calcularTotalParaIndicadorMixto() => _totalesActuales().total;
-
   /// Totales de la factura con lo que hay ahora en el formulario.
   calculos.TotalesFactura _totalesActuales() => calculos.calcularTotalesFactura(
         items: _items,
         retencionPct: double.tryParse(_retencionController.text) ?? 0,
         reteIVAPct: double.tryParse(_reteIVAController.text) ?? 0,
         reteICAPct: double.tryParse(_reteICAController.text) ?? 0,
-        aiuPct: double.tryParse(_aiuController.text) ?? 0,
         dctoGeneral: CurrencyUtils.parseDecimal(_dctoGeneralController.text),
       );
 
@@ -4231,7 +4246,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       final retencionValor = totales.retencionValor;
       final reteIVAValor = totales.reteIVAValor;
       final reteICAValor = totales.reteICAValor;
-      final aiuValor = totales.aiuValor;
+      // El AIU se guarda con el pedido pero no suma al total.
+      final aiuValor = calculos.valorAiuInformativo(subtotal, aiuPct);
       final totalImpuestos = totales.totalImpuestos;
       final totalDescuentos = totales.totalDescuentos;
       final totalRetenciones = totales.totalRetenciones;
@@ -4526,12 +4542,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               retencionPct: retencionPct,
               reteIVAPct: reteIVAPct,
               reteICAPct: reteICAPct,
-              aiuPct: aiuPct,
               dctoGeneral: dctoGeneral,
               retencionValor: retencionValor,
               reteIVAValor: reteIVAValor,
               reteICAValor: reteICAValor,
-              aiuValor: aiuValor,
               observaciones: observacionesCapturadas,
               itemsOverride: itemsOriginales,
             );
@@ -4968,13 +4982,11 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       final retencionPct = double.tryParse(_retencionController.text) ?? 0;
       final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
       final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
-      final aiuPct = double.tryParse(_aiuController.text) ?? 0;
       final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
       final totales = _totalesActuales();
       final retencionValor = totales.retencionValor;
       final reteIVAValor = totales.reteIVAValor;
       final reteICAValor = totales.reteICAValor;
-      final aiuValor = totales.aiuValor;
       final totalDescuentos = totales.totalDescuentos;
       final total = totales.total;
 
@@ -5013,12 +5025,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         retencionPct: retencionPct,
         reteIVAPct: reteIVAPct,
         reteICAPct: reteICAPct,
-        aiuPct: aiuPct,
         dctoGeneral: dctoGeneral,
         retencionValor: retencionValor,
         reteIVAValor: reteIVAValor,
         reteICAValor: reteICAValor,
-        aiuValor: aiuValor,
         observaciones: _observacionesController.text.trim(),
       );
 
@@ -5097,14 +5107,20 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       (sum, item) => sum + item.valorImpuesto,
     );
 
-    final subtotalBase = subtotalCalculado;
-    final retencionValorFinal =
-        retencionValor ?? (subtotalBase * (retencionPctFinal / 100));
-    final reteIVAValorFinal =
-        reteIVAValor ?? (subtotalBase * (reteIVAPctFinal / 100));
-    final reteICAValorFinal =
-        reteICAValor ?? (subtotalBase * (reteICAPctFinal / 100));
-    final aiuValorFinal = aiuValor ?? (subtotalBase * (aiuPctFinal / 100));
+    // Si no llegaron los valores ya calculados, se sacan con la misma
+    // fórmula del cobro.
+    final totalesResumen = calculos.calcularTotalesFactura(
+      items: itemsParaResumen,
+      retencionPct: retencionPctFinal,
+      reteIVAPct: reteIVAPctFinal,
+      reteICAPct: reteICAPctFinal,
+      dctoGeneral: dctoGeneralFinal,
+    );
+    final retencionValorFinal = retencionValor ?? totalesResumen.retencionValor;
+    final reteIVAValorFinal = reteIVAValor ?? totalesResumen.reteIVAValor;
+    final reteICAValorFinal = reteICAValor ?? totalesResumen.reteICAValor;
+    // El AIU no suma al total; solo se imprime si alguien lo pasa explícito.
+    final aiuValorFinal = aiuValor ?? 0.0;
 
     return {
       // Información del negocio

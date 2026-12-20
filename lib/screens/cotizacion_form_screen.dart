@@ -13,6 +13,7 @@ import '../providers/datos_cache_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/busqueda_productos_utils.dart';
 import '../utils/currency_utils.dart';
+import '../utils/facturacion_calculos.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/disponibilidad_dialog.dart';
@@ -966,23 +967,18 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
   }
 
   Widget _buildTotales() {
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestos = _items.fold(
-      0.0,
-      (sum, item) => sum + item.valorImpuesto,
+    // Misma fórmula que la factura y que Cotizacion.calcularTotales().
+    final t = calcularTotalesFactura(
+      items: _items,
+      retencionPct: _retencion,
+      reteIVAPct: _reteIVA,
+      reteICAPct: _reteICA,
     );
-    final totalDescuentos = _items.fold(
-      0.0,
-      (sum, item) => sum + item.valorDescuento,
-    );
-
-    final valorRetencion = subtotal * (_retencion / 100);
-    final valorReteIVA = totalImpuestos * (_reteIVA / 100);
-    final valorReteICA = subtotal * (_reteICA / 100);
-    final totalRetenciones = valorRetencion + valorReteIVA + valorReteICA;
-
-    final total =
-        subtotal + totalImpuestos - totalDescuentos - totalRetenciones;
+    final subtotal = t.subtotal;
+    final totalImpuestos = t.totalImpuestos;
+    final totalDescuentos = t.totalDescuentos;
+    final totalRetenciones = t.totalRetenciones;
+    final total = t.total;
 
     return Container(
       padding: EdgeInsets.all(24),
@@ -1125,7 +1121,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
           double.tryParse(_porcentajeImpuestoController.text) ?? 0,
       porcentajeDescuento:
           double.tryParse(_porcentajeDescuentoController.text) ?? 0,
-    );
+    )..recalcularMontos(); // sin esto el panel de totales mostraba IVA $0
 
     setState(() {
       _items.add(item);

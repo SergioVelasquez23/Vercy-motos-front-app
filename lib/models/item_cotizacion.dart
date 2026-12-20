@@ -1,4 +1,6 @@
-class ItemCotizacion {
+import 'linea_venta.dart';
+
+class ItemCotizacion implements LineaVenta {
   String? id;
   String productoId;
   String? productoNombre;
@@ -10,8 +12,10 @@ class ItemCotizacion {
   String? codigoBarras;
   String? tipoImpuesto; // "IVA" | "INC" | "Exento"
   double porcentajeImpuesto;
+  @override
   double valorImpuesto;
   double porcentajeDescuento;
+  @override
   double valorDescuento;
   String? notas;
 
@@ -32,12 +36,22 @@ class ItemCotizacion {
   });
 
   // Getters calculados
+  @override
   double get subtotal => cantidad * precioUnitario;
   double get valorTotal => subtotal + valorImpuesto - valorDescuento;
 
   // Métodos de cálculo
+  /// IVA sobre el precio con el descuento de la línea, igual que en la
+  /// factura (`calcularItemFactura`) y en el backend
+  /// (`LineaDetalle.recalcularMontos`). Calcula el descuento antes.
   void calcularValorImpuesto() {
-    valorImpuesto = (subtotal * porcentajeImpuesto) / 100.0;
+    valorImpuesto = ((subtotal - valorDescuento) * porcentajeImpuesto) / 100.0;
+  }
+
+  /// Descuento y luego IVA, en ese orden.
+  void recalcularMontos() {
+    calcularValorDescuento();
+    calcularValorImpuesto();
   }
 
   void calcularValorDescuento() {
@@ -49,15 +63,13 @@ class ItemCotizacion {
   // Actualizar cantidad y recalcular
   void actualizarCantidad(int nuevaCantidad) {
     cantidad = nuevaCantidad;
-    calcularValorImpuesto();
-    calcularValorDescuento();
+    recalcularMontos();
   }
 
   // Actualizar precio y recalcular
   void actualizarPrecio(double nuevoPrecio) {
     precioUnitario = nuevoPrecio;
-    calcularValorImpuesto();
-    calcularValorDescuento();
+    recalcularMontos();
   }
 
   // Actualizar porcentaje de impuesto y recalcular
@@ -69,7 +81,7 @@ class ItemCotizacion {
   // Actualizar porcentaje de descuento y recalcular
   void actualizarPorcentajeDescuento(double nuevoPorcentaje) {
     porcentajeDescuento = nuevoPorcentaje;
-    calcularValorDescuento();
+    recalcularMontos();
   }
 
   // fromJson

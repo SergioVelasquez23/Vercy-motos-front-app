@@ -251,6 +251,7 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - **Meta:** ninguna pantalla sobre 1500 líneas; tests de controller para facturación y caja.
 - Avance:
   - ✅ Corte 1 de facturación: totales en `calcularTotalesFactura` (antes copiados en 4 sitios) y `FacturacionController` con el pago mixto, el reparto por forma de pago y los datos del cliente; descuento general con `MilesInputFormatter`. `facturacion_screen.dart` 5514 → 5395 líneas.
+  - ✅ Totales de venta en una sola fórmula, igual a la del backend (`calcularTotalesVenta`): la usaban a su manera el panel de totales, la barra «Total a Pagar», la deuda, el borrador, el PDF y la cotización.
   - Siguiente corte: la secuencia de red de `_guardarYPagar` (crear, pagar, marcar asesor/cotización) al controller, con servicios por constructor e interfaz `IPedidoService`.
 
 ### Fase 4 — Profesional (cuando lo anterior esté)
