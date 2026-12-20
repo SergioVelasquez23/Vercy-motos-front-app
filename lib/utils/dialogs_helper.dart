@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common/animaciones.dart';
+import 'motion.dart';
+
+/// Todos los diálogos de este archivo pasan por aquí: entran creciendo un poco (90% → 100%) con
+/// un fundido, en vez de solo aparecer. Un diálogo nuevo en este archivo debe usarlo también.
+Future<T?> _mostrarDialogo<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+}) {
+  return showDialog<T>(
+    context: context,
+    builder: (ctx) => AparecerConEscala(child: builder(ctx)),
+  );
+}
 
 /// Ancho responsivo para el contenido de un diálogo que normalmente usa un
 /// `SizedBox(width: preferido)` fijo: en pantallas anchas usa [preferido],
@@ -23,7 +37,7 @@ Future<bool> showConfirmDialog(
   Color? confirmColor,
   bool isDangerous = false,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await _mostrarDialogo<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -71,7 +85,7 @@ Future<String?> showMotivoEliminacionDialog(
 }) {
   final motivoController = TextEditingController();
   final onSurface = Theme.of(context).colorScheme.onSurface;
-  return showDialog<String?>(
+  return _mostrarDialogo<String?>(
     context: context,
     builder: (ctx) {
       return AlertDialog(
@@ -131,7 +145,7 @@ Future<String?> showMotivoEliminacionDialog(
 /// `productos_screen.dart`.
 Future<ImageSource?> showImageSourceDialog(BuildContext context) {
   final onSurface = Theme.of(context).colorScheme.onSurface;
-  return showDialog<ImageSource>(
+  return _mostrarDialogo<ImageSource>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -163,7 +177,7 @@ Future<String?> showEleccionCajaDialog(
   String detalle = 'Elige dónde va a quedar registrado el cobro de este pedido.',
 }) {
   final onSurface = Theme.of(context).colorScheme.onSurface;
-  return showDialog<String>(
+  return _mostrarDialogo<String>(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -310,7 +324,7 @@ Future<void> showErrorDialog(
   String message, {
   String title = 'Error',
 }) async {
-  await showDialog<void>(
+  await _mostrarDialogo<void>(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -322,14 +336,20 @@ Future<void> showErrorDialog(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppTheme.error.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+              // El icono de error «salta» un poco al aparecer.
+              AparecerConEscala(
+                escalaInicial: 0.4,
+                curva: Curves.easeOutBack,
+                duracion: Motion.larga,
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppTheme.error.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.error_outline, color: AppTheme.error, size: 32),
                 ),
-                child: Icon(Icons.error_outline, color: AppTheme.error, size: 32),
               ),
               const SizedBox(height: 16),
               Text(
@@ -378,7 +398,7 @@ Future<void> showInfoDialog(
   required String content,
   String buttonText = 'Aceptar',
 }) async {
-  await showDialog<void>(
+  await _mostrarDialogo<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: Theme.of(context).colorScheme.surface,

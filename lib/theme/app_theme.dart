@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/motion.dart';
+
 /// Paleta y estilos centrales de la aplicación.
 ///
 /// Tonos suavizados (azul #3B82F6, morado #8B5CF6) y soporte para modo oscuro.
@@ -255,6 +257,8 @@ class AppTheme {
   /// ThemeData para modo claro. Usar en `MaterialApp.theme`.
   static ThemeData get lightTheme => ThemeData(
     useMaterial3: true,
+    // Misma transicion entre pantallas en toda la app (ver TransicionFadeThrough, al final de este archivo).
+    pageTransitionsTheme: transicionesDeLaApp,
     brightness: Brightness.light,
     primaryColor: primary,
     scaffoldBackgroundColor: backgroundDark,
@@ -333,6 +337,8 @@ class AppTheme {
   /// ThemeData para modo oscuro.
   static ThemeData get darkTheme => ThemeData(
     useMaterial3: true,
+    // Misma transicion entre pantallas en toda la app (ver TransicionFadeThrough, al final de este archivo).
+    pageTransitionsTheme: transicionesDeLaApp,
     brightness: Brightness.dark,
     primaryColor: darkPrimary,
     scaffoldBackgroundColor: darkBackground,
@@ -427,3 +433,68 @@ extension ThemeExtension on BuildContext {
   double get responsiveFontSize => isMobile ? 14 : 16;
   double get responsiveHeadlineSize => isMobile ? 20 : 24;
 }
+
+// ===== TRANSICIONES ENTRE PANTALLAS =====
+// Viven aquí (y no en un archivo aparte) porque solo las usa el tema.
+
+/// Transicion entre pantallas de toda la app («fade through» de Material 3): la pantalla que se
+/// va se desvanece rapido y la que llega aparece con un fundido y un leve acercamiento (92% → 100%).
+///
+/// Se aplica una sola vez en el tema (`pageTransitionsTheme` de `AppTheme`), asi que cubre todas
+/// las rutas de go_router sin tocarlas. Con «reducir movimiento» el cambio es instantaneo.
+class TransicionFadeThrough extends PageTransitionsBuilder {
+  const TransicionFadeThrough();
+
+  /// Tramo del tiempo en que la pantalla que se va termina de desvanecerse.
+  static const double _corte = 0.35;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (Motion.reducida(context)) return child;
+
+    // Las curvas se aplican sobre el valor (sin crear CurvedAnimation en cada build).
+    const entradaCurva = Interval(_corte, 1, curve: Motion.entrada);
+    const entradaReverso = Interval(_corte, 1, curve: Motion.salida);
+    const salidaCurva = Interval(0, _corte, curve: Motion.salida);
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([animation, secondaryAnimation]),
+      child: child,
+      builder: (context, child) {
+        // Entrada (y su reverso al volver atras).
+        final entra = (animation.status == AnimationStatus.reverse
+                ? entradaReverso
+                : entradaCurva)
+            .transform(animation.value);
+        // Salida, cuando otra pantalla se pone encima de esta.
+        final sale = salidaCurva.transform(secondaryAnimation.value);
+        return Opacity(
+          opacity: (entra * (1 - sale)).clamp(0.0, 1.0),
+          child: Transform.scale(
+            scale: 0.92 + 0.08 * entra,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// El mismo builder para todas las plataformas: en web el navegador puede reportarse como
+/// Windows, macOS, Linux, Android o iOS, y la app debe moverse igual en todos.
+const PageTransitionsTheme transicionesDeLaApp = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: TransicionFadeThrough(),
+    TargetPlatform.iOS: TransicionFadeThrough(),
+    TargetPlatform.macOS: TransicionFadeThrough(),
+    TargetPlatform.windows: TransicionFadeThrough(),
+    TargetPlatform.linux: TransicionFadeThrough(),
+    TargetPlatform.fuchsia: TransicionFadeThrough(),
+  },
+);

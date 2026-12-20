@@ -206,3 +206,38 @@ class _ElevarAlPasarState extends State<ElevarAlPasar> {
     );
   }
 }
+
+/// Hace aparecer a [child] creciendo desde [escalaInicial] hasta su tamaño, con un fundido, una
+/// sola vez al montarse. Lo usan los diálogos compartidos (`dialogs_helper.dart`) y sirve para
+/// iconos que deben «saltar» al aparecer (con `curva: Curves.easeOutBack`).
+class AparecerConEscala extends StatelessWidget {
+  final Widget child;
+  final double escalaInicial;
+  final Curve curva;
+  final Duration duracion;
+
+  const AparecerConEscala({
+    super.key,
+    required this.child,
+    this.escalaInicial = 0.9,
+    this.curva = Motion.entrada,
+    this.duracion = Motion.media,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Motion.o(context, duracion),
+      curve: curva,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.scale(
+          scale: escalaInicial + (1 - escalaInicial) * t,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
