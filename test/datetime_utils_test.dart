@@ -199,6 +199,10 @@ void main() {
       expect(DateTimeUtils.fechaHora12h(tarde), '06/07/2026 02:05 PM');
     });
 
+    test('fechaCortaHora12h: sin año', () {
+      expect(DateTimeUtils.fechaCortaHora12h(tarde), '06/07 02:05 PM');
+    });
+
     test('fechaIso: yyyy-MM-dd para la API', () {
       expect(DateTimeUtils.fechaIso(tarde), '2026-07-06');
     });

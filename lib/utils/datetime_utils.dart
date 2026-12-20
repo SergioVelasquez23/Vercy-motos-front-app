@@ -163,6 +163,9 @@ class DateTimeUtils {
   /// 16/07/2026 02:05 PM
   static String fechaHora12h(DateTime d) => '${fecha(d)} ${hora12h(d)}';
 
+  /// 06/07 02:05 PM (sin año, para listas compactas)
+  static String fechaCortaHora12h(DateTime d) => '${_dos(d.day)}/${_dos(d.month)} ${hora12h(d)}';
+
   /// 2026-07-16 (para parámetros de API y campos de fecha)
   static String fechaIso(DateTime d) => '${d.year}-${_dos(d.month)}-${_dos(d.day)}';
 

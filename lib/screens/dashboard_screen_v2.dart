@@ -15,6 +15,7 @@ import '../widgets/dashboard/stats_cards_section.dart';
 import '../widgets/dashboard/legend_item.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/api_error.dart';
+import '../utils/format_utils.dart';
 
 class InfoCardItem {
   final String label;
@@ -732,7 +733,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
 
       if (exitoso) {
         if (mounted) {
-          showInfoSnackBar(context, 'Objetivo de $periodo actualizado a \$${_formatNumber(nuevoObjetivo)}');
+          showInfoSnackBar(context, 'Objetivo de $periodo actualizado a \$${formatNumberWithDots(nuevoObjetivo)}');
         }
 
         // IMPORTANTE: Recargar datos del dashboard para obtener los objetivos actualizados
@@ -1108,7 +1109,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                   (group, groupIndex, rod, rodIndex) {
                                 final isIngresos = rodIndex == 0;
                                 return BarTooltipItem(
-                                  '${isIngresos ? "Ingresos" : "Egresos"}\n\$${_formatCurrency(rod.toY)}',
+                                  '${isIngresos ? "Ingresos" : "Egresos"}\n\$${formatNumberWithDots(rod.toY)}',
                                   TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -1659,7 +1660,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                       ),
                                     ),
                                     Text(
-                                      '\$${_formatCurrency(ventas)}',
+                                      '\$${formatNumberWithDots(ventas)}',
                                       style: TextStyle(
                                         color: AppTheme.primary,
                                         fontSize: 8,
@@ -1679,7 +1680,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             reservedSize: 60,
                             getTitlesWidget: (value, meta) {
                               return Text(
-                                '\$${_formatCurrency(value)}',
+                                '\$${formatNumberWithDots(value)}',
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 8,
@@ -1836,7 +1837,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                       ),
                                     ),
                                     Text(
-                                      '\$${_formatCurrency(ventas)}',
+                                      '\$${formatNumberWithDots(ventas)}',
                                       style: TextStyle(
                                         color: AppTheme.primary,
                                         fontSize: 8,
@@ -1856,7 +1857,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             reservedSize: 60,
                             getTitlesWidget: (value, meta) {
                               return Text(
-                                '\$${_formatCurrency(value)}',
+                                '\$${formatNumberWithDots(value)}',
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 8,
@@ -1910,9 +1911,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Facturado Hoy',
           value:
-              '\$${_formatNumber(_obtenerTotalCorregido('hoy', _dashboardData!.ventasHoy.total))}',
+              '\$${formatNumberWithDots(_obtenerTotalCorregido('hoy', _dashboardData!.ventasHoy.total))}',
           objective:
-              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('hoy'))}',
+              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('hoy'))}',
           percentage: (_obtenerTotalCorregido(
                       'hoy', _dashboardData!.ventasHoy.total) /
                   _obtenerObjetivoActual('hoy') *
@@ -1924,9 +1925,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Últimos 7 días',
           value:
-              '\$${_formatNumber(_obtenerTotalCorregido('semana', _dashboardData!.ventas7Dias.total))}',
+              '\$${formatNumberWithDots(_obtenerTotalCorregido('semana', _dashboardData!.ventas7Dias.total))}',
           objective:
-              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('semana'))}',
+              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('semana'))}',
           percentage: (_obtenerTotalCorregido(
                       'semana', _dashboardData!.ventas7Dias.total) /
                   _obtenerObjetivoActual('semana') *
@@ -1938,9 +1939,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Últimos 30 días',
           value:
-              '\$${_formatNumber(_obtenerTotalCorregido('mes', _dashboardData!.ventas30Dias.total))}',
+              '\$${formatNumberWithDots(_obtenerTotalCorregido('mes', _dashboardData!.ventas30Dias.total))}',
           objective:
-              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('mes'))}',
+              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('mes'))}',
           percentage: (_obtenerTotalCorregido(
                       'mes', _dashboardData!.ventas30Dias.total) /
                   _obtenerObjetivoActual('mes') *
@@ -1952,9 +1953,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Año actual',
           value:
-              '\$${_formatNumber(_obtenerTotalCorregido('año', _dashboardData!.ventasAnio.total))}',
+              '\$${formatNumberWithDots(_obtenerTotalCorregido('año', _dashboardData!.ventasAnio.total))}',
           objective:
-              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('año'))}',
+              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('año'))}',
           percentage: (_obtenerTotalCorregido(
                       'año', _dashboardData!.ventasAnio.total) /
                   _obtenerObjetivoActual('año') *
@@ -2086,7 +2087,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: _buildKpiTile(
                   icon: Icons.shopping_cart_checkout,
                   label: 'Ticket promedio',
-                  primary: '\$${_formatNumber(aovHoy)}',
+                  primary: '\$${formatNumberWithDots(aovHoy)}',
                   secondary: 'Hoy',
                   color: AppTheme.primary,
                 ),
@@ -2110,7 +2111,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: _buildKpiTile(
                   icon: Icons.trending_up,
                   label: 'AOV mensual',
-                  primary: '\$${_formatNumber(aovMes)}',
+                  primary: '\$${formatNumberWithDots(aovMes)}',
                   secondary: '30 días',
                   color: AppTheme.primary,
                 ),
@@ -2501,7 +2502,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               ),
                               SizedBox(height: AppTheme.spacingSmall),
                               Text(
-                                '\$${_formatCurrency(vendedor['totalVentas'] ?? 0)}',
+                                '\$${formatNumberWithDots(vendedor['totalVentas'] ?? 0)}',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(
                                       color: AppTheme.primary,
@@ -2549,56 +2550,6 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       default:
         return Colors.blue;
     }
-  }
-
-  String _formatNumber(double number) {
-    return number.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-  }
-
-  String _formatCurrency(double amount) {
-    // Para pesos colombianos, es mejor mostrar los números completos con separadores
-    if (amount >= 1000000000) {
-      // Mil millones o más: 1.234.567.890
-      return _formatFullNumber(amount);
-    } else if (amount >= 100000000) {
-      // Cien millones o más: 123.456.789
-      return _formatFullNumber(amount);
-    } else if (amount >= 1000000) {
-      // Un millón o más: 12.345.678
-      return _formatFullNumber(amount);
-    } else if (amount >= 100000) {
-      // Cien mil o más: 123.456
-      return _formatFullNumber(amount);
-    } else if (amount >= 1000) {
-      // Mil o más: 12.345
-      return _formatFullNumber(amount);
-    } else {
-      // Menos de mil: 999
-      return amount.toStringAsFixed(0);
-    }
-  }
-
-  String _formatFullNumber(double amount) {
-    // Convertir a entero para evitar decimales innecesarios
-    int intAmount = amount.round();
-    String numStr = intAmount.toString();
-
-    // Agregar puntos como separadores de miles
-    String result = '';
-    int counter = 0;
-
-    for (int i = numStr.length - 1; i >= 0; i--) {
-      if (counter > 0 && counter % 3 == 0) {
-        result = '.' + result;
-      }
-      result = numStr[i] + result;
-      counter++;
-    }
-
-    return result;
   }
 
   double _getMaxVentasDia() {

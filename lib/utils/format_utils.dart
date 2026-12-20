@@ -141,6 +141,18 @@ String _formatNumberManually(num value) {
 /// ambas usan la misma implementación (formatNumberWithDots).
 String formatCurrency(dynamic value) => '\$${formatNumberWithDots(value)}';
 
+/// Formatea un valor que YA está en porcentaje, con un decimal: 12.5 -> "12.5%".
+/// Acepta num o String; nulo o inválido -> "0%".
+///
+/// Ojo: CurrencyUtils.formatPercentage es distinto, multiplica por 100
+/// (recibe una proporción: 0.125 -> "12.5%").
+String formatPorcentaje(dynamic valor) {
+  if (valor == null) return '0%';
+  final v = valor is num ? valor.toDouble() : double.tryParse(valor.toString());
+  if (v == null || v.isNaN || v.isInfinite) return '0%';
+  return '${v.toStringAsFixed(1)}%';
+}
+
 /// Formatea un valor como moneda redondeado HACIA ARRIBA al siguiente
 /// múltiplo de 1000 (ej. 2.023.991 -> $2.024.000). Pensado para resúmenes de
 /// cierre de caja, donde el efectivo se cuenta en billetes/monedas y no tiene

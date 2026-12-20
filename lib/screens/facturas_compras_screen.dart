@@ -9,6 +9,7 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/facturizacion/documento_soporte_dialog.dart';
 import '../utils/api_error.dart';
 import '../utils/submit_guard.dart';
+import '../utils/datetime_utils.dart';
 class FacturasComprasScreen extends StatefulWidget {
   /// Inyectable solo para tests de secuencia (doble-tap, etc.) - en la app
   /// real siempre se usa el FacturaCompraService real.
@@ -462,7 +463,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                             ),
                             // Mostrar fecha de creación en lugar de fecha de factura para facilitar la verificación del orden
                             Text(
-                              'Creado: ${_formatearFechaConHora(factura.fechaCreacion)} - Factura: ${_formatearFecha(factura.fechaFactura)}',
+                              'Creado: ${DateTimeUtils.fechaCortaHora12h(factura.fechaCreacion)} - Factura: ${DateTimeUtils.fecha(factura.fechaFactura)}',
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
@@ -679,15 +680,4 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
     }
   }
 
-  String _formatearFecha(DateTime fecha) {
-    return '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
-  }
-
-  // Nuevo método para formatear fecha con hora (formato 12h con AM/PM)
-  String _formatearFechaConHora(DateTime fecha) {
-    final hour24 = fecha.hour;
-    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-    final period = hour24 >= 12 ? 'PM' : 'AM';
-    return '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')} ${hour12.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')} $period';
-  }
 }

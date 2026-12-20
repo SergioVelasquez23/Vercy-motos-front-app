@@ -1127,7 +1127,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                       Expanded(
                         child: Text(
                           'Se creará una cuenta por pagar en Cartera. '
-                          'Vence el ${_formatearFechaISO(_fechaVencimiento)} '
+                          'Vence el ${DateTimeUtils.fechaIso(_fechaVencimiento)} '
                           '(edita el campo "Vencimiento" de arriba).',
                           style: TextStyle(
                             color: Colors.orange.shade200,
@@ -1188,7 +1188,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    _formatearFechaISO(valor),
+                    DateTimeUtils.fechaIso(valor),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 14,
@@ -2209,10 +2209,6 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         ],
       ],
     );
-  }
-
-  String _formatearFechaISO(DateTime fecha) {
-    return '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
   }
 
   Widget _buildBotones() {

@@ -4,6 +4,7 @@ import '../services/role_service.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/datetime_utils.dart';
 
 class RolesScreen extends StatefulWidget {
   const RolesScreen({super.key});
@@ -218,7 +219,7 @@ class _RolesScreenState extends State<RolesScreen> {
               children: [
                 if (role.fechaCreacion != null)
                   Text(
-                    'Creado: ${_formatDate(role.fechaCreacion!)}',
+                    'Creado: ${DateTimeUtils.fecha(role.fechaCreacion!)}',
                     style: TextStyle(color: const Color.fromARGB(255, 0, 0, 0), fontSize: 12),
                   )
                 else
@@ -243,10 +244,6 @@ class _RolesScreenState extends State<RolesScreen> {
         ),
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   void _mostrarDialogoRol({Role? role}) {

@@ -9,6 +9,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/datetime_utils.dart';
+import '../utils/format_utils.dart';
 
 class ExportarMensualScreen extends StatefulWidget {
   const ExportarMensualScreen({super.key});
@@ -315,7 +316,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                 Expanded(
                   child: _buildEstadisticaItem(
                     'Ventas',
-                    '\$${_formatearMonto(resumenVentas['totalVentas'])}',
+                    '\$${formatNumberWithDots(resumenVentas['totalVentas'])}',
                     '${resumenVentas['pedidosPagados']} pedidos',
                     Colors.green,
                   ),
@@ -324,7 +325,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                 Expanded(
                   child: _buildEstadisticaItem(
                     'Gastos',
-                    '\$${_formatearMonto(resumenGastos['totalGastos'])}',
+                    '\$${formatNumberWithDots(resumenGastos['totalGastos'])}',
                     '${resumenGastos['cantidadGastos']} registros',
                     Colors.red,
                   ),
@@ -349,7 +350,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '\$${_formatearMonto(resumenFinanciero['utilidadNeta'])}',
+                    '\$${formatNumberWithDots(resumenFinanciero['utilidadNeta'])}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: (resumenFinanciero['utilidadNeta'] as double) >= 0
@@ -775,13 +776,4 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     }
   }
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
 }
