@@ -41,7 +41,7 @@ class _FilaImportPdf {
         // costoUnitarioNeto ya viene con el descuento del proveedor aplicado
         // (subtotal / cantidad); valorUnitario es el precio de lista bruto.
         costoCtrl = TextEditingController(
-          text: original.costoUnitarioNeto.toStringAsFixed(2),
+          text: CurrencyUtils.formatForMilesInputAuto(original.costoUnitarioNeto),
         ),
         porcentajeIvaCtrl = TextEditingController(
           text: original.porcentajeIva.toStringAsFixed(
@@ -53,7 +53,7 @@ class _FilaImportPdf {
         // llena, el precio de venta actual NO se toca.
         precioVentaCtrl = TextEditingController(
           text: original.esNuevo
-              ? precioSugerido(original.costoUnitarioNeto).toStringAsFixed(0)
+              ? CurrencyUtils.formatForMilesInputAuto(precioSugerido(original.costoUnitarioNeto))
               : '',
         );
 
@@ -350,7 +350,7 @@ class _ImportarFacturaCompraPdfScreenState
                               onTap: () {
                                 seleccionado = p;
                                 nombreCtrl.text = p.nombre;
-                                costoCtrl.text = p.costo.toStringAsFixed(2);
+                                costoCtrl.text = CurrencyUtils.formatForMilesInputAuto(p.costo);
                                 setDialogState(() => sugerencias = []);
                               },
                             );
@@ -381,6 +381,7 @@ class _ImportarFacturaCompraPdfScreenState
                           child: TextField(
                             controller: costoCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                             style: TextStyle(color: cs.onSurface),
                             decoration: const InputDecoration(labelText: 'Costo unitario'),
                           ),
@@ -427,7 +428,7 @@ class _ImportarFacturaCompraPdfScreenState
                 onPressed: () {
                   final nombre = nombreCtrl.text.trim();
                   final cantidad = double.tryParse(cantidadCtrl.text) ?? 0;
-                  final costo = double.tryParse(costoCtrl.text) ?? 0;
+                  final costo = CurrencyUtils.parseDecimal(costoCtrl.text);
                   final iva = double.tryParse(ivaCtrl.text) ?? 0;
 
                   if (nombre.isEmpty) {
@@ -497,7 +498,7 @@ class _ImportarFacturaCompraPdfScreenState
     double total = 0;
     for (final fila in _filas.where((f) => f.incluir)) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       total += cantidad * costo;
     }
     return total;
@@ -508,7 +509,7 @@ class _ImportarFacturaCompraPdfScreenState
     double total = 0;
     for (final fila in _filas.where((f) => f.incluir)) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       final ivaPct = double.tryParse(fila.porcentajeIvaCtrl.text) ?? 0;
       total += cantidad * costo * (ivaPct / 100);
     }
@@ -857,7 +858,7 @@ class _ImportarFacturaCompraPdfScreenState
   Widget _buildFilaCard(_FilaImportPdf fila) {
     final cs = Theme.of(context).colorScheme;
     final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-    final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+    final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
     final ivaPct = double.tryParse(fila.porcentajeIvaCtrl.text) ?? 0;
     final subtotal = cantidad * costo;
     final valorIva = subtotal * (ivaPct / 100);
@@ -924,6 +925,7 @@ class _ImportarFacturaCompraPdfScreenState
                       controller: fila.costoCtrl,
                       enabled: fila.incluir,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                       style: TextStyle(color: cs.onSurface),
                       decoration: InputDecoration(
                         labelText: 'Costo unitario',
@@ -990,6 +992,7 @@ class _ImportarFacturaCompraPdfScreenState
                   controller: fila.precioVentaCtrl,
                   enabled: fila.incluir,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                   style: TextStyle(color: cs.onSurface),
                   decoration: const InputDecoration(
                     labelText: 'Precio de venta (producto nuevo)',
@@ -1010,6 +1013,7 @@ class _ImportarFacturaCompraPdfScreenState
                   controller: fila.precioVentaCtrl,
                   enabled: fila.incluir,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                   style: TextStyle(color: cs.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Nuevo precio de venta (opcional)',
@@ -1093,7 +1097,7 @@ class _ImportarFacturaCompraPdfScreenState
     // Validación previa de cada fila incluida
     for (final fila in filasIncluidas) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       if (fila.descripcionCtrl.text.trim().isEmpty) {
         showErrorSnackBar(context, 'Hay un ítem sin descripción/nombre');
         return;
@@ -1106,7 +1110,7 @@ class _ImportarFacturaCompraPdfScreenState
         showErrorSnackBar(context, 'Costo unitario inválido en "${fila.descripcionCtrl.text}"');
         return;
       }
-      if (fila.esNuevo && (double.tryParse(fila.precioVentaCtrl.text) ?? 0) <= 0) {
+      if (fila.esNuevo && CurrencyUtils.parseDecimal(fila.precioVentaCtrl.text) <= 0) {
         showErrorSnackBar(context, 'Precio de venta inválido en "${fila.descripcionCtrl.text}"');
         return;
       }
@@ -1114,7 +1118,7 @@ class _ImportarFacturaCompraPdfScreenState
       // escribió algo debe ser un número válido (para no ignorar un typo en
       // silencio).
       if (!fila.esNuevo && fila.precioVentaCtrl.text.trim().isNotEmpty) {
-        final nuevoPrecio = double.tryParse(fila.precioVentaCtrl.text.trim());
+        final nuevoPrecio = CurrencyUtils.parseDecimalOrNull(fila.precioVentaCtrl.text);
         if (nuevoPrecio == null || nuevoPrecio <= 0) {
           showErrorSnackBar(
             context,
@@ -1172,14 +1176,14 @@ class _ImportarFacturaCompraPdfScreenState
     try {
       for (final fila in filasIncluidas) {
         final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-        final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+        final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
         final nombre = fila.descripcionCtrl.text.trim();
 
         String productoId;
         String productoNombre;
 
         if (fila.esNuevo) {
-          final precioVenta = double.tryParse(fila.precioVentaCtrl.text) ?? costo;
+          final precioVenta = CurrencyUtils.parseDecimalOrDefault(fila.precioVentaCtrl.text, costo);
           final nuevo = Producto(
             id: '',
             nombre: nombre,
@@ -1286,10 +1290,10 @@ class _ImportarFacturaCompraPdfScreenState
       // "nuevo precio de venta" quedó vacío, se reenvía el precio actual sin
       // cambios.
       for (final fila in filasParaActualizarCosto) {
-        final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+        final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
         final nuevoPrecioTexto = fila.precioVentaCtrl.text.trim();
         final nuevoPrecio =
-            nuevoPrecioTexto.isEmpty ? null : double.tryParse(nuevoPrecioTexto);
+            CurrencyUtils.parseDecimalOrNull(nuevoPrecioTexto);
         final precioAEnviar = (nuevoPrecio != null && nuevoPrecio > 0)
             ? nuevoPrecio
             : fila.original.precioActual;

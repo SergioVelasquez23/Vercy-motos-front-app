@@ -3910,6 +3910,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                             controller: cupoCreditoController,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             keyboardType: TextInputType.number,
+                            inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                             decoration: decoracionCampo(context, 'Cupo de Crédito'),
                           ),
                         ),
@@ -4021,7 +4022,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         ? (int.tryParse(diasCreditoController.text.trim()) ?? 0)
                         : 0,
                     cupoCredito: condicionPago == 'credito'
-                        ? (double.tryParse(cupoCreditoController.text.trim()) ?? 0)
+                        ? CurrencyUtils.parseDecimal(cupoCreditoController.text.trim())
                         : 0,
                     saldoActual: 0,
                     estado: 'activo',

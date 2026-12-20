@@ -144,6 +144,26 @@ class CurrencyUtils {
     return double.tryParse(normalizado) ?? 0.0;
   }
 
+  /// Como [parseDecimal], pero devuelve `null` si el campo está vacío.
+  /// Para montos opcionales (p. ej. precios de venta alternativos).
+  static double? parseDecimalOrNull(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return null;
+    return parseDecimal(t);
+  }
+
+  /// Como [parseDecimal], pero devuelve [porDefecto] si el campo está vacío.
+  static double parseDecimalOrDefault(String text, double porDefecto) {
+    final t = text.trim();
+    if (t.isEmpty) return porDefecto;
+    return parseDecimal(t);
+  }
+
+  /// Prellena un campo con [MilesInputFormatter] a partir de un monto
+  /// opcional: `null` queda vacío; si no, se formatea con puntos de miles.
+  static String formatForMilesInputOrEmpty(double? value) =>
+      value == null ? '' : formatForMilesInputAuto(value);
+
   /// Formatea un valor como porcentaje del total
   /// Ejemplo: formatPercentageOf(250, 1000) -> "25.0%"
   static String formatPercentageOf(double value, double total) {
