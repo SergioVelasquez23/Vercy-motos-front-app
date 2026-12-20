@@ -21,6 +21,8 @@ nuevo, revisa la lista de abajo.
   (hover). Duraciones y curvas en `utils/motion.dart` (`Motion`); todas
   respetan «reducir movimiento». No animar campos de monto, la búsqueda de
   productos ni tablas grandes de reportes.
+  La transición entre pantallas ya está en el tema (`TransicionFadeThrough`
+  en `theme/app_theme.dart`): no agregar transiciones por ruta.
 - `widgets/common/pagination_controls.dart` — `PaginationControls`: controles
   de paginación reutilizables para listas.
 - `widgets/caja/caja_ui_helpers.dart` — `CajaUiHelpers.buildCard` /

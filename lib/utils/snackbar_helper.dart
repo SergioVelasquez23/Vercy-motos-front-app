@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'dialogs_helper.dart';
+import '../widgets/common/animaciones.dart';
+
+/// Forma común de los avisos: flotantes y con esquinas redondeadas.
+final ShapeBorder _forma = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+
+/// Contenido de un aviso: un icono que aparece con un pequeño salto y el mensaje.
+Widget _conIcono(IconData icono, String message, {Color color = Colors.white}) {
+  return Row(
+    children: [
+      AparecerConEscala(
+        escalaInicial: 0.4,
+        curva: Curves.easeOutBack,
+        child: Icon(icono, color: color, size: 20),
+      ),
+      const SizedBox(width: 12),
+      Expanded(child: Text(message, style: TextStyle(color: color))),
+    ],
+  );
+}
 
 void showSuccessSnackBar(
   BuildContext context,
@@ -10,9 +29,10 @@ void showSuccessSnackBar(
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message, style: const TextStyle(color: Colors.white)),
+      content: _conIcono(Icons.check_circle, message),
       backgroundColor: AppTheme.success,
       behavior: SnackBarBehavior.floating,
+      shape: _forma,
       duration: duration,
     ));
 }
@@ -32,9 +52,10 @@ void showWarningSnackBar(
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message, style: const TextStyle(color: Colors.white)),
+      content: _conIcono(Icons.warning_amber_rounded, message),
       backgroundColor: AppTheme.warning,
       behavior: SnackBarBehavior.floating,
+      shape: _forma,
       duration: duration,
     ));
 }
@@ -47,8 +68,15 @@ void showInfoSnackBar(
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
+      content: Builder(
+        builder: (context) => _conIcono(
+          Icons.info_outline,
+          message,
+          color: Theme.of(context).colorScheme.onInverseSurface,
+        ),
+      ),
       behavior: SnackBarBehavior.floating,
+      shape: _forma,
       duration: duration,
     ));
 }
@@ -78,6 +106,7 @@ void showLoadingSnackBar(
       ),
       backgroundColor: AppTheme.primary,
       behavior: SnackBarBehavior.floating,
+      shape: _forma,
       duration: duration,
     ));
 }
