@@ -23,6 +23,9 @@ nuevo, revisa la lista de abajo.
   productos ni tablas grandes de reportes.
   La transición entre pantallas ya está en el tema (`TransicionFadeThrough`
   en `theme/app_theme.dart`): no agregar transiciones por ruta.
+- `widgets/common/skeleton_list.dart` — `SkeletonList`: filas con brillo para
+  listados que cargan. `ContenidoCargando` (en `gradient_action_button.dart`):
+  contenido de botón que pasa suave a «cargando».
 - `widgets/common/pagination_controls.dart` — `PaginationControls`: controles
   de paginación reutilizables para listas.
 - `widgets/caja/caja_ui_helpers.dart` — `CajaUiHelpers.buildCard` /

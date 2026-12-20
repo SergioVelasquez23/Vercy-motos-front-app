@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../models/factura_compra.dart';
@@ -696,13 +697,11 @@ class _ImportarFacturaCompraPdfScreenState
               ),
               ElevatedButton.icon(
                 onPressed: _guardando ? null : () => runGuarded(_confirmarCompra),
-                icon: _guardando
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.check, color: Colors.white),
+                icon: ContenidoCargando(
+                  cargando: _guardando,
+                  tamano: 16,
+                  child: const Icon(Icons.check, color: Colors.white),
+                ),
                 label: Text(_guardando ? 'Creando compra...' : 'Confirmar y crear compra'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.success,

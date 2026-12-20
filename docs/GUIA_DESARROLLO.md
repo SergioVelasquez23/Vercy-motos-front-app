@@ -182,7 +182,8 @@ No crees `DateFormat('dd/MM/yyyy')` ni helpers `_formatearFecha` locales. `forma
 | Llamar la atención sobre un error | `Sacudida(disparador: mensaje)` |
 | Un número que cuenta hasta su valor | `NumeroAnimado` |
 | Que una tarjeta suba al pasar el ratón | `ElevarAlPasar` |
-| Lista cargando | `SkeletonList` (`widgets/common/`), no un spinner centrado |
+| Lista cargando | `SkeletonList` (`widgets/common/`, brillo de izquierda a derecha), no un spinner centrado |
+| Botón de guardar/cobrar mientras carga | `ContenidoCargando(cargando: x, child: Text(...))` (`widgets/common/gradient_action_button.dart`), no `x ? CircularProgressIndicator : Text` |
 | Transición al cambiar de pantalla | Ya está en el tema (`TransicionFadeThrough` en `app_theme.dart`): no pongas `pageBuilder`/`CustomTransitionPage` en una ruta |
 | Diálogo que entra con escala / aviso con icono | Ya lo hacen `dialogs_helper` y `snackbar_helper`: usa esos en vez de `showDialog`/`showSnackBar` a mano |
 

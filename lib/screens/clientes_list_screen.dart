@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
@@ -119,9 +120,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                 const SizedBox(height: 16),
                 Expanded(
                   child: _isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(color: AppTheme.primary),
-                        )
+                      ? const SkeletonList(itemCount: 8)
                       : _clientesFiltrados.isEmpty
                           ? _buildEmptyState()
                           : _buildClientesList(),

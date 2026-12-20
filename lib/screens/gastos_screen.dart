@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
@@ -2304,16 +2305,11 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         width: dialogWidth(context, 320),
         child: ElevatedButton.icon(
           onPressed: _guardandoGasto ? null : () => runGuarded(_saveGastoNuevo),
-          icon: _guardandoGasto
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Icon(Icons.check_circle_outline, color: Colors.white),
+          icon: ContenidoCargando(
+            cargando: _guardandoGasto,
+            tamano: 18,
+            child: Icon(Icons.check_circle_outline, color: Colors.white),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppTheme.primary,
             padding: EdgeInsets.symmetric(vertical: 18),

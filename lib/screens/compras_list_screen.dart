@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:go_router/go_router.dart';
 import '../models/factura_compra.dart';
 import '../models/proveedor.dart';
@@ -494,7 +495,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
 
   Widget _buildTabla() {
     if (_isLoading) {
-      return Center(child: CircularProgressIndicator(color: AppTheme.primary));
+      return const SkeletonList(itemCount: 8);
     }
 
     const double minWidth = 820;

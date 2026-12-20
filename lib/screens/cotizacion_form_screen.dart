@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:provider/provider.dart';
 import '../models/cotizacion.dart';
 import '../utils/submit_guard.dart';
@@ -1072,18 +1073,12 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
             flex: 2,
             child: ElevatedButton(
               onPressed: _isLoading ? null : () => runGuarded(_guardarCotizacion),
-              child: _isLoading
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      _esEdicion ? 'Actualizar Cotización' : 'Crear Cotización',
-                    ),
+              child: ContenidoCargando(
+                cargando: _isLoading,
+                child: Text(
+                  _esEdicion ? 'Actualizar Cotización' : 'Crear Cotización',
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 foregroundColor: Colors.white,

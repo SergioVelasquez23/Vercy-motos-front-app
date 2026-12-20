@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:flutter/gestures.dart';
 import '../models/cliente.dart';
 import '../services/cliente_service.dart';
@@ -944,22 +945,16 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             flex: 2,
             child: ElevatedButton(
               onPressed: _isLoading ? null : () => runGuarded(_guardarCliente),
-              child: _isLoading
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      _esEdicion ? 'Actualizar Cliente' : 'Crear Cliente',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+              child: ContenidoCargando(
+                cargando: _isLoading,
+                child: Text(
+                  _esEdicion ? 'Actualizar Cliente' : 'Crear Cliente',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 padding: EdgeInsets.symmetric(vertical: 16),

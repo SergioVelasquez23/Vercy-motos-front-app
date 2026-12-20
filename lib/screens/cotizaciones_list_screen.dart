@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../models/cotizacion.dart';
@@ -195,7 +196,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
             _buildEstadisticas(),
             Expanded(
               child: _isLoading
-                  ? Center(child: CircularProgressIndicator())
+                  ? const SkeletonList(itemCount: 8)
                   : _cotizacionesFiltradas.isEmpty
                   ? _buildEmptyState()
                   : _buildCotizacionesList(),
