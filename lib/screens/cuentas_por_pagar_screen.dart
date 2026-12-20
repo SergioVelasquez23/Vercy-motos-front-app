@@ -13,6 +13,7 @@ import '../widgets/common/screen_header.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class CuentasPorPagarScreen extends StatefulWidget {
   const CuentasPorPagarScreen({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class CuentasPorPagarScreen extends StatefulWidget {
   State<CuentasPorPagarScreen> createState() => _CuentasPorPagarScreenState();
 }
 
-class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
+class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with SubmitGuard {
   final CarteraService _carteraService = CarteraService();
   final ProveedorService _proveedorService = ProveedorService();
 
@@ -106,6 +107,14 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
   }
 
   Future<void> _registrarPago(CuentaPorPagar cuenta) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Hay un pago en proceso. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _registrarPagoImpl(cuenta));
+  }
+
+  Future<void> _registrarPagoImpl(CuentaPorPagar cuenta) async {
     final TextEditingController montoController = TextEditingController();
     var desdeCaja = false;
 
@@ -762,6 +771,14 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
   }
 
   Future<void> _mostrarFormularioNuevaCuenta() async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Se está creando una cuenta. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _mostrarFormularioNuevaCuentaImpl());
+  }
+
+  Future<void> _mostrarFormularioNuevaCuentaImpl() async {
     final proveedorNombreCtrl = TextEditingController();
     final numeroFacturaCtrl = TextEditingController();
     final montoTotalCtrl = TextEditingController();

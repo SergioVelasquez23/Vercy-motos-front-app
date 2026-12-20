@@ -12,6 +12,7 @@ import '../widgets/common/screen_header.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class CuentasPorCobrarScreen extends StatefulWidget {
   const CuentasPorCobrarScreen({Key? key}) : super(key: key);
@@ -20,7 +21,7 @@ class CuentasPorCobrarScreen extends StatefulWidget {
   State<CuentasPorCobrarScreen> createState() => _CuentasPorCobrarScreenState();
 }
 
-class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
+class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with SubmitGuard {
   final CarteraService _carteraService = CarteraService();
   final PedidoService _pedidoService = PedidoService();
 
@@ -113,6 +114,14 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
   }
 
   Future<void> _registrarAbono(CuentaPorCobrar cuenta) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Hay un abono en proceso. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _registrarAbonoImpl(cuenta));
+  }
+
+  Future<void> _registrarAbonoImpl(CuentaPorCobrar cuenta) async {
     final TextEditingController montoController = TextEditingController();
 
     final result = await showDialog<double>(
