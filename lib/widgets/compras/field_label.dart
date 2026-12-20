@@ -15,7 +15,7 @@ class FieldLabel extends StatelessWidget {
       flex: flex,
       child: Text(
         label,
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
       ),
     );
   }

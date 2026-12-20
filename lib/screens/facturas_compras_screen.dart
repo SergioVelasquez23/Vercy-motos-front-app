@@ -237,11 +237,11 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Buscar por número, proveedor...',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
-              prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+              prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
-                      icon: Icon(Icons.clear, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      icon: Icon(Icons.clear, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       onPressed: () {
                         _searchController.clear();
                         _aplicarFiltros();
@@ -251,13 +251,13 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -294,14 +294,14 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                                     _aplicarFiltros();
                                   });
                                 },
-                                selectedColor: AppTheme.primary.withOpacity(
+                                selectedColor: AppTheme.primary.withValues(alpha: 
                                   0.2,
                                 ),
                                 checkmarkColor: AppTheme.primary,
                                 labelStyle: TextStyle(
                                   color: _filtroEstado == estado
                                       ? AppTheme.primary
-                                      : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                               ),
                             ),
@@ -352,12 +352,12 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                                         _aplicarFiltros();
                                       });
                                     },
-                                    selectedColor: Colors.blue.withOpacity(0.2),
+                                    selectedColor: Colors.blue.withValues(alpha: 0.2),
                                     checkmarkColor: Colors.blue,
                                     labelStyle: TextStyle(
                                       color: _filtroPagoCaja == filtro['value']
                                           ? Colors.blue
-                                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
                                   ),
                                 ),
@@ -379,7 +379,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.receipt_long, size: 64, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          Icon(Icons.receipt_long, size: 64, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           SizedBox(height: 16),
           Text(
             'No hay facturas de compras',
@@ -392,7 +392,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
           SizedBox(height: 8),
           Text(
             'Crea tu primera factura de compras',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
           SizedBox(height: 24),
           ElevatedButton.icon(
@@ -456,7 +456,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                             Text(
                               'NIT: ${factura.proveedorNit ?? 'No especificado'}',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -465,7 +465,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                             Text(
                               'Creado: ${_formatearFechaConHora(factura.fechaCreacion)} - Factura: ${_formatearFecha(factura.fechaFactura)}',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                               ),
                             ),
@@ -492,7 +492,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
                                   ),
                                   margin: EdgeInsets.only(right: 4),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.withOpacity(0.2),
+                                    color: Colors.green.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(color: Colors.green),
                                   ),
@@ -606,7 +606,7 @@ class _FacturasComprasScreenState extends State<FacturasComprasScreen> with Subm
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color),
       ),

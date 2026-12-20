@@ -33,7 +33,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.5);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
   Color get accentOrange => AppTheme.accent;
 
   // Controllers para los filtros de búsqueda
@@ -469,7 +469,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.red.withOpacity(0.3)),
+              border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -664,7 +664,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                       elevation: 4,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(color: color.withOpacity(0.4)),
+                        side: BorderSide(color: color.withValues(alpha: 0.4)),
                       ),
                       child: Padding(
                         padding: EdgeInsets.all(12),
@@ -691,7 +691,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 Container(
                                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.withOpacity(0.15),
+                                    color: Colors.green.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -1010,7 +1010,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(8),
                         ),
@@ -1043,10 +1043,10 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                         decoration: BoxDecoration(
                           color: index.isEven
                               ? Theme.of(context).colorScheme.surface
-                              : Theme.of(context).colorScheme.surface.withOpacity(0.6),
+                              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
                           border: Border(
                             bottom: BorderSide(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.06),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
                             ),
                           ),
                         ),
@@ -1327,7 +1327,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                       children: [
                         // Encabezado de la tabla
                         Container(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                           padding: EdgeInsets.symmetric(
                             vertical: 10,
                             horizontal: 16,
@@ -1594,7 +1594,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                     _abrirContadorEfectivo(paraEfectivo: true),
                                 tooltip: 'Contador de billetes y monedas',
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.green.withOpacity(
+                                  backgroundColor: Colors.green.withValues(alpha: 
                                     0.1,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -1654,7 +1654,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 },
                                 tooltip: 'Información sobre ingresos',
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.blue.withOpacity(0.1),
+                                  backgroundColor: Colors.blue.withValues(alpha: 0.1),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(6),
                                   ),
@@ -1692,7 +1692,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.withOpacity(0.1),
+                                  color: Colors.grey.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1733,7 +1733,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.blue.withOpacity(0.1),
+                                  color: Colors.blue.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1774,7 +1774,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.orange.withOpacity(0.1),
+                                  color: Colors.orange.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1815,7 +1815,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.1),
+                                  color: Colors.green.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1948,12 +1948,12 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 margin: EdgeInsets.only(bottom: 8),
                                 decoration: BoxDecoration(
                                   color: (tieneError ? Colors.red : Colors.blue)
-                                      .withOpacity(0.2),
+                                      .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color:
                                         (tieneError ? Colors.red : Colors.blue)
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Row(
@@ -2019,14 +2019,14 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.green.withOpacity(
+                                            color: Colors.green.withValues(alpha: 
                                               0.2,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               4,
                                             ),
                                             border: Border.all(
-                                              color: Colors.green.withOpacity(
+                                              color: Colors.green.withValues(alpha: 
                                                 0.3,
                                               ),
                                             ),
@@ -2105,7 +2105,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                               decoration: BoxDecoration(
                                 border: Border(
                                   top: BorderSide(
-                                    color: Colors.grey.withOpacity(0.3),
+                                    color: Colors.grey.withValues(alpha: 0.3),
                                   ),
                                 ),
                               ),
@@ -2254,10 +2254,10 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                               padding: EdgeInsets.all(12),
                               margin: EdgeInsets.only(bottom: 8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.2),
+                                color: Colors.red.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.red.withOpacity(0.3),
+                                  color: Colors.red.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -2460,7 +2460,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                             _buildMetodoPagoRow("   ↳ Addi", montoDetalle('addi'), Colors.purple),
                           if (montoDetalle('credilondon') > 0)
                             _buildMetodoPagoRow("   ↳ Credilondon", montoDetalle('credilondon'), Colors.purple),
-                          Divider(color: Colors.grey.withOpacity(0.3)),
+                          Divider(color: Colors.grey.withValues(alpha: 0.3)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -2633,9 +2633,9 @@ class _TipoCajaBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

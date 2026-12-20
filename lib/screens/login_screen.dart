@@ -474,7 +474,7 @@ class _LoginScreenState extends State<LoginScreen>
                           Container(
                             padding: EdgeInsets.all(AppTheme.spacingSmall),
                             decoration: BoxDecoration(
-                              color: AppTheme.primary.withOpacity(0.15),
+                              color: AppTheme.primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(
                                 AppTheme.radiusSmall,
                               ),
@@ -495,12 +495,12 @@ class _LoginScreenState extends State<LoginScreen>
                           width: double.infinity,
                           padding: EdgeInsets.all(AppTheme.spacingMedium),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withOpacity(0.1),
+                            color: AppTheme.error.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               AppTheme.radiusMedium,
                             ),
                             border: Border.all(
-                              color: AppTheme.error.withOpacity(0.3),
+                              color: AppTheme.error.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
@@ -797,7 +797,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     'Gestión inteligente de tu negocio',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: Colors.white.withOpacity(0.95),
+                                      color: Colors.white.withValues(alpha: 0.95),
                                       fontSize: context.screenWidth > 1400 ? 20 : 18,
                                       fontWeight: FontWeight.w400,
                                       shadows: [
@@ -1042,7 +1042,7 @@ class _LoginScreenState extends State<LoginScreen>
                           onPressed: _isLoading ? null : _login,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.secondaryDark,
-                            disabledBackgroundColor: AppTheme.secondaryDark.withOpacity(0.6),
+                            disabledBackgroundColor: AppTheme.secondaryDark.withValues(alpha: 0.6),
                             foregroundColor: Colors.white,
                             elevation: _isLoading ? 2 : 4,
                             shape: RoundedRectangleBorder(
@@ -1184,10 +1184,10 @@ class _LoginScreenState extends State<LoginScreen>
                           width: double.infinity,
                           padding: EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withOpacity(0.1),
+                            color: AppTheme.error.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppTheme.error.withOpacity(0.3),
+                              color: AppTheme.error.withValues(alpha: 0.3),
                               width: 1,
                             ),
                           ),

@@ -40,7 +40,7 @@ class ProductoItemCard extends StatelessWidget {
           height: 60,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
           child: LazyProductImageWidget(
             key: ValueKey('lazy-img-${producto.id}'),
@@ -108,7 +108,7 @@ class ProductoItemCard extends StatelessWidget {
                 child: Text(
                   producto.descripcion!,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

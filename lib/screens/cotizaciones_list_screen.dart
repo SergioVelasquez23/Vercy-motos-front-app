@@ -240,8 +240,8 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
               style: TextStyle(color: onSurface),
               decoration: InputDecoration(
                 hintText: 'Buscar cotización...',
-                hintStyle: TextStyle(color: onSurface.withOpacity(0.6)),
-                prefixIcon: Icon(Icons.search, color: onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.6)),
+                prefixIcon: Icon(Icons.search, color: onSurface.withValues(alpha: 0.7)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -336,7 +336,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color),
       ),
@@ -433,7 +433,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        color: estadoColor.withOpacity(0.1),
+        color: estadoColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(_getEstadoIcon(cotizacion.estado), color: estadoColor),
@@ -535,7 +535,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.1),
+            color: AppTheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(

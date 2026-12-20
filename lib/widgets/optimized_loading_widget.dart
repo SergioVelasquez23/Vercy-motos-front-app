@@ -91,7 +91,7 @@ class _OptimizedLoadingWidgetState extends State<OptimizedLoadingWidget>
                       height: 60,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                       ),
                     ),
 
@@ -104,7 +104,7 @@ class _OptimizedLoadingWidgetState extends State<OptimizedLoadingWidget>
                           value: widget.progress,
                           strokeWidth: 4,
                           color: color,
-                          backgroundColor: color.withOpacity(0.2),
+                          backgroundColor: color.withValues(alpha: 0.2),
                         ),
                       )
                     else
@@ -116,7 +116,7 @@ class _OptimizedLoadingWidgetState extends State<OptimizedLoadingWidget>
                           child: CircularProgressIndicator(
                             strokeWidth: 4,
                             color: color,
-                            backgroundColor: color.withOpacity(0.2),
+                            backgroundColor: color.withValues(alpha: 0.2),
                           ),
                         ),
                       ),
@@ -147,7 +147,7 @@ class _OptimizedLoadingWidgetState extends State<OptimizedLoadingWidget>
                   Text(
                     widget.subtitle!,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 14,
                     ),
                     textAlign: TextAlign.center,
@@ -174,7 +174,7 @@ class _OptimizedLoadingWidgetState extends State<OptimizedLoadingWidget>
                     onPressed: widget.onCancel,
                     child: Text(
                       'Cancelar',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 ],

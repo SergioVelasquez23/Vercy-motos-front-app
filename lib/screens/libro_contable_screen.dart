@@ -827,13 +827,13 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: seleccionado
-              ? Theme.of(context).primaryColor.withOpacity(0.15)
+              ? Theme.of(context).primaryColor.withValues(alpha: 0.15)
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: seleccionado
                 ? Theme.of(context).primaryColor
-                : Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
             width: seleccionado ? 2 : 1,
           ),
         ),
@@ -905,7 +905,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  disabledBackgroundColor: Colors.blue.withOpacity(0.6),
+                  disabledBackgroundColor: Colors.blue.withValues(alpha: 0.6),
                   disabledForegroundColor: Colors.white,
                 ),
               ),
@@ -1110,9 +1110,9 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1286,7 +1286,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                               border: Border.all(
                                 color: esSeleccionado
                                     ? Theme.of(dialogContext).primaryColor
-                                    : cs.onSurface.withOpacity(0.2),
+                                    : cs.onSurface.withValues(alpha: 0.2),
                               ),
                             ),
                             alignment: Alignment.center,
@@ -1544,7 +1544,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.15),
+                    color: Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(

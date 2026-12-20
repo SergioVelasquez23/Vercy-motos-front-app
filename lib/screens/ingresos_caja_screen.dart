@@ -197,7 +197,7 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuar
                         decoration: InputDecoration(
                           hintText:
                               'Buscar por concepto, monto, responsable...',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                           prefixIcon: Icon(Icons.search, color: AppTheme.primary),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -292,7 +292,7 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuar
                               TextField(
                                 decoration: InputDecoration(
                                   hintText: 'ID de Cuadre',
-                                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                                   prefixIcon: Icon(
                                     Icons.receipt_long,
                                     color: AppTheme.primary,
@@ -350,7 +350,7 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuar
                               _ingresos.isEmpty
                                   ? 'No hay ingresos registrados'
                                   : 'No se encontraron resultados',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
                             ),
                           )
                         : ListView.builder(
@@ -375,12 +375,12 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuar
                                     children: [
                                       Text(
                                         'Monto: ${ingreso.monto} | Forma: ${ingreso.formaPago}',
-                                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                                       ),
                                       Text(
                                         'Fecha: ${ingreso.fechaIngreso.toLocal()}',
                                         style: TextStyle(
-                                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                           fontSize: 12,
                                         ),
                                       ),
@@ -388,7 +388,7 @@ class _IngresosCajaScreenState extends State<IngresosCajaScreen> with SubmitGuar
                                         Text(
                                           'Responsable: ${ingreso.responsable}',
                                           style: TextStyle(
-                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                             fontSize: 12,
                                           ),
                                         ),
@@ -471,7 +471,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: 'Concepto',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     border: OutlineInputBorder(),
                   ),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -482,7 +482,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: 'Monto',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     border: OutlineInputBorder(),
                   ),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -502,7 +502,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                   onChanged: (v) => setState(() => formaPago = v!),
                   decoration: InputDecoration(
                     labelText: 'Forma de pago',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     border: OutlineInputBorder(),
                   ),
                   dropdownColor: Theme.of(context).colorScheme.surface,
@@ -512,7 +512,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: 'Responsable',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     border: OutlineInputBorder(),
                   ),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -523,7 +523,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: 'Observaciones',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     border: OutlineInputBorder(),
                   ),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
