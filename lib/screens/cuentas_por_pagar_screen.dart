@@ -781,7 +781,12 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
     // Cargar proveedores
     try {
       proveedores = await _proveedorService.getProveedores();
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudieron cargar proveedores: $e');
+      if (mounted) {
+        showWarningSnackBar(context, 'No se pudieron cargar los proveedores. La lista aparecerá vacía.');
+      }
+    }
 
     if (!mounted) return;
 
@@ -1144,7 +1149,9 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
     Future.microtask(() async {
       try {
         await _carteraService.enviarAlertaCxPProximaVencer(cuenta);
-      } catch (_) {}
+      } catch (e) {
+        appLog('⚠️ Alerta de CxP falló: $e');
+      }
     });
   }
 

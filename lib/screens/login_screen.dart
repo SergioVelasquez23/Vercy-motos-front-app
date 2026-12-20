@@ -154,7 +154,10 @@ class _LoginScreenState extends State<LoginScreen>
       await http
           .get(Uri.parse('${EndpointsConfig.baseUrl}/api/health'))
           .timeout(const Duration(seconds: 30));
-    } catch (_) {}
+    } catch (_) {
+      // Intencional: es solo un ping para despertar el backend; si falla, el
+      // login real mostrará el error.
+    }
   }
 
   Future<void> _loadSavedCredentials() async {

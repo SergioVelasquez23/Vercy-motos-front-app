@@ -1283,7 +1283,9 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
           codigoPorId[p.id] = p.codigo!;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ Sin códigos de producto para el PDF: $e');
+    }
 
     // Intentar obtener info del negocio, pero no fallar si no existe
     NegocioInfo? negocioInfo;

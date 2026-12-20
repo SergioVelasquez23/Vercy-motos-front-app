@@ -420,7 +420,9 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     try {
       // Esto pre-cachea el cuadreId en PedidoService (evita llamada extra al crear pedido)
       _pedidoService.preCachearCuadreId(tipoCaja: widget.tipoCaja);
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudo pre-cachear el cuadre: $e');
+    }
   }
 
   // Inicializar con pedido asesor - cargar clientes primero
@@ -3887,13 +3889,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
   /// Carga un borrador local (guardado por un fallo previo) de vuelta al formulario.
   void _cargarBorradorLocalFallido(Map<String, dynamic> b) {
+    int itemsNoRecuperados = 0;
     setState(() {
       _items.clear();
       if (b['items'] != null) {
         for (final item in b['items'] as List) {
           try {
             _items.add(ItemPedido.fromJson(item as Map<String, dynamic>));
-          } catch (_) {}
+          } catch (e) {
+            itemsNoRecuperados++;
+            appLog('⚠️ Borrador local: ítem no recuperable: $e');
+          }
         }
       }
       _clienteController.text = b['cliente'] ?? 'CONSUMIDOR FINAL';
@@ -3924,6 +3930,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       _aiuController.text = '${b['aiuPct'] ?? 0}';
       _observacionesController.text = b['observaciones'] ?? '';
     });
+
+    if (itemsNoRecuperados > 0 && mounted) {
+      showWarningSnackBar(
+        context,
+        'Ojo: $itemsNoRecuperados producto(s) del borrador no se pudieron recuperar. Revisa los ítems antes de facturar.',
+        duration: const Duration(seconds: 8),
+      );
+    }
 
     // Si el borrador trae un clienteId, buscar el cliente completo (dirección,
     // NIT, etc.) para que quede seleccionado igual que si se hubiera elegido

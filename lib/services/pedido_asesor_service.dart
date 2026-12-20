@@ -186,7 +186,9 @@ class PedidoAsesorService {
           if (errorBody['message'] != null) {
             errorMsg = errorBody['message'];
           }
-        } catch (_) {}
+        } catch (e) {
+          appLog('⚠️ Respuesta de error no es JSON: $e');
+        }
         throw Exception(errorMsg);
       }
     } catch (e) {

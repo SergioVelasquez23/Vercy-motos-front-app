@@ -105,7 +105,9 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
     List<DisponibilidadItem>? disponibilidad;
     try {
       disponibilidad = await _cotizacionService.verificarDisponibilidad(cotizacion.items);
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudo verificar disponibilidad: $e');
+    }
     if (!mounted) return;
 
     final confirmar = await showDialog<bool>(
@@ -758,7 +760,9 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
             codigoPorId[p.id] = p.codigo!;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        appLog('⚠️ Sin códigos de producto para el PDF: $e');
+      }
 
       // Preparar datos del resumen para el PDF
       final resumen = {
