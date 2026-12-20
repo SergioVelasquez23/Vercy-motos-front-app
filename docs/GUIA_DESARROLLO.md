@@ -1,0 +1,248 @@
+# Guía de desarrollo — Vercy Motos (frontend Flutter)
+
+**Para quién:** cualquier persona (o sesión de Claude) que vaya a tocar código de este repo.
+**Regla de oro:** antes de escribir un widget, diálogo, formateador, helper o llamada HTTP, busca si ya existe. Este proyecto ha reconstruido varias veces la misma pieza en archivos distintos, y cada copia termina comportándose un poco distinto.
+
+Este documento **reemplaza como referencia principal** a los análisis anteriores. Ellos quedan como historia:
+
+- [`componentes_compartidos_y_duplicacion.md`](componentes_compartidos_y_duplicacion.md) (nov-2026): detalle de cómo se resolvieron los diálogos de motivo, selector de imagen y botón con degradado. Sus conteos están desactualizados.
+- [`analisis_arquitectura_frontend.md`](analisis_arquitectura_frontend.md) (jun-2026): propuesta de estructura feature-first a largo plazo. No se aplica todavía (ver §2).
+- [`AUDITORIA_SIN_FILTROS_V2.md`](AUDITORIA_SIN_FILTROS_V2.md): seguridad y backend.
+
+Los números de este documento salen de `bash tool/medir_redundancias.sh` sobre `main` del 20-dic-2026. Vuelve a correrlo antes de citar una cifra.
+
+---
+
+## 1. Principios, aplicados a este proyecto
+
+No son reglas de libro. Cada principio lleva el caso real de este repo que lo viola y lo que hay que hacer.
+
+### DRY: una sola fuente para cada cosa
+
+Si dos archivos hacen lo mismo, el día que cambie la regla solo se corrige uno.
+
+| Hoy | Debería ser |
+|---|---|
+| 56 helpers locales `_formatearMonto`, `_formatearFecha`, `_formatearPorcentaje`, `_parseToDouble`… repartidos en ~25 archivos | `CurrencyUtils` para dinero y porcentajes; un solo helper de fechas (ver §4.3) |
+| **Dos** sistemas de moneda en paralelo: `CurrencyUtils.format()` (121 usos) y `formatCurrency()` de `format_utils.dart` (~155 usos) | `CurrencyUtils` es el oficial. `formatCurrency` debe quedar como envoltorio que delega en él, y no usarse en código nuevo |
+| 33 servicios definen su propio `baseUrl` y 11 su propio `_getHeaders()` | `BaseApiService` ya tiene `getHeaders()`, `get<T>`, `getList<T>`, `post<T>`, `put<T>`, `delete` con timeout de 15 s |
+| 38 `DateFormat(...)` creados en cada pantalla | Formatos de fecha definidos una vez y reutilizados |
+
+### KISS: lo simple primero
+
+- No crees una abstracción "por si acaso". Un helper compartido nace **cuando hay al menos dos usos reales e idénticos**. Ejemplo bien hecho: `showMotivoEliminacionDialog` se extrajo porque dos pantallas tenían el diálogo idéntico; la tercera (`eliminar_pedidos_screen.dart`) quedó aparte porque su contenido era distinto de verdad.
+- No conviertas un componente en una navaja suiza con diez parámetros opcionales. Si la variante es distinta, que sea otro componente.
+
+### YAGNI: no construyas lo que nadie pidió
+
+- `DateTimeUtils.formatForDisplay` existe y tiene **0 usos**. Antes de agregar otro helper, confirma que alguien lo va a llamar.
+- Código comentado "por si se necesita" se borra. Para eso está git. Antes de borrar, confirma con `grep` en `lib/` **y** `test/` (ver CLAUDE.md).
+
+### SOLID, en lo que importa aquí
+
+- **S (responsabilidad única):** una pantalla dibuja. No parsea montos, no arma JSON, no decide reglas de negocio. Hoy 20 archivos pasan de 1500 líneas y `facturacion_screen.dart` tiene 5640. La lógica va a una clase plana testeable (§3.2).
+- **O (abierto/cerrado):** agrega comportamiento con parámetros o componentes nuevos, no copiando un widget y cambiándole tres líneas.
+- **L (sustitución):** un fake de servicio en un test debe comportarse como el real (mismas excepciones, mismos nulos).
+- **I (interfaces pequeñas):** `IPedidoService` no necesita exponer los 60 métodos de `PedidoService`; solo lo que la pantalla bajo test usa.
+- **D (inversión de dependencias):** hoy 109 pantallas hacen `final _x = XService();` dentro del `State`, así que no se pueden testear sin red. El patrón a seguir ya existe: `ICuadreCajaService`, `IGastoService`, `IPedidoService`, `IBorradorCompraService`, `ISolicitudUsuarioService` (5 de 46 servicios), inyectados por constructor con el real como valor por defecto.
+
+---
+
+## 2. Arquitectura: capas y quién puede llamar a quién
+
+Se mantiene la estructura **por capas** (`screens/`, `widgets/`, `services/`, `models/`, `providers/`, `utils/`). No migres a feature-first por estética: el costo hoy no se paga.
+
+```
+screens/  ──►  controllers (clase plana, sin Widget)  ──►  services/  ──►  BaseApiService ──► backend
+   │                    │                                     │
+   ▼                    ▼                                     ▼
+widgets/             utils/ (cálculos puros)               models/ (fromJson/toJson, sin lógica de red)
+```
+
+Reglas de dependencia:
+
+1. **Una pantalla nunca importa `package:http`.** Hoy lo hacen 4: `cuadre_caja_screen.dart`, `login_screen.dart`, `admin_panel_screen.dart`, `productos_screen.dart`. Eso va a un servicio.
+2. **Una pantalla nunca hace `json.decode`.** El parseo vive en el modelo (`Xxx.fromJson`).
+3. **Un modelo no llama a la red ni a la UI.** Solo datos y conversión.
+4. **`utils/` no importa `screens/` ni `services/`.** Son funciones puras: fáciles de testear, imposibles de acoplar.
+5. **Los `widgets/` reciben datos y callbacks por constructor.** No llaman servicios. El patrón a copiar: `widgets/caja/formulario_abrir_caja_widget.dart`.
+6. **Un servicio no muestra snackbars ni diálogos.** Lanza una excepción; la pantalla decide cómo mostrarla.
+
+---
+
+## 3. Recetas: qué hacer según lo que vas a tocar
+
+### 3.1 Una pantalla nueva
+
+1. Encabezado: `ScreenHeader` + `ScreenHeaderAction` (`widgets/common/screen_header.dart`).
+2. Carga: `SkeletonList` mientras carga, `ErrorRetryView` si falla (`widgets/common/`).
+3. Listas largas: `PaginacionMixin` para la lógica **y** `PaginationControls` para la UI. Hoy 10 archivos usan el mixin pero solo 2 usan los controles: no repitas la UI de paginación.
+4. Mensajes: `snackbar_helper.dart` y `dialogs_helper.dart` (§4.1).
+5. Botones que escriben en el backend: `SubmitGuard` + `runGuarded(...)`.
+6. Campos de monto: `MilesInputFormatter` (§4.2).
+7. Servicios: recíbelos por constructor con valor por defecto, para poder pasar un fake en tests:
+
+   ```dart
+   class GastosScreen extends StatefulWidget {
+     const GastosScreen({super.key, IGastoService? gastoService})
+         : _gastoService = gastoService;
+     final IGastoService? _gastoService;
+     // en el State: late final _service = widget._gastoService ?? GastoService();
+   }
+   ```
+
+8. Si el `State` pasa de ~400 líneas o acumula reglas de negocio, separa (§3.2).
+
+### 3.2 Partir una pantalla grande (sin romperla)
+
+No reescribas `facturacion_screen.dart` de una vez. Hazlo por cortes, cada uno en su propio PR:
+
+1. **Extrae widgets visuales** a `widgets/<modulo>/` (una sección = un widget sin estado de negocio). Ya hecho en parte con `widgets/facturacion/*`.
+2. **Extrae la lógica a un controller** plano en `lib/controllers/<modulo>_controller.dart` (carpeta nueva, una sola, no por módulo): validaciones, cálculos, decisiones. Recibe los servicios por constructor. Sin `BuildContext`.
+3. **Escribe el test del controller** antes de conectarlo a la pantalla. Sin montar widgets, corre en milisegundos.
+4. La pantalla queda en: leer estado del controller, dibujar, y traducir excepciones a mensajes.
+
+Orden sugerido por riesgo e impacto (pasa dinero o stock): `facturacion_screen.dart` → `cerrar_caja_screen.dart` / `cuadre_caja_screen.dart` → `gastos_screen.dart` → `crear_factura_compra_screen.dart` → `productos_screen.dart`.
+
+### 3.3 Un servicio nuevo
+
+- Parte de `BaseApiService().get<T> / getList<T> / post<T> / put<T> / delete`. No copies el bloque `http.get + headers + timeout + json.decode` de otro servicio: 34 de 46 servicios lo repiten y cada copia tiene timeouts y manejo de errores distintos.
+- Errores: `throwBackendError(...)` / `wrapOrThrow(...)` de `api_error.dart`. Para distinguir un caso de error, usa un código o tipo de excepción, **no** `e.toString().contains(...)` (hay 30 casos así hoy).
+- Si se va a usar desde una pantalla con tests, define `abstract class IXxxService` con solo los métodos que la pantalla usa.
+- Si se llama seguido desde un `build()` o un dashboard, aplica el patrón de caché con `forzar` (ver CLAUDE.md).
+
+### 3.4 Un modelo nuevo
+
+- `fromJson` tolerante: no inventes otro `_parseToDouble`. Hoy existe en `item_pedido.dart`, `item_pedido_unified.dart` y `deuda.dart`. Pásalo a un helper compartido de parseo JSON y reúsalo.
+- Fechas: `DateTimeUtils.safeParseFromJson` / `toIsoString`.
+- Un modelo, un archivo. Sin lógica de red.
+
+### 3.5 Un arreglo en código viejo
+
+- Arregla el bug **y** deja el bloque que tocaste un poco mejor (cambiar un `ScaffoldMessenger` por `showSuccessSnackBar`, un `_formatearMonto` local por `CurrencyUtils.format`). Solo en las líneas que ya estás tocando: un fix no es la excusa para reformatear 2000 líneas, porque el PR se vuelve imposible de revisar.
+- Si el bug era de lógica, agrega el test que lo habría detectado.
+
+---
+
+## 4. Catálogo: antes de escribir X, usa Y
+
+### 4.1 Mensajes y diálogos
+
+| Necesitas | Usa | Archivo |
+|---|---|---|
+| Aviso de éxito / advertencia / info | `showSuccessSnackBar`, `showWarningSnackBar`, `showInfoSnackBar` | `utils/snackbar_helper.dart` |
+| Mostrar un error | `showErrorSnackBar` (abre diálogo a propósito) | `utils/snackbar_helper.dart` |
+| Confirmar una acción | `showConfirmDialog` (soporta `isDangerous`) | `utils/dialogs_helper.dart` |
+| Pedir un motivo antes de eliminar | `showMotivoEliminacionDialog` | `utils/dialogs_helper.dart` |
+| Elegir caja LOCAL / ENVÍOS | `showEleccionCajaDialog` | `utils/dialogs_helper.dart` |
+| Elegir cámara o galería | `showImageSourceDialog` | `utils/dialogs_helper.dart` |
+| Informar algo | `showInfoDialog` / `showErrorDialog` | `utils/dialogs_helper.dart` |
+| Texto de error a partir de una excepción | `errorMessage(e)` | `utils/api_error.dart` |
+
+Hoy quedan **59** `ScaffoldMessenger` a mano en 26 archivos y **120** `AlertDialog` en 45 archivos. Muchos `AlertDialog` son formularios genuinos y deben quedarse; los que solo confirman o informan, migrarlos. `showConfirmDialog` solo se usa en 7 archivos: la mayoría de confirmaciones son copias a mano.
+
+### 4.2 Dinero
+
+- **Mostrar:** `CurrencyUtils.format(valor)` → `$55.500`. Sin símbolo: `formatPlain`. Porcentajes: `formatPercentage` / `formatPercentageOf`.
+- **Escribir:** todo `TextFormField` de monto lleva `inputFormatters: [MilesInputFormatter()]`.
+- **Leer lo escrito:** `CurrencyUtils.parse(texto)` (enteros) o `CurrencyUtils.parseDecimal(texto)` (con decimales). Nunca `double.tryParse` directo sobre un campo con puntos de miles: "100.000" se lee como 100.
+- **Cálculos de pago e impuestos:** `PaymentCalculator`, `facturacion_calculos.dart`. No recalcules IVA en una pantalla.
+
+### 4.3 Fechas
+
+Hoy no hay una fuente única: `DateTimeUtils` (zona horaria de Colombia, parseo seguro), `formatDate` / `formatDateOnly` en `format_utils.dart`, y 38 `DateFormat(...)` sueltos. **Decisión pendiente del dueño del proyecto:** elegir uno como oficial. Recomendación: `DateTimeUtils`, porque ya maneja la zona horaria de Colombia, agregándole los formatos de pantalla que hoy se repiten (`dd/MM/yyyy`, `dd/MM/yyyy HH:mm`).
+
+### 4.4 Otros
+
+| Necesitas | Usa |
+|---|---|
+| Evitar doble clic en guardar/pagar/eliminar | `SubmitGuard` + `runGuarded` (`utils/submit_guard.dart`) |
+| Paginación | `PaginacionMixin` + `PaginationControls` |
+| Botón principal con degradado | `GradientActionButton` (`widgets/common/`) |
+| Reintentos HTTP | `RetryStrategyFactory.forEnvironment(...)` |
+| Logs | `appLog` (`utils/logger.dart`), nunca `print` |
+| Colores | `Theme.of(context).colorScheme` / `AppTheme`, no `Colors.red` fijo (1521 casos hoy; rompen el modo oscuro) |
+| Transparencia | `color.withValues(alpha: x)`, no `withOpacity` (deprecado, 1310 casos) |
+
+---
+
+## 5. Malas prácticas encontradas (y su reemplazo)
+
+| # | Práctica | Cuántas hoy | Por qué es un problema | Reemplazo |
+|---|---|---|---|---|
+| 1 | `catch (_) {}` vacío | 23 | Un error de venta, caja o DIAN desaparece sin que nadie lo vea | Mostrar el error, o al menos `appLog`, y decidir explícitamente qué pasa |
+| 2 | `e.toString().contains('...')` | 30 | Si el backend o el navegador cambian el texto, la lógica se rompe en silencio | Tipos o códigos de error en `api_error.dart` |
+| 3 | Servicios creados dentro del `State` | 109 | No se puede testear la pantalla sin red | Inyección por constructor + interfaz `IXxxService` |
+| 4 | `http` directo en pantallas | 4 | Mezcla red y UI; salta el manejo de errores estándar | Mover a un servicio |
+| 5 | Archivos gigantes | 20 sobre 1500 líneas | Cada cambio arriesga romper otra cosa; nadie los entiende enteros | §3.2 |
+| 6 | Helpers de formato locales | 56 | Cada copia formatea distinto; un cambio de formato exige tocar 25 archivos | §4.2 y §4.3 |
+| 7 | Colores fijos | 1521 | Rompen el tema oscuro y la consistencia | `colorScheme` / `AppTheme` |
+| 8 | `withOpacity` | 1310 | API deprecada; ruido que tapa warnings reales en `flutter analyze` | `withValues(alpha:)` (cambio mecánico) |
+| 9 | Pocas interfaces de servicio | 5 de 46 | Solo 5 servicios se pueden reemplazar por fakes | Agregar `IXxxService` al tocar cada servicio |
+| 10 | Pocos tests | 46 archivos | `pedido_service`, `cartera_service`, `matias_service` y la pantalla de documentos no tienen tests, y por ahí pasa el dinero y la DIAN | §6 |
+
+---
+
+## 6. Tests: qué probar primero
+
+Prioridad por riesgo de negocio, no por facilidad:
+
+1. **Dinero:** cálculos de pago, cambio, IVA, descuentos y cierre de caja (parte ya cubierta: `payment_calculator_test`, `facturacion_calculos_test`, `validacion_caja_util_test`).
+2. **Stock:** que nunca se pise el stock (`stock_solo_si_cambia_test` es el modelo a seguir).
+3. **DIAN / Matias:** mapeo de documentos y estados de envío.
+4. **Controllers extraídos** (§3.2): cada uno nace con su test.
+5. **Regresiones:** cada bug arreglado deja un test que lo habría detectado.
+
+Tests de widget: inyecta fakes de servicio (patrón de `caja_y_gastos_secuencias_test.dart`), sin mockito.
+
+---
+
+## 7. Plan por fases
+
+Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta parar el desarrollo: se avanza al tocar cada módulo.
+
+### Fase 0 — Bases (1 semana)
+- Proteger `main` en GitHub: PR obligatorio y "Flutter CI" en verde para mergear.
+- Terminar y mergear el trinquete del analizador en CI (que el número de warnings solo pueda bajar). Hoy `main` corre `flutter analyze --no-fatal-warnings`, que solo falla si el código no compila.
+- Decidir el helper oficial de fechas (§4.3).
+- Volver `formatCurrency` un envoltorio de `CurrencyUtils`.
+- **Meta:** las decisiones tomadas y escritas en esta guía.
+
+### Fase 1 — Limpieza mecánica (2–4 semanas, bajo riesgo)
+- `withOpacity` → `withValues` (1310 → 0).
+- Helpers locales de formato → `CurrencyUtils` / helper de fechas (56 → < 10).
+- `ScaffoldMessenger` a mano → `snackbar_helper` (59 → 0).
+- **Meta:** `flutter analyze` sin warnings de deprecación.
+
+### Fase 2 — Errores y red (1–2 meses)
+- `catch (_) {}` vacíos en cartera, pedidos y Matias primero (23 → 0).
+- `toString().contains` → tipos de error (30 → 0).
+- `http` fuera de las pantallas (4 → 0).
+- Servicios nuevos y los que se toquen pasan a `BaseApiService` (34 → baja con cada PR).
+
+### Fase 3 — Testeabilidad y tamaño (continuo)
+- Interfaces `IXxxService` para `producto_service`, `cliente_service`, `pdf_service`, `proveedor_service` (los más usados).
+- Partir las pantallas grandes en el orden de §3.2.
+- **Meta:** ninguna pantalla sobre 1500 líneas; tests de controller para facturación y caja.
+
+### Fase 4 — Profesional (cuando lo anterior esté)
+- Activar reglas de lint más estrictas en `analysis_options.yaml` (hoy solo `flutter_lints` sin reglas propias), por ejemplo `prefer_const_constructors`, `unawaited_futures`, `prefer_final_locals`, de a una.
+- Staging obligatorio antes de cambios grandes.
+- Volver a evaluar feature-first si el equipo crece.
+
+---
+
+## 8. Checklist de PR
+
+Antes de abrir un PR, confirma:
+
+- [ ] Busqué si ya existía lo que construí (§4) y no dupliqué un helper.
+- [ ] La pantalla no importa `http` ni hace `json.decode`.
+- [ ] Ningún `catch` vacío ni detección de errores por texto nuevos.
+- [ ] Campos de monto con `MilesInputFormatter` y `CurrencyUtils.parse`.
+- [ ] Botones que escriben en el backend con `SubmitGuard`.
+- [ ] Mensajes por `snackbar_helper` / `dialogs_helper`.
+- [ ] Si toqué productos: `updateProducto(..., original: ...)`.
+- [ ] `flutter analyze` sin errores nuevos y `flutter test --concurrency=1` en verde.
+- [ ] `bash tool/medir_redundancias.sh`: ningún número subió sin explicación.
+- [ ] El PR va contra `main` desde una rama; no hay push directo a `main`.
