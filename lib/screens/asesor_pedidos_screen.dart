@@ -883,7 +883,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                   '${item.cantidad}x ${item.productoNombre ?? 'Producto'}',
                                   style: TextStyle(
                                     fontSize: 12.5,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.85),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85),
                                   ),
                                 ),
                               ),
@@ -891,7 +891,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                 CurrencyUtils.format(item.subtotal),
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                                 ),
                               ),
                             ],

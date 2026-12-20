@@ -975,7 +975,7 @@ void _mostrarItemsTraslado(BuildContext context, NotificacionItem item) {
                               if (producto.precioUnitario > 0)
                                 Text(
                                   CurrencyUtils.format(producto.subtotal),
-                                  style: TextStyle(color: color.onSurface.withOpacity(0.6), fontSize: 11),
+                                  style: TextStyle(color: color.onSurface.withValues(alpha: 0.6), fontSize: 11),
                                 ),
                             ],
                           ),
