@@ -7,6 +7,7 @@ import '../providers/theme_provider.dart';
 import '../providers/notificaciones_provider.dart';
 import '../providers/datos_cache_provider.dart';
 import '../utils/api_error.dart';
+import '../utils/currency_utils.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/notification_sound.dart';
 import '../utils/snackbar_helper.dart';
@@ -964,13 +965,38 @@ void _mostrarItemsTraslado(BuildContext context, NotificacionItem item) {
                               ],
                             ),
                           ),
-                          Text(
-                            'x${producto.cantidad}',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'x${producto.cantidad}',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              if (producto.precioUnitario > 0)
+                                Text(
+                                  CurrencyUtils.format(producto.subtotal),
+                                  style: TextStyle(color: color.onSurface.withValues(alpha: 0.6), fontSize: 11),
+                                ),
+                            ],
                           ),
                         ],
                       ),
                     ),
+                if (itemsTraslado.any((p) => p.precioUnitario > 0)) ...[
+                  const Divider(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total', style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(
+                        CurrencyUtils.format(
+                          itemsTraslado.fold<double>(0, (s, p) => s + p.subtotal),
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
