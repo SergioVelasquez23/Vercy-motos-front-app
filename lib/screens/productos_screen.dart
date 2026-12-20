@@ -13,7 +13,6 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:http/http.dart' as http;
 import '../utils/html_stub.dart' if (dart.library.html) 'dart:html' as html;
 import 'dart:typed_data' show Uint8List;
 
@@ -66,16 +65,22 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
   List<Categoria> _categorias = [];
   List<Ingrediente> _ingredientesCarnes = [];
 
+  /// El caché al que esta pantalla se suscribió. Se guarda para poder quitar el listener en
+  /// `dispose` sin buscarlo con `context` (en `dispose` ya no es seguro usarlo).
+  DatosCacheProvider? _cacheEscuchado;
+
   @override
   void initState() {
     super.initState();
     // Cargar datos desde cache provider
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final cacheProvider = Provider.of<DatosCacheProvider>(
         context,
         listen: false,
       );
       cacheProvider.addListener(_onCacheDataChanged);
+      _cacheEscuchado = cacheProvider;
       _cargarDatosDesdeCache();
     });
     _searchController.addListener(_onSearchChanged);
@@ -85,17 +90,12 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
-    try {
-      final cacheProvider = Provider.of<DatosCacheProvider>(
-        context,
-        listen: false,
-      );
-      cacheProvider.removeListener(_onCacheDataChanged);
-    } catch (e) {}
+    _cacheEscuchado?.removeListener(_onCacheDataChanged);
     super.dispose();
   }
 
   void _onCacheDataChanged() {
+    if (!mounted) return;
     final cacheProvider = Provider.of<DatosCacheProvider>(
       context,
       listen: false,
@@ -2445,6 +2445,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                   (c) => c.id == selectedCategoriaId,
                                 );
                                                                  } catch (e) {
+                                                                   // La categoría ya no existe: el producto queda sin categoría.
                                                                  }
                             } else {
                                                              }
@@ -3706,48 +3707,26 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
     }
   }
 
-  // Método para cargar el archivo Excel al backend usando bytes (para web)
+  // Carga el Excel de productos en bodega y almacén a la vez (web: bytes del navegador).
+  // La petición la hace ProductoService (con el token de sesión, que el backend exige).
   Future<void> _cargarArchivoExcelBytes(
     List<int> bytes,
     String fileName,
   ) async {
     final cacheProvider = Provider.of<DatosCacheProvider>(context, listen: false);
     try {
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$_backendBaseUrl/api/productos/carga-masiva-ambos'),
-      );
+      await _productoService.cargaMasivaProductos(bytes, tipo: 'ambos');
 
-      request.files.add(
-        http.MultipartFile.fromBytes('archivo', bytes, filename: fileName),
-      );
+      // Invalidar caché y forzar recarga fresca desde el backend
+      cacheProvider.limpiarProductos();
+      await cacheProvider.forceRefreshProductos();
 
-      // Timeout de 5 min para archivos grandes
-      var streamedResponse = await request.send().timeout(
-        const Duration(minutes: 5),
-        onTimeout: () => throw Exception('Tiempo de espera agotado. El archivo puede ser muy grande o el servidor está lento.'),
-      );
-      var response = await http.Response.fromStream(streamedResponse).timeout(
-        const Duration(minutes: 2),
-        onTimeout: () => throw Exception('No se pudo leer la respuesta del servidor.'),
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        // Invalidar caché y forzar recarga fresca desde el backend
-        cacheProvider.limpiarProductos();
-        await cacheProvider.forceRefreshProductos();
-
-        if (mounted) {
-          setState(() {
-            _productosCache = List<Producto>.from(cacheProvider.productos ?? []);
-            _aplicarFiltrosYPaginacion();
-          });
-          showSuccessSnackBar(context, '✨ Bodega y Almacén actualizados exitosamente');
-        }
-      } else {
-        throw Exception(
-          'Error al cargar productos: ${response.statusCode} - ${response.body}',
-        );
+      if (mounted) {
+        setState(() {
+          _productosCache = List<Producto>.from(cacheProvider.productos ?? []);
+          _aplicarFiltrosYPaginacion();
+        });
+        showSuccessSnackBar(context, '✨ Bodega y Almacén actualizados exitosamente');
       }
     } catch (e) {
       if (mounted) {
@@ -3756,48 +3735,11 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
     }
   }
 
-  // Método para cargar el archivo Excel al backend usando path (para desktop/mobile)
+  // Igual que [_cargarArchivoExcelBytes], leyendo el archivo desde su ruta (escritorio/móvil).
   Future<void> _cargarArchivoExcel(String filePath) async {
-    final cacheProvider = Provider.of<DatosCacheProvider>(context, listen: false);
-    try {
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$_backendBaseUrl/api/productos/carga-masiva-ambos'),
-      );
-
-      request.files.add(await http.MultipartFile.fromPath('archivo', filePath));
-
-      var streamedResponse = await request.send().timeout(
-        const Duration(minutes: 5),
-        onTimeout: () => throw Exception('Tiempo de espera agotado.'),
-      );
-      var response = await http.Response.fromStream(streamedResponse).timeout(
-        const Duration(minutes: 2),
-        onTimeout: () => throw Exception('No se pudo leer la respuesta del servidor.'),
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        // Invalidar caché y forzar recarga fresca desde el backend
-        cacheProvider.limpiarProductos();
-        await cacheProvider.forceRefreshProductos();
-
-        if (mounted) {
-          setState(() {
-            _productosCache = List<Producto>.from(cacheProvider.productos ?? []);
-            _aplicarFiltrosYPaginacion();
-          });
-          showSuccessSnackBar(context, '✨ Bodega y Almacén actualizados exitosamente');
-        }
-      } else {
-        throw Exception(
-          'Error al cargar productos: ${response.statusCode} - ${response.body}',
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        showErrorSnackBar(context, 'Error al cargar productos: ${errorMessage(e)}');
-      }
-    }
+    final bytes = await XFile(filePath).readAsBytes();
+    if (!mounted) return;
+    await _cargarArchivoExcelBytes(bytes, XFile(filePath).name);
   }
 
   // ============================================

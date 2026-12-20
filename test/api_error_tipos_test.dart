@@ -66,4 +66,31 @@ void main() {
       );
     });
   });
+
+  group('isConflictError (abrir una caja cuando ya hay otra abierta)', () {
+    test('un 409 del backend es conflicto, diga lo que diga el mensaje', () {
+      final e = parseBackendException(
+        '{"message":"Ya existe una caja LOCAL abierta","code":"CONFLICT"}',
+        409,
+      );
+      expect(isConflictError(e), isTrue);
+      // Aunque el backend cambie la redacción, sigue siendo conflicto.
+      expect(isConflictError(parseBackendException('{"message":"otro texto"}', 409)), isTrue);
+    });
+
+    test('otros errores no son conflicto', () {
+      expect(isConflictError(parseBackendException('{"message":"x"}', 400)), isFalse);
+      expect(isConflictError(parseBackendException('{"message":"x"}', 500)), isFalse);
+      expect(isConflictError(Exception('Ya existe una caja')), isFalse);
+    });
+  });
+
+  test('el código BAD_REQUEST del backend se reconoce como error de validación', () {
+    final e = parseBackendException(
+      '{"message":"La caja ya está cerrada","code":"BAD_REQUEST"}',
+      400,
+    );
+    expect(e.errorCode, BackendErrorCode.validationError);
+    expect(e.isValidation, isTrue);
+  });
 }

@@ -17,6 +17,7 @@ import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/logger.dart';
 
 class PedidosScreenFusion extends StatefulWidget {
   const PedidosScreenFusion({super.key});
@@ -235,8 +236,13 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
   }
 
   /// 📦 NUEVO: Reversa el inventario de un pedido eliminado (operación inversa a descontar)
-  /// Este método agrega de vuelta al inventario los ingredientes que se descontaron cuando se pagó el pedido
-  Future<void> _reversarInventarioDelPedido(Pedido pedido) async {
+  /// Este método agrega de vuelta al inventario los ingredientes que se descontaron cuando se pagó el pedido.
+  ///
+  /// Devuelve cuántos movimientos NO se pudieron registrar (0 = todo bien), para que quien lo
+  /// llama avise: antes esos fallos se ignoraban y el stock quedaba sin devolver sin que nadie
+  /// lo supiera. No lanza: un fallo aquí no debe impedir eliminar el pedido.
+  Future<int> _reversarInventarioDelPedido(Pedido pedido) async {
+    int movimientosFallidos = 0;
       
 
     try {
@@ -301,8 +307,15 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
           try {
             await _inventarioService.crearMovimientoInventario(movimiento);
             itemsRestaurados++;
-                         } catch (e) {
-                         }
+          } catch (e) {
+            movimientosFallidos++;
+            appLog(
+              'No se pudo devolver al inventario ${movimiento.productoNombre} '
+              '(pedido ${pedido.id})',
+              level: LogLevel.error,
+              error: e,
+            );
+          }
         }
       }
 
@@ -310,9 +323,15 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
         
         
     } catch (e) {
-        
-      // No lanzar el error para que no bloquee la eliminación del pedido
+      // No lanzar el error para que no bloquee la eliminación del pedido, pero sí avisar.
+      appLog(
+        'No se pudo revisar el inventario del pedido ${pedido.id} para devolverlo',
+        level: LogLevel.error,
+        error: e,
+      );
+      movimientosFallidos++;
     }
+    return movimientosFallidos;
   }
 
   Color _getEstadoColor(EstadoPedido estado) {
@@ -873,6 +892,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       int exitosos = 0;
       int fallidos = 0;
+      int inventarioSinDevolver = 0;
 
       for (String pedidoId in pedidosIds) {
         try {
@@ -885,7 +905,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
           // ✅ NUEVO: Reversar el inventario ANTES de eliminar el pedido
             
-          await _reversarInventarioDelPedido(pedido);
+          inventarioSinDevolver += await _reversarInventarioDelPedido(pedido);
 
           // Eliminar el pedido (esto revierte el dinero automáticamente)
           await _pedidoService.eliminarPedidoPagado(pedidoId);
@@ -895,7 +915,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
           NotificationService().notificarCambioPedido(pedido);
         } catch (e) {
           fallidos++;
-            
+          appLog('No se pudo eliminar el pedido $pedidoId', level: LogLevel.error, error: e);
         }
       }
 
@@ -915,8 +935,13 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
             'Se eliminaron $exitosos pedido(s) pagado(s). $fallidos falló(s)\nSe revirtió el dinero de los exitosos';
       }
 
+      if (inventarioSinDevolver > 0) {
+        mensaje +=
+            '\n⚠ $inventarioSinDevolver producto(s) no se pudieron devolver al inventario: revisa el stock.';
+      }
+
       if (!mounted) return;
-      if (fallidos == 0) {
+      if (fallidos == 0 && inventarioSinDevolver == 0) {
         showSuccessSnackBar(context, mensaje);
       } else if (exitosos == 0) {
         showErrorSnackBar(context, mensaje);

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import '../config/api_config.dart';
+import '../services/admin_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../services/pedido_service.dart';
 import '../services/reportes_service.dart';
 import '../models/dashboard_data.dart';
 import '../utils/api_error.dart';
+import '../utils/logger.dart';
 import '../utils/dialogs_helper.dart';
 import 'exportar_mensual_screen.dart';
 import 'libro_contable_screen.dart';
@@ -22,7 +21,7 @@ class AdminPanelScreen extends StatefulWidget {
 }
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
-  final ApiConfig _apiConfig = ApiConfig.instance;
+  final AdminService _adminService = AdminService();
   final ReportesService _reportesService = ReportesService();
   bool _isLoading = false;
   String? _lastResult;
@@ -33,8 +32,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   DateTime? _fechaFin;
   bool _incluirFacturas = false;
 
-  String get baseUrl => _apiConfig.baseUrl;
-  Map<String, String> get headers => _apiConfig.getSecureHeaders();
 
   @override
   void initState() {
@@ -51,7 +48,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         soloElectronicos: false,
       );
       if (mounted) setState(() => _dashboardTotal = data);
-    } catch (_) {
+    } catch (e) {
+      // El total del dashboard es informativo: si falla, el panel sigue funcionando sin él.
+      appLog('Panel admin: no se pudo cargar el total del dashboard: $e');
     } finally {
       if (mounted) setState(() => _isLoadingDashboard = false);
     }
@@ -60,15 +59,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   Future<void> _loadStats() async {
     setState(() => _isLoading = true);
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/api/admin/stats'),
-        headers: headers,
-      );
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() => _stats = data);
-      }
+      final data = await _adminService.getStats();
+      if (mounted) setState(() => _stats = data);
     } catch (e) {
       _showError('Error cargando estadísticas: ${errorMessage(e)}');
     } finally {
@@ -87,13 +79,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/api/admin/reset-mesas'),
-        headers: headers,
-      );
-
-      final data = json.decode(response.body);
-      if (data['success']) {
+      final data = await _adminService.resetMesas();
+      if (data['success'] == true) {
         _showSuccess('Accion realizada');
       } else {
         _showError('Error: ${data['message']}');
@@ -113,17 +100,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final url = Uri.parse('$baseUrl/api/admin/contar-por-fechas').replace(
-        queryParameters: {
-          'fechaInicio': _fechaInicio!.toIso8601String(),
-          'fechaFin': _fechaFin!.toIso8601String(),
-        },
-      );
+      final data = await _adminService.contarPorFechas(_fechaInicio!, _fechaFin!);
 
-      final response = await http.get(url, headers: headers);
-      final data = json.decode(response.body);
-
-      if (data['success']) {
+      if (data['success'] == true) {
         setState(() => _lastResult = _formatConteoResult(data));
         _showSuccess('Accion realizada');
       } else {
@@ -155,19 +134,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final url = Uri.parse('$baseUrl/api/admin/eliminar-todo-por-fechas')
-          .replace(
-            queryParameters: {
-              'fechaInicio': _fechaInicio!.toIso8601String(),
-              'fechaFin': _fechaFin!.toIso8601String(),
-              'incluirFacturas': _incluirFacturas.toString(),
-            },
-          );
+      final data = await _adminService.eliminarPorFechas(
+        _fechaInicio!,
+        _fechaFin!,
+        incluirFacturas: _incluirFacturas,
+      );
 
-      final response = await http.delete(url, headers: headers);
-      final data = json.decode(response.body);
-
-      if (data['success']) {
+      if (data['success'] == true) {
         setState(() => _lastResult = _formatEliminacionResult(data));
         _showSuccess('Accion realizada');
         await _loadStats();

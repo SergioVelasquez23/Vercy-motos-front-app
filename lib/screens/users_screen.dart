@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/user.dart';
@@ -126,7 +127,7 @@ class _UsersScreenState extends State<UsersScreen> {
       }
 
     } catch (e) {
-        
+      appLog('Usuarios: no se pudieron cargar los roles', level: LogLevel.warning, error: e);
     }
   }
 
@@ -171,8 +172,8 @@ class _UsersScreenState extends State<UsersScreen> {
       }
 
              } catch (e) {
-        
-    }
+               appLog('Usuarios: no se pudieron cargar los roles del usuario', level: LogLevel.warning, error: e);
+             }
   }
 
   List<User> get _filteredUsers {

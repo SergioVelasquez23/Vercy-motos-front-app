@@ -60,7 +60,8 @@ enum BackendErrorCode {
 
 BackendErrorCode _parseCode(String? raw) {
   switch (raw?.toUpperCase()) {
-    case 'VALIDATION_ERROR':       return BackendErrorCode.validationError;
+    case 'VALIDATION_ERROR':
+    case 'BAD_REQUEST':            return BackendErrorCode.validationError;
     case 'FIELD_VALIDATION':
     case 'FIELD_VALIDATION_ERROR': return BackendErrorCode.fieldValidation;
     case 'MISSING_PARAMETER':      return BackendErrorCode.missingParameter;
@@ -201,7 +202,10 @@ BackendException _build(String body, int statusCode, {String? prefix}) {
       // Some handlers put errorCode inside meta when top-level code is missing.
       if (rawCode.isEmpty) rawCode = (meta['errorCode'] as String?) ?? '';
     }
-  } catch (_) {}
+  } catch (_) {
+    // El cuerpo no es JSON (p. ej. una página de error del proxy): se queda el mensaje
+    // genérico 'Error <código>' y el código se deduce del estado HTTP.
+  }
 
   final errorCode = rawCode.isNotEmpty
       ? _parseCode(rawCode)
@@ -295,6 +299,11 @@ bool isNetworkError(Object e) =>
 /// `true` si [e] es un timeout.
 bool isTimeoutError(Object e) =>
     (e is NetworkException && e.isTimeout) || e is TimeoutException;
+
+/// `true` si el backend rechazó la operación por un conflicto con el estado actual (409): por
+/// ejemplo, abrir una caja cuando ya hay otra abierta del mismo tipo. Úsalo en vez de buscar el
+/// texto del mensaje.
+bool isConflictError(Object e) => e is BackendException && e.isConflict;
 
 /// `true` si [e] indica sesión vencida (401).
 bool isSessionExpired(Object e) =>

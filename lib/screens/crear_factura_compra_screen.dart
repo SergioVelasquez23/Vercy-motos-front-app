@@ -2780,14 +2780,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
       // Verificar si la factura creada tiene el total correcto
       if (facturaCreada.total <= 0 && total > 0) {
           
-        showWarningSnackBar(context, 'Advertencia: La factura se creó pero el total puede estar incorrecto. Se intentará corregir.', duration: Duration(seconds: 5));
-
-        // Intentar actualizar la factura con el total correcto
-        try {
-          // Aquí podrías llamar a un método para actualizar la factura si existe
-        } catch (e) {
-            
-        }
+        // No hay corrección automática: se avisa para que lo revisen a mano.
+        showWarningSnackBar(context, 'Advertencia: La factura se creó pero el total puede estar incorrecto. Revísala en la lista de compras.', duration: Duration(seconds: 5));
       } else if (facturaCreada.advertencias.isNotEmpty) {
         await showInfoDialog(
           context,

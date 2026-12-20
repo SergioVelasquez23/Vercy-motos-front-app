@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +9,6 @@ import '../services/auth_service.dart';
 import '../providers/user_provider.dart';
 import '../providers/datos_cache_provider.dart';
 import '../theme/app_theme.dart';
-import 'package:http/http.dart' as http;
-import '../config/endpoints_config.dart';
 import '../utils/api_error.dart' as api_error;
 import '../utils/legal_texts.dart';
 import '../utils/dialogs_helper.dart';
@@ -161,14 +160,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   Future<void> _performWakeupStep() async {
     // Ping liviano para despertar el backend sin saturarlo con recargas de datos
-    try {
-      await http
-          .get(Uri.parse('${EndpointsConfig.baseUrl}/api/health'))
-          .timeout(const Duration(seconds: 30));
-    } catch (_) {
-      // Intencional: es solo un ping para despertar el backend; si falla, el
-      // login real mostrará el error.
-    }
+    await authService.despertarBackend();
   }
 
   Future<void> _loadSavedCredentials() async {
@@ -192,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } catch (e) {
-        
+      appLog('Login: no se pudieron leer las credenciales guardadas', level: LogLevel.warning, error: e);
     }
   }
 
@@ -249,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } catch (e) {
-        
+      appLog('Login: falló el inicio de sesión automático', level: LogLevel.warning, error: e);
     }
   }
 
@@ -266,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen>
       await _secureStorage.write(key: 'remember_credentials', value: 'true');
         
     } catch (e) {
-        
+      appLog('Login: no se pudieron guardar las credenciales', level: LogLevel.warning, error: e);
     }
   }
 
@@ -277,7 +269,7 @@ class _LoginScreenState extends State<LoginScreen>
       await _secureStorage.delete(key: 'remember_credentials');
         
     } catch (e) {
-        
+      appLog('Login: no se pudieron borrar las credenciales guardadas', level: LogLevel.warning, error: e);
     }
   }
 
