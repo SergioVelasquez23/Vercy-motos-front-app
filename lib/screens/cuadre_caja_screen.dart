@@ -6,16 +6,16 @@ import '../models/cuadre_caja.dart';
 import '../config/constants.dart';
 
 import '../services/cuadre_caja_service.dart';
+import '../services/user_service.dart';
 
 import 'resumen_cierre_detallado_screen.dart';
 import '../utils/currency_utils.dart';
 import '../utils/format_utils.dart';
 import 'contador_efectivo_screen.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import '../theme/app_theme.dart';
 import '../utils/pagination_mixin.dart';
 import '../utils/api_error.dart';
+import '../utils/logger.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 
@@ -75,7 +75,6 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
 
   // Services
   final CuadreCajaService _cuadreCajaService = CuadreCajaService();
-  String get baseUrl => kDynamicBackendUrl;
 
   // Filtros
   String? _selectedCaja;
@@ -153,97 +152,26 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
     }
   }
 
+  /// Carga los usuarios reales para la lista de cajeros. Antes se pedían con `http` directo y sin
+  /// el token de sesión, así que el backend los rechazaba siempre y la pantalla caía a la lista
+  /// fija de abajo. Ahora los trae `UserService`, que sí envía el token.
   Future<void> _loadUsuariosDisponibles() async {
     try {
-      // Usar el endpoint que existe según la configuración
-      final response = await http.get(
-        Uri.parse('$baseUrl/api/users'),
-        headers: await _getHeaders(),
-      ).timeout(const Duration(seconds: 30));
-
-      if (response.statusCode == 200) {
-        // Parsear JSON de forma más segura
-        Map<String, dynamic> responseData;
-        try {
-          responseData = json.decode(response.body);
-        } catch (jsonError) {
-          // Si no se puede parsear el JSON, usar lista predefinida
-          _setDefaultUsuarios();
-          return;
-        }
-
-        // Manejar diferentes tipos de respuesta success de forma más robusta
-        bool isSuccess = false;
-        try {
-          if (responseData.containsKey('success') &&
-              responseData['success'] != null) {
-            final successValue = responseData['success'];
-            if (successValue is bool) {
-              isSuccess = successValue;
-            } else if (successValue is String) {
-              isSuccess = successValue.toString().toLowerCase() == 'true';
-            } else if (successValue is int) {
-              isSuccess = successValue == 1;
-            } else {
-              // Si es cualquier otro tipo, asumir éxito si hay datos
-              isSuccess =
-                  responseData.containsKey('data') &&
-                  responseData['data'] != null;
-            }
-          } else {
-            // Si no hay campo success, verificar si hay datos
-            isSuccess =
-                responseData.containsKey('data') &&
-                responseData['data'] != null;
-          }
-        } catch (successParseError) {
-          // Si hay error al parsear success, verificar si hay datos válidos
-          isSuccess =
-              responseData.containsKey('data') && responseData['data'] != null;
-        }
-
-        if (isSuccess || responseData['data'] != null) {
-          try {
-            final userData =
-                responseData['data'] ?? responseData['users'] ?? [];
-            if (userData is List && userData.isNotEmpty) {
-              if (!mounted) return;
-              setState(() {
-                _usuariosDisponibles = List<String>.from(
-                  userData
-                      .map(
-                        (user) =>
-                            user['nombre'] ??
-                            user['name'] ??
-                            user['email'] ??
-                            'Usuario',
-                      )
-                      .where((name) => name.isNotEmpty),
-                );
-              });
-              // Si la lista está vacía después del filtrado, usar predefinida
-              if (_usuariosDisponibles.isEmpty) {
-                _setDefaultUsuarios();
-              }
-            } else {
-              _setDefaultUsuarios();
-            }
-          } catch (userParseError) {
-            _setDefaultUsuarios();
-          }
-        } else {
-          _setDefaultUsuarios();
-        }
-      } else if (response.statusCode == 404) {
-        // Si el endpoint no existe, usar lista predefinida basada en roles comunes
+      final usuarios = await UserService().getUsers();
+      final nombres = usuarios
+          .map((u) => (u.nombre?.trim().isNotEmpty ?? false) ? u.nombre!.trim() : u.email)
+          .where((n) => n.isNotEmpty)
+          .toSet()
+          .toList();
+      if (!mounted) return;
+      if (nombres.isEmpty) {
         _setDefaultUsuarios();
       } else {
-        // Otros códigos de estado
-        _setDefaultUsuarios();
+        setState(() => _usuariosDisponibles = nombres);
       }
     } catch (e) {
-      // Fallback a lista predefinida para cualquier error de red o parsing
-      _setDefaultUsuarios();
+      appLog('No se pudieron cargar los usuarios para la lista de cajeros: $e');
+      if (mounted) _setDefaultUsuarios();
     }
   }
 
@@ -259,14 +187,6 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
         'Mesero 2',
       ];
     });
-  }
-
-  Future<Map<String, String>> _getHeaders() async {
-    return {
-      'Content-Type': 'application/json',
-      // TODO: Agregar token de autenticación si es necesario
-      // 'Authorization': 'Bearer $token',
-    };
   }
 
   void _actualizarTotales() {
@@ -323,16 +243,9 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
 
       List<CuadreCaja> filtered = cuadres.where((c) {
         // Filtrar por fecha de apertura si aplica
-        if (desde != null) {
-          try {
-            if (c.fechaApertura.isBefore(desde)) return false;
-          } catch (_) {}
-        }
-        if (hasta != null) {
-          try {
-            if (c.fechaApertura.isAfter(hasta)) return false;
-          } catch (_) {}
-        }
+        // fechaApertura nunca es null (el modelo la exige), así que no hace falta try/catch.
+        if (desde != null && c.fechaApertura.isBefore(desde)) return false;
+        if (hasta != null && c.fechaApertura.isAfter(hasta)) return false;
 
         // Filtrar por tipo de caja (LOCAL/ENVIOS)
         if (_selectedCaja != null && _selectedCaja!.trim().isNotEmpty) {

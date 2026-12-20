@@ -144,7 +144,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       try {
         categorias = await _productoService.getCategorias();
       } catch (e) {
-          
+        appLog('Pedidos asesor: no se pudieron cargar las categorías', level: LogLevel.warning, error: e);
       }
 
       // Cargar clientes
@@ -152,7 +152,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       try {
         clientes = await _clienteService.obtenerClientes();
       } catch (e) {
-          
+        appLog('Pedidos asesor: no se pudieron cargar los clientes', level: LogLevel.warning, error: e);
       }
 
       if (!mounted) return;

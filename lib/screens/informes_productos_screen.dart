@@ -1656,7 +1656,9 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
       if (mounted) {
         try {
           Navigator.pop(context);
-        } catch (_) {}
+        } catch (_) {
+          // El diálogo de carga ya estaba cerrado; el error real se muestra justo abajo.
+        }
       }
 
       // Mostrar error

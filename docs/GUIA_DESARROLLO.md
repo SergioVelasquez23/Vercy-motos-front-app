@@ -193,10 +193,10 @@ No crees `DateFormat('dd/MM/yyyy')` ni helpers `_formatearFecha` locales. `forma
 
 | # | Práctica | Cuántas hoy | Por qué es un problema | Reemplazo |
 |---|---|---|---|---|
-| 1 | `catch (_) {}` vacío | 23 | Un error de venta, caja o DIAN desaparece sin que nadie lo vea | Mostrar el error, o al menos `appLog`, y decidir explícitamente qué pasa |
-| 2 | `e.toString().contains('...')` | 30 | Si el backend o el navegador cambian el texto, la lógica se rompe en silencio | Tipos o códigos de error en `api_error.dart` |
+| 1 | `catch (_) {}` vacío | 0 (eran 43) | Un error de venta, caja o DIAN desaparece sin que nadie lo vea | Mostrar el error, o al menos `appLog`, y decidir explícitamente qué pasa |
+| 2 | `e.toString().contains('...')` | 0 | Si el backend o el navegador cambian el texto, la lógica se rompe en silencio | Tipos o códigos de error en `api_error.dart` |
 | 3 | Servicios creados dentro del `State` | 109 | No se puede testear la pantalla sin red | Inyección por constructor + interfaz `IXxxService` |
-| 4 | `http` directo en pantallas | 4 | Mezcla red y UI; salta el manejo de errores estándar | Mover a un servicio |
+| 4 | `http` directo en pantallas | 0 | Mezcla red y UI; salta el manejo de errores estándar | Mover a un servicio |
 | 5 | Archivos gigantes | 20 sobre 1500 líneas | Cada cambio arriesga romper otra cosa; nadie los entiende enteros | §3.2 |
 | 6 | Helpers de formato locales | 56 | Cada copia formatea distinto; un cambio de formato exige tocar 25 archivos | §4.2 y §4.3 |
 | 7 | Colores fijos | 1521 | Rompen el tema oscuro y la consistencia | `colorScheme` / `AppTheme` |
@@ -240,9 +240,9 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - **Meta:** `flutter analyze` sin warnings de deprecación de widgets.
 
 ### Fase 2 — Errores y red (1–2 meses)
-- `catch (_) {}` vacíos en cartera, pedidos y Matias primero (23 → 0).
-- `toString().contains` → tipos de error (30 → 0).
-- `http` fuera de las pantallas (4 → 0).
+- ✅ `catch (_) {}` vacíos → 0. Eran 43: la métrica vieja solo veía 7, porque 36 estaban escritos en varias líneas. Los que eran intencionales ahora dicen por qué; los demás dejan rastro con `appLog`, y los que tocan dinero o stock avisan al usuario.
+- ✅ `toString().contains` → tipos de error → 0. Usa `isConflictError(e)` (409), `isNetworkError(e)` o `isSessionExpired(e)`. Si el backend no da un código distinto para un caso, no se adivina por el texto.
+- ✅ `http` fuera de las pantallas (4 → 0). Tres de esas llamadas no mandaban el token de sesión y el backend las rechazaba siempre: la carga masiva de productos de la pantalla de productos, el panel de administración y la lista de cajeros del cuadre de caja.
 - Servicios nuevos y los que se toquen pasan a `BaseApiService` (34 → baja con cada PR).
 
 ### Fase 3 — Testeabilidad y tamaño (continuo)

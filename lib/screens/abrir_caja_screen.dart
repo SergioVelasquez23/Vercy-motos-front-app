@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -77,6 +78,7 @@ class _AbrirCajaScreenState extends State<AbrirCajaScreen> with SubmitGuard {
         }
       });
     } catch (e) {
+      appLog('Abrir caja: no se pudo consultar qué cajas están abiertas', level: LogLevel.warning, error: e);
     } finally {
       setState(() {
         _isLoading = false;
@@ -133,7 +135,8 @@ class _AbrirCajaScreenState extends State<AbrirCajaScreen> with SubmitGuard {
     } catch (e) {
       String mensajeError = errorMessage(e);
 
-      if (e.toString().contains('Ya existe una caja')) {
+      // El backend responde 409 (conflicto) cuando ya hay una caja abierta del mismo tipo.
+      if (isConflictError(e)) {
         final nombreTipo = _tipoCajaSeleccionado == 'ENVIOS' ? 'Envíos' : 'Local';
         mensajeError =
             'Ya existe una caja $nombreTipo abierta. Debe cerrar esa caja antes de abrir otra del mismo tipo.';

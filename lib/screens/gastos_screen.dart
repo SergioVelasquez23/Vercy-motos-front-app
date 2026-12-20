@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/gradient_action_button.dart';
 import 'package:go_router/go_router.dart';
@@ -180,7 +181,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         setState(() => _tiposGasto = tipos.where((t) => t.activo).toList());
       }
     } catch (e) {
-        
+      appLog('Gastos: no se pudieron cargar los tipos de gasto', level: LogLevel.warning, error: e);
     }
   }
 
@@ -195,7 +196,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         });
       }
     } catch (e) {
-
+      appLog('Gastos: no se pudieron cargar las cajas disponibles', level: LogLevel.error, error: e);
     }
   }
 
@@ -228,7 +229,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
         setState(() => _proveedores = proveedores);
       }
     } catch (e) {
-        
+      appLog('Gastos: no se pudieron cargar los proveedores', level: LogLevel.warning, error: e);
     }
   }
 

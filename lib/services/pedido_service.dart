@@ -136,7 +136,7 @@ class PedidoService implements IPedidoService {
       // Notificar el cambio para actualizar la UI
       _pedidoPagadoController.add(true);
     } catch (e) {
-        
+      appLog('Pedidos: no se pudo actualizar el estado del pedido en caché', level: LogLevel.warning, error: e);
     }
   }
 
@@ -861,7 +861,7 @@ class PedidoService implements IPedidoService {
             _pedidoCompletadoController.add(true);
               
           } catch (e) {
-              
+            appLog('Pedidos: no se pudo avisar que se creó un pedido', level: LogLevel.warning, error: e);
           }
 
           return pedidoCreado;
@@ -937,7 +937,7 @@ class PedidoService implements IPedidoService {
             _pedidoCompletadoController.add(true);
               
           } catch (e) {
-              
+            appLog('Pedidos: no se pudo avisar que se actualizó un pedido', level: LogLevel.warning, error: e);
           }
 
           return pedidoActualizado;
@@ -1389,7 +1389,7 @@ class PedidoService implements IPedidoService {
               );
             }
           } catch (e) {
-              
+            appLog('Pedidos: no se pudo armar el producto de un item', level: LogLevel.warning, error: e);
           }
         }
       }
@@ -1429,7 +1429,7 @@ class PedidoService implements IPedidoService {
               nombreProducto = nombreInfo;
             }
           } catch (e) {
-              
+            appLog('Pedidos: no se pudo obtener el nombre de un producto', level: LogLevel.warning, error: e);
           }
 
           // Crear un producto básico con la información disponible
@@ -1458,7 +1458,7 @@ class PedidoService implements IPedidoService {
         }
       }
     } catch (e) {
-        
+      appLog('Pedidos: no se pudieron cargar los productos del pedido', level: LogLevel.error, error: e);
     }
   }
 

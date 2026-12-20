@@ -26,8 +26,12 @@ fila "DateFormat( instanciados" "$(contar 'DateFormat\(')"
 fila "NumberFormat fuera de currency_utils" "$(contar 'NumberFormat' 'currency_utils|format_utils')"
 
 echo "== Errores"
-fila "catch vacío (error tragado)" "$(contar 'catch \((_|e)\) *\{ *\}')"
-fila "Errores detectados por texto (toString().contains)" "$(contar 'toString\(\)\.(toLowerCase\(\)\.)?contains\(')"
+# Cuenta también los vacíos escritos en varias líneas (catch (e) {\n   \n}), que el grep por
+# línea no veía: había 36 escondidos así.
+fila "catch vacío (error tragado)" "$(find lib -name '*.dart' -print0 | xargs -0 perl -0777 -ne '$n += () = /catch \((?:_|e)\)\s*\{\s*\}/g; END { print $n + 0 }')"
+# Solo sobre variables de error (e, err, error, ex): `valor.toString().contains('e')` en un
+# formateador de números no es detectar un error por texto.
+fila "Errores detectados por texto (toString().contains)" "$(contar '\b(e|err|error|ex)\.toString\(\)\.(toLowerCase\(\)\.)?contains\(')"
 
 echo "== Tamaño y acoplamiento"
 fila "Archivos de más de 1500 líneas" "$(find lib -name '*.dart' -exec wc -l {} + | grep -v ' total$' | awk '$1>1500' | wc -l | tr -d ' ')"

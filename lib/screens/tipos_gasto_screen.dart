@@ -101,7 +101,8 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
 
       _showSuccess('Tipos de gasto predeterminados creados exitosamente');
     } catch (e) {
-        
+      // Antes este error se ignoraba y el usuario no sabía que no se crearon.
+      _showError('No se pudieron crear los tipos de gasto predeterminados: ${errorMessage(e)}');
     }
   }
 
@@ -254,10 +255,8 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
           _showError('No se pudo eliminar el tipo de gasto');
         }
       } catch (e) {
-        // Verificar si hay error por referencia (gastos asociados)
-        if (e.toString().contains('referencias') ||
-            e.toString().contains('constraint') ||
-            e.toString().contains('reference')) {
+        // Si el backend llega a rechazarlo por tener gastos asociados, responde 409 (conflicto).
+        if (isConflictError(e)) {
           _showError(
             'No se puede eliminar este tipo porque existen gastos asociados. ' +
                 'Considere desactivarlo en su lugar.',

@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/gradient_action_button.dart';
 import 'package:provider/provider.dart';
@@ -117,7 +118,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
           _productosDisponibles = productos;
         });
       } catch (e) {
-
+        appLog('Cotización: no se pudieron cargar los productos disponibles', level: LogLevel.warning, error: e);
       }
     }
   }

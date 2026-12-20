@@ -5118,7 +5118,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       try {
         negocioInfo = await _negocioInfoService.getNegocioInfo();
       } catch (e) {
-
+        appLog('Facturación: sin datos del negocio para el documento', level: LogLevel.warning, error: e);
       }
 
       final resumen = _prepararResumenFactura(

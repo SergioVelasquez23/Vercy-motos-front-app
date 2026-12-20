@@ -2944,7 +2944,9 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
       if (mounted && dialogoMostrado) {
         try {
           Navigator.of(context, rootNavigator: true).pop();
-        } catch (_) {}
+        } catch (_) {
+          // El diálogo de carga ya estaba cerrado; el error real se muestra justo abajo.
+        }
       }
 
       // Mostrar error

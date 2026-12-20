@@ -774,9 +774,11 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
         throw Exception('Error al cerrar el cuadre');
       }
     } catch (e) {
-      // Verificar si es el error específico de caja ya cerrada
-      if (e.toString().contains('La caja ya está cerrada')) {
-        // Actualizar el estado
+      // Si el backend rechazó el cierre (por ejemplo, porque la caja ya estaba cerrada desde
+      // otro equipo), se refresca el estado para que la pantalla no muestre una caja abierta
+      // que ya no lo está. «Ya cerrada» llega como 400, igual que otros errores de validación,
+      // así que no se distingue por texto: refrescar ante cualquier rechazo no hace daño.
+      if (e is BackendException) {
         await _verificarEstadoCaja();
       }
 

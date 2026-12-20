@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:http/http.dart' as http;
@@ -88,8 +89,7 @@ class ResumenCierreCompletoService {
               return _integrarDatosCuadreCompleto(resumen, cuadreCompleto);
             }
           } catch (e) {
-              
-              
+            appLog('Resumen de cierre: no se pudo integrar el cuadre completo', level: LogLevel.warning, error: e);
           }
 
           return resumen;
