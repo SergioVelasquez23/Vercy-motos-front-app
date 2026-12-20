@@ -7,8 +7,8 @@ import '../services/cliente_service.dart';
 import '../services/producto_service.dart';
 import '../models/cliente.dart';
 import '../models/producto.dart';
-import '../utils/currency_utils.dart';
 import '../utils/api_error.dart';
+import '../utils/format_utils.dart';
 
 class ReportesScreen extends StatefulWidget {
   final int initialReportIndex;
@@ -230,27 +230,6 @@ class _ReportesScreenState extends State<ReportesScreen>
         
       rethrow;
     }
-  }
-
-  String _formatearNumero(dynamic valor) {
-    if (valor == null) return '\$0';
-
-    // Asegurarse de que el valor sea un entero
-    int valorInt;
-    if (valor is int) {
-      valorInt = valor;
-    } else if (valor is double) {
-      valorInt = valor.round();
-    } else {
-      try {
-        valorInt = int.parse(valor.toString());
-      } catch (e) {
-
-        return '\$0';
-      }
-    }
-
-    return CurrencyUtils.format(valorInt.toDouble());
   }
 
   // Formatear la fecha
@@ -985,19 +964,19 @@ class _ReportesScreenState extends State<ReportesScreen>
           children: [
             _buildSummaryCard(
               title: 'Ventas del período',
-              value: _formatearNumero(totalVentas),
+              value: formatCurrency(totalVentas),
               icon: Icons.attach_money,
             ),
             _buildSummaryCard(
               title: 'Promedio diario',
-              value: _formatearNumero(promedioDiario.round()),
+              value: formatCurrency(promedioDiario.round()),
               icon: Icons.show_chart,
             ),
             mejorDia != null
                 ? _buildSummaryCard(
                     title: 'Mejor día',
                     value: _formatFecha(mejorDia['fecha']),
-                    subtitle: _formatearNumero(
+                    subtitle: formatCurrency(
                       mejorDia['ventas'] ?? mejorDia['total'] ?? 0,
                     ),
                     icon: Icons.calendar_today,
@@ -1189,7 +1168,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                 return null;
               }
 
-              String formattedValue = _formatearNumero(rod.toY.round());
+              String formattedValue = formatCurrency(rod.toY.round());
               return BarTooltipItem(
                 formattedValue,
                 TextStyle(color: primary, fontWeight: FontWeight.bold),
@@ -1444,7 +1423,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                                   size: 16,
                                 ),
                                 Text(
-                                  _formatearNumero(producto['total'] ?? 0),
+                                  formatCurrency(producto['total'] ?? 0),
                                   style: TextStyle(
                                     color: Colors.green,
                                     fontWeight: FontWeight.bold,
@@ -1519,7 +1498,7 @@ class _ReportesScreenState extends State<ReportesScreen>
                 ),
                 DataCell(
                   Text(
-                    _formatearNumero(producto['total'] ?? 0),
+                    formatCurrency(producto['total'] ?? 0),
                     style: TextStyle(color: textDark),
                   ),
                 ),

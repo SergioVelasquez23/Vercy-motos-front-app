@@ -14,6 +14,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/format_utils.dart';
 
 class InformesProductosScreen extends StatefulWidget {
   /// Caja con la que arranca el filtro ('TODAS'/'LOCAL'/'ENVIOS') — lo usa el
@@ -305,12 +306,6 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         ).showSnackBar(SnackBar(content: Text('Error al generar informe: ${errorMessage(e)}')));
       }
     }
-  }
-
-  String _formatCurrency(dynamic value) {
-    if (value == null) return '\$0';
-    final formatter = NumberFormat('#,##0', 'es_CO');
-    return '\$${formatter.format(value)}';
   }
 
   /// Ranking "Ventas por Facturador": quién facturó cuánto, en el rango de
@@ -1094,9 +1089,9 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                 DataCell(Text(puesto, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
                 DataCell(Text(nombre, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13, fontWeight: FontWeight.w600))),
                 DataCell(Text('$cantidad', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
-                DataCell(Text(_formatCurrency(promedio), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
+                DataCell(Text(formatCurrency(promedio), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
                 DataCell(Text(
-                  _formatCurrency(total),
+                  formatCurrency(total),
                   style: TextStyle(color: AppTheme.secondary, fontSize: 13, fontWeight: FontWeight.bold),
                 )),
               ],
@@ -1278,7 +1273,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        _formatCurrency(precioUnitario),
+                        formatCurrency(precioUnitario),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1287,7 +1282,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        _formatCurrency(subtotal),
+                        formatCurrency(subtotal),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1296,7 +1291,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        _formatCurrency(descuento),
+                        formatCurrency(descuento),
                         style: TextStyle(
                           color: descuento > 0
                               ? AppTheme.warning
@@ -1307,7 +1302,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        _formatCurrency(impuesto),
+                        formatCurrency(impuesto),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1316,7 +1311,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        _formatCurrency(total),
+                        formatCurrency(total),
                         style: TextStyle(
                           color: AppTheme.success,
                           fontSize: 12,
@@ -1356,23 +1351,23 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'SUBTOTAL',
-                      _formatCurrency(_totalSubtotal),
+                      formatCurrency(_totalSubtotal),
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'DESCUENTO',
-                      _formatCurrency(_totalDescuento),
+                      formatCurrency(_totalDescuento),
                       color: AppTheme.warning,
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'IMPUESTO',
-                      _formatCurrency(_totalImpuesto),
+                      formatCurrency(_totalImpuesto),
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'TOTAL VENTAS',
-                      _formatCurrency(_totalVentas),
+                      formatCurrency(_totalVentas),
                       color: AppTheme.success,
                     ),
                   ],
@@ -1452,7 +1447,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          isInt ? valor.toInt().toString() : _formatCurrency(valor),
+          isInt ? valor.toInt().toString() : formatCurrency(valor),
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 15,

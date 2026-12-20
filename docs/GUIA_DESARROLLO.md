@@ -113,7 +113,7 @@ Orden sugerido por riesgo e impacto (pasa dinero o stock): `facturacion_screen.d
 
 ### 3.4 Un modelo nuevo
 
-- `fromJson` tolerante: no inventes otro `_parseToDouble`. Hoy existe en `item_pedido.dart`, `item_pedido_unified.dart` y `deuda.dart`. Pásalo a un helper compartido de parseo JSON y reúsalo.
+- `fromJson` tolerante: usa `jsonDouble`, `jsonInt` o `jsonCantidad` de `utils/json_parse.dart`; no crees otro `_parseToDouble` local.
 - Fechas: `DateTimeUtils.safeParseFromJson` / `toIsoString`.
 - Un modelo, un archivo. Sin lógica de red.
 
@@ -221,8 +221,8 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - **Meta:** las decisiones tomadas y escritas en esta guía.
 
 ### Fase 1 — Limpieza mecánica (2–4 semanas, bajo riesgo)
-- `withOpacity` → `withValues` (1310 → 0).
-- Helpers locales de formato → `CurrencyUtils` / helper de fechas (56 → < 10).
+- ✅ `withOpacity` → `withValues` (1310 → 0, PR #16).
+- ✅ Helpers locales de formato duplicados → compartidos (56 → 27). Los 27 restantes no son copias: traducen nombres, fechas relativas ("Hoy", "Ayer"), formato ISO del backend o texto de reportes. Nuevos compartidos: `formatPorcentaje`, `DateTimeUtils.fechaCortaHora12h`, `jsonDouble` / `jsonInt` / `jsonCantidad` (`utils/json_parse.dart`).
 - `ScaffoldMessenger` a mano → `snackbar_helper` (59 → 0).
 - **Meta:** `flutter analyze` sin warnings de deprecación.
 

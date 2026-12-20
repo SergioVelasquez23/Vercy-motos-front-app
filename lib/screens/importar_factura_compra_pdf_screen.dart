@@ -489,10 +489,6 @@ class _ImportarFacturaCompraPdfScreenState
     ivaCtrl.dispose();
   }
 
-  String _formatearFecha(DateTime fecha) {
-    return '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
-  }
-
   /// Base gravable (sin IVA): suma de cantidad × costo de las filas incluidas.
   double get _totalSubtotal {
     double total = 0;
@@ -792,7 +788,7 @@ class _ImportarFacturaCompraPdfScreenState
                     onTap: () => _seleccionarFecha(true),
                     child: InputDecorator(
                       decoration: const InputDecoration(labelText: 'Fecha factura'),
-                      child: Text(_formatearFecha(_fechaFactura), style: TextStyle(color: cs.onSurface)),
+                      child: Text(DateTimeUtils.fecha(_fechaFactura), style: TextStyle(color: cs.onSurface)),
                     ),
                   ),
                 ),
@@ -802,7 +798,7 @@ class _ImportarFacturaCompraPdfScreenState
                     onTap: () => _seleccionarFecha(false),
                     child: InputDecorator(
                       decoration: const InputDecoration(labelText: 'Vencimiento'),
-                      child: Text(_formatearFecha(_fechaVencimiento), style: TextStyle(color: cs.onSurface)),
+                      child: Text(DateTimeUtils.fecha(_fechaVencimiento), style: TextStyle(color: cs.onSurface)),
                     ),
                   ),
                 ),

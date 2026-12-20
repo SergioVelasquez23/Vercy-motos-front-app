@@ -14,6 +14,7 @@ import 'rentabilidad_screen.dart';
 import 'comparativo_periodos_screen.dart';
 import 'anomalias_screen.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/format_utils.dart';
 
 /// Pantalla única que fusiona los 5 reportes contables que antes vivían
 /// separados en el submenú (Libro Contable, Costeo y Utilidad Real,
@@ -382,9 +383,9 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.point_of_sale,
       color: Colors.green,
       titulo: 'Cuánto vendiste',
-      narrativa: 'En este período vendiste un total de \$${_formatearMonto(totalVentas)}, '
-          'sumando \$${_formatearMonto(feyPos['total'])} en facturación electrónica/POS '
-          'y \$${_formatearMonto(locales['total'])} en facturas locales, repartidos en '
+      narrativa: 'En este período vendiste un total de \$${formatNumberWithDots(totalVentas)}, '
+          'sumando \$${formatNumberWithDots(feyPos['total'])} en facturación electrónica/POS '
+          'y \$${formatNumberWithDots(locales['total'])} en facturas locales, repartidos en '
           '${detalle.length} transacciones.',
       expandible: _buildListaExpandible(
         titulo: 'Ver las ${detalle.length} transacciones',
@@ -394,7 +395,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final numero = mapa['numero'] ?? mapa['id'] ?? mapa['_id'] ?? '-';
           final cliente = mapa['clienteNombre'] ?? mapa['cliente'] ?? 'Consumidor Final';
           final total = mapa['totalPagado'] ?? mapa['total'] ?? 0;
-          return _filaDetalle('$numero — $cliente', '\$${_formatearMonto(total)}');
+          return _filaDetalle('$numero — $cliente', '\$${formatNumberWithDots(total)}');
         },
       ),
     );
@@ -423,7 +424,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final nombre = mapa['productoNombre'] ?? 'Sin nombre';
           final cantidad = mapa['cantidadVendida'] ?? 0;
           final ventas = mapa['ventas'] ?? 0;
-          return _filaDetalle('$nombre (x$cantidad)', '\$${_formatearMonto(ventas)}');
+          return _filaDetalle('$nombre (x$cantidad)', '\$${formatNumberWithDots(ventas)}');
         },
       ),
     );
@@ -445,11 +446,11 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.money_off,
       color: Colors.red,
       titulo: 'Cuánto gastaste (fijo vs. variable)',
-      narrativa: 'Gastaste \$${_formatearMonto(gastos['total'])} en total: '
-          '\$${_formatearMonto(fijo)} en gastos fijos (arriendo, salarios, seguros — '
-          'siguen ahí vendas o no), \$${_formatearMonto(variable)} en variables '
+      narrativa: 'Gastaste \$${formatNumberWithDots(gastos['total'])} en total: '
+          '\$${formatNumberWithDots(fijo)} en gastos fijos (arriendo, salarios, seguros — '
+          'siguen ahí vendas o no), \$${formatNumberWithDots(variable)} en variables '
           '(combustible, impuestos — suben y bajan con tus ventas), y '
-          '\$${_formatearMonto(mixto)} en gastos mixtos (servicios, mantenimiento).',
+          '\$${formatNumberWithDots(mixto)} en gastos mixtos (servicios, mantenimiento).',
       expandible: _buildListaExpandible(
         titulo: 'Ver los ${detalle.length} gastos registrados',
         items: detalle,
@@ -457,7 +458,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final mapa = item as Map<String, dynamic>;
           final concepto = mapa['concepto'] ?? mapa['tipoGastoNombre'] ?? 'Gasto';
           final monto = mapa['monto'] ?? 0;
-          return _filaDetalle(concepto.toString(), '\$${_formatearMonto(monto)}');
+          return _filaDetalle(concepto.toString(), '\$${formatNumberWithDots(monto)}');
         },
       ),
     );
@@ -472,8 +473,8 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.local_shipping,
       color: Colors.purple,
       titulo: 'Cuánto compraste a proveedores',
-      narrativa: 'Compraste \$${_formatearMonto(compras['total'])} a proveedores en este '
-          'período, equivalente al ${_formatearPorcentaje(porcentaje)} de tus ventas — '
+      narrativa: 'Compraste \$${formatNumberWithDots(compras['total'])} a proveedores en este '
+          'período, equivalente al ${formatPorcentaje(porcentaje)} de tus ventas — '
           'es lo que repones de inventario para poder seguir vendiendo.',
       expandible: _buildListaExpandible(
         titulo: 'Ver las ${detalle.length} compras',
@@ -482,7 +483,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final mapa = item as Map<String, dynamic>;
           final proveedor = mapa['proveedorNombre'] ?? 'Sin proveedor';
           final total = mapa['total'] ?? 0;
-          return _filaDetalle(proveedor.toString(), '\$${_formatearMonto(total)}');
+          return _filaDetalle(proveedor.toString(), '\$${formatNumberWithDots(total)}');
         },
       ),
     );
@@ -501,12 +502,12 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.trending_up,
       color: Colors.teal,
       titulo: 'Tu utilidad real',
-      narrativa: 'A tus \$${_formatearMonto(ventas)} en ventas se le resta el costo real '
-          'de cada producto vendido (\$${_formatearMonto(costo)}, tomado del costo '
+      narrativa: 'A tus \$${formatNumberWithDots(ventas)} en ventas se le resta el costo real '
+          'de cada producto vendido (\$${formatNumberWithDots(costo)}, tomado del costo '
           'registrado en el inventario al momento de cada venta) — eso da una utilidad '
-          'bruta real de \$${_formatearMonto(utilidadReal)} (${_formatearPorcentaje(margen)}). '
+          'bruta real de \$${formatNumberWithDots(utilidadReal)} (${formatPorcentaje(margen)}). '
           'Después de restar también los gastos operativos, la utilidad neta del período '
-          'es \$${_formatearMonto(utilidadNeta)} (${_formatearPorcentaje(margenNeto)}).'
+          'es \$${formatNumberWithDots(utilidadNeta)} (${formatPorcentaje(margenNeto)}).'
           '${huboEstimacion ? " Algunos costos son estimados con el costo actual del producto porque la venta fue anterior a que el sistema guardara el costo real." : ""}',
       expandible: null,
     );
@@ -642,25 +643,6 @@ class _ResumenTabState extends State<_ResumenTab> {
     );
   }
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
-
-  String _formatearPorcentaje(dynamic porcentaje) {
-    if (porcentaje == null) return '0%';
-    try {
-      final valor = double.parse(porcentaje.toString());
-      return '${valor.toStringAsFixed(1)}%';
-    } catch (e) {
-      return '0%';
-    }
-  }
 }
 
 // ============================================================================
@@ -1119,7 +1101,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
         children: [
           Text('$titulo:', style: const TextStyle(fontWeight: FontWeight.bold)),
           Text(
-            '\$${_formatearMonto(monto)}',
+            '\$${formatNumberWithDots(monto)}',
             style: TextStyle(fontWeight: FontWeight.bold, color: color),
           ),
         ],
@@ -1163,7 +1145,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
               ),
             ),
             Text(
-              '\$${_formatearMonto(detalle['monto'])} (${detalle['cantidad'] ?? 0})',
+              '\$${formatNumberWithDots(detalle['monto'])} (${detalle['cantidad'] ?? 0})',
               style: const TextStyle(fontSize: 13),
             ),
           ],
@@ -1197,7 +1179,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                   ),
                 ),
                 Text(
-                  '\$${_formatearMonto(subDetalle['monto'])} (${subDetalle['cantidad'] ?? 0})',
+                  '\$${formatNumberWithDots(subDetalle['monto'])} (${subDetalle['cantidad'] ?? 0})',
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
@@ -1529,13 +1511,13 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
               ),
               const SizedBox(height: 6),
               _buildTotalRow(
-                'Utilidad Bruta Real (${_formatearPorcentaje(_utilidadBrutaResultado!['margenBrutoPorcentaje'])})',
+                'Utilidad Bruta Real (${formatPorcentaje(_utilidadBrutaResultado!['margenBrutoPorcentaje'])})',
                 _utilidadBrutaResultado!['utilidadBrutaReal'],
                 Colors.teal,
               ),
               const SizedBox(height: 6),
               _buildTotalRow(
-                'Utilidad Neta (${_formatearPorcentaje(_utilidadBrutaResultado!['margenNetoPorcentaje'])})',
+                'Utilidad Neta (${formatPorcentaje(_utilidadBrutaResultado!['margenNetoPorcentaje'])})',
                 _utilidadBrutaResultado!['utilidadNeta'],
                 Colors.indigo,
               ),
@@ -1607,23 +1589,4 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
 
   String _formatearFechaCorta(DateTime fecha) => formatearFechaCorta(fecha);
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
-
-  String _formatearPorcentaje(dynamic porcentaje) {
-    if (porcentaje == null) return '0%';
-    try {
-      final valor = double.parse(porcentaje.toString());
-      return '${valor.toStringAsFixed(1)}%';
-    } catch (e) {
-      return '0%';
-    }
-  }
 }
