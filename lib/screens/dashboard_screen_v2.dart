@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import '../theme/app_theme.dart';
+import '../utils/motion.dart';
+import '../widgets/common/animaciones.dart';
 import '../services/reportes_service.dart';
 import '../services/pedido_service.dart';
 import '../models/dashboard_data.dart';
@@ -822,8 +824,14 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         (userProvider.isAdmin ||
                             userProvider.isSuperAdmin ||
                             userProvider.isAsesor)
-                        ? (_isLoading
+                        // Fundido entre «cargando» y el contenido, en vez de un salto.
+                        ? AnimatedSwitcher(
+                            duration: Motion.o(context, Motion.media),
+                            switchInCurve: Motion.entrada,
+                            switchOutCurve: Motion.salida,
+                            child: _isLoading
                               ? Center(
+                                  key: const ValueKey('cargando'),
                                   child: Container(
                                     padding: EdgeInsets.all(40),
                                     decoration: BoxDecoration(
@@ -848,6 +856,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                   ),
                                 )
                               : RefreshIndicator(
+                                  key: const ValueKey('contenido'),
                                   onRefresh: _cargarDatos,
                                   color: AppTheme.primary,
                                   child: SingleChildScrollView(
@@ -861,8 +870,11 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                         if (userProvider.isAdmin ||
                                             userProvider.isSuperAdmin) ...[
                                           // Cards de estadísticas principales
-                                          _dashboardData == null
+                                          AnimatedSwitcher(
+                                            duration: Motion.o(context, Motion.media),
+                                            child: _dashboardData == null
                                               ? SizedBox(
+                                                  key: const ValueKey('cargando-resumen'),
                                                   height: 200,
                                                   child: Center(
                                                     child: Column(
@@ -882,25 +894,29 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                                     ),
                                                   ),
                                                 )
-                                              : _buildResumenSuperior(context),
+                                              : KeyedSubtree(
+                                                  key: const ValueKey('resumen'),
+                                                  child: _buildResumenSuperior(context),
+                                                ),
+                                          ),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Ventas últimos 7 días (movido aquí abajo) ──
-                                          _buildVentasPorDiaChart(context),
+                                          EntradaSuave(indice: 2, child: _buildVentasPorDiaChart(context)),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Facturado por mes (Facturación Electrónica + POS) ──
-                                          _buildVentasPorMesChart(context),
+                                          EntradaSuave(indice: 3, child: _buildVentasPorMesChart(context)),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Top productos + top clientes ──
-                                          context.isMobile
+                                          EntradaSuave(indice: 4, child: context.isMobile
                                               ? Column(
                                                   children: [
                                                     _buildTopProductosChart(
@@ -936,13 +952,13 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                                           ),
                                                     ),
                                                   ],
-                                                ),
+                                                )),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Vendedores del mes ──
-                                          _buildVendedoresDelMes(context),
+                                          EntradaSuave(indice: 5, child: _buildVendedoresDelMes(context)),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),

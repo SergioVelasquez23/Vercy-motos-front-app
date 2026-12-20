@@ -176,6 +176,13 @@ No crees `DateFormat('dd/MM/yyyy')` ni helpers `_formatearFecha` locales. `forma
 | Logs | `appLog` (`utils/logger.dart`), nunca `print` |
 | Colores | `Theme.of(context).colorScheme` / `AppTheme`, no `Colors.red` fijo (1521 casos hoy; rompen el modo oscuro) |
 | Transparencia | `color.withValues(alpha: x)`, no `withOpacity` (deprecado, 1310 casos) |
+| Duración o curva de una animación | `Motion.corta/media/larga`, `Motion.entrada/salida/estandar` (`utils/motion.dart`), no un `Duration(milliseconds: …)` suelto |
+| Saber si el equipo pide reducir movimiento | `Motion.reducida(context)` / `Motion.o(context, duracion)` |
+| Que una tarjeta o sección entre suave (escalonada) | `EntradaSuave(indice: n)` (`widgets/common/animaciones.dart`) |
+| Llamar la atención sobre un error | `Sacudida(disparador: mensaje)` |
+| Un número que cuenta hasta su valor | `NumeroAnimado` |
+| Que una tarjeta suba al pasar el ratón | `ElevarAlPasar` |
+| Lista cargando | `SkeletonList` (`widgets/common/`), no un spinner centrado |
 
 ---
 

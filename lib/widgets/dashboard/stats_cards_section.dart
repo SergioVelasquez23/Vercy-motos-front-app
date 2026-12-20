@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'stat_card.dart';
+import '../common/animaciones.dart';
 
 class StatCardData {
   final String title;
@@ -30,6 +31,20 @@ class StatsCardsSection extends StatelessWidget {
     this.onEditObjective,
   });
 
+  /// La tarjeta [i], entrando escalonada (una tras otra) la primera vez que se dibuja.
+  Widget _tarjeta(int i) => EntradaSuave(
+        indice: i,
+        child: StatCard(
+          title: cards[i].title,
+          value: cards[i].value,
+          objective: cards[i].objective,
+          percentage: cards[i].percentage,
+          color: cards[i].color,
+          periodo: cards[i].periodo,
+          onEditObjective: onEditObjective,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     if (context.isMobile) {
@@ -37,15 +52,7 @@ class StatsCardsSection extends StatelessWidget {
         children: [
           for (int i = 0; i < cards.length; i++) ...[
             if (i > 0) SizedBox(height: AppTheme.spacingMedium),
-            StatCard(
-              title: cards[i].title,
-              value: cards[i].value,
-              objective: cards[i].objective,
-              percentage: cards[i].percentage,
-              color: cards[i].color,
-              periodo: cards[i].periodo,
-              onEditObjective: onEditObjective,
-            ),
+            _tarjeta(i),
           ],
         ],
       );
@@ -58,15 +65,7 @@ class StatsCardsSection extends StatelessWidget {
       final rowCards = <Widget>[];
       rowCards.add(
         Expanded(
-          child: StatCard(
-            title: cards[i].title,
-            value: cards[i].value,
-            objective: cards[i].objective,
-            percentage: cards[i].percentage,
-            color: cards[i].color,
-            periodo: cards[i].periodo,
-            onEditObjective: onEditObjective,
-          ),
+          child: _tarjeta(i),
         ),
       );
       if (i + 1 < cards.length) {
@@ -79,15 +78,7 @@ class StatsCardsSection extends StatelessWidget {
         );
         rowCards.add(
           Expanded(
-            child: StatCard(
-              title: cards[i + 1].title,
-              value: cards[i + 1].value,
-              objective: cards[i + 1].objective,
-              percentage: cards[i + 1].percentage,
-              color: cards[i + 1].color,
-              periodo: cards[i + 1].periodo,
-              onEditObjective: onEditObjective,
-            ),
+            child: _tarjeta(i + 1),
           ),
         );
       }

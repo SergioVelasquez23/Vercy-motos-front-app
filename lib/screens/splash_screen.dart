@@ -174,7 +174,7 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
                 const Padding(
                   padding: EdgeInsets.only(left: 4.16),
                   child: Text(
-                    'PREPARANDO TU TALLER',
+                    'CARGANDO TU NEGOCIO',
                     style: TextStyle(
                       color: Color(0xFFCBD5E1),
                       fontSize: 13,
