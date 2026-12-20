@@ -122,6 +122,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
       _selectedIds.clear();
     });
 
+    if (!mounted) return;
     if (errores == 0) {
       showSuccessSnackBar(context, '$eliminados pedido(s) eliminado(s) exitosamente');
     } else {

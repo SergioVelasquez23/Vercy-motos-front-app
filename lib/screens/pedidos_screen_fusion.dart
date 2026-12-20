@@ -841,6 +841,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
         mensaje = 'Se eliminaron $exitosos pedido(s). $fallidos falló(s)';
       }
 
+      if (!mounted) return;
       if (fallidos == 0) {
         showSuccessSnackBar(context, mensaje);
       } else if (exitosos == 0) {
@@ -913,6 +914,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
             'Se eliminaron $exitosos pedido(s) pagado(s). $fallidos falló(s)\nSe revirtió el dinero de los exitosos';
       }
 
+      if (!mounted) return;
       if (fallidos == 0) {
         showSuccessSnackBar(context, mensaje);
       } else if (exitosos == 0) {
