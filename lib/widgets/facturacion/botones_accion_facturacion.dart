@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../common/gradient_action_button.dart';
 import '../../models/item_pedido.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/currency_utils.dart';
@@ -117,16 +118,10 @@ class BotonesAccionFacturacion extends StatelessWidget {
                     flex: 2,
                     child: ElevatedButton.icon(
                       onPressed: isLoading ? null : onGuardarYPagar,
-                      icon: isLoading
-                          ? SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Icon(Icons.check_circle),
+                      icon: ContenidoCargando(
+                        cargando: isLoading,
+                        child: Icon(Icons.check_circle),
+                      ),
                       label: Text(
                         'Guardar y Pagar',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

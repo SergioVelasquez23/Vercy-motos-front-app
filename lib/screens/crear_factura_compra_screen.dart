@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../utils/submit_guard.dart';
@@ -2248,23 +2249,17 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: _guardandoFactura
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : Text(
-                  'Comprar',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+          child: ContenidoCargando(
+            cargando: _guardandoFactura,
+            child: Text(
+              'Comprar',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ),
       ],
     );

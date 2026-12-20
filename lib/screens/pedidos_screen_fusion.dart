@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:provider/provider.dart';
 import '../models/pedido.dart';
 import '../models/cuadre_caja.dart';
@@ -1179,19 +1180,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
             child: Container(
               height: MediaQuery.of(context).size.height,
               child: _isLoading
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircularProgressIndicator(color: AppTheme.primary),
-                          SizedBox(height: 16),
-                          Text(
-                            'Cargando pedidos...',
-                            style: AppTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    )
+                  ? const SkeletonList(itemCount: 8)
                   : _error != null
                   ? Center(
                       child: Column(
