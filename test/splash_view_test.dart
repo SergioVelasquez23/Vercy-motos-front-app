@@ -20,14 +20,14 @@ void main() {
     await tester.pumpWidget(montar(reducirMovimiento: true));
     // pumpAndSettle falla si queda alguna animacion en bucle.
     await tester.pumpAndSettle();
-    expect(find.text('PREPARANDO TU TALLER'), findsOneWidget);
+    expect(find.text('CARGANDO TU NEGOCIO'), findsOneWidget);
   });
 
   testWidgets('sin reducir movimiento sigue animando', (tester) async {
     await tester.pumpWidget(montar(reducirMovimiento: false));
     await tester.pump(const Duration(seconds: 3));
     expect(tester.binding.hasScheduledFrame, isTrue);
-    expect(find.text('PREPARANDO TU TALLER'), findsOneWidget);
+    expect(find.text('CARGANDO TU NEGOCIO'), findsOneWidget);
 
     // Desmontar detiene los controladores sin dejar tickers vivos.
     await tester.pumpWidget(const SizedBox());

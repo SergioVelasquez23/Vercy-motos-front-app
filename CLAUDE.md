@@ -16,6 +16,11 @@ nuevo, revisa la lista de abajo.
 
 - `widgets/common/screen_header.dart` — `ScreenHeader` + `ScreenHeaderAction`:
   encabezado estándar de pantallas de listado (título, acciones, badges).
+- `widgets/common/animaciones.dart` — `EntradaSuave` (entrada escalonada),
+  `Sacudida` (error), `NumeroAnimado` (cifra que cuenta), `ElevarAlPasar`
+  (hover). Duraciones y curvas en `utils/motion.dart` (`Motion`); todas
+  respetan «reducir movimiento». No animar campos de monto, la búsqueda de
+  productos ni tablas grandes de reportes.
 - `widgets/common/pagination_controls.dart` — `PaginationControls`: controles
   de paginación reutilizables para listas.
 - `widgets/caja/caja_ui_helpers.dart` — `CajaUiHelpers.buildCard` /
