@@ -169,12 +169,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with Subm
               if (monto > 0 && monto <= cuenta.saldoPendiente) {
                 Navigator.pop(context, monto);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ingrese un monto válido'),
-                    backgroundColor: AppTheme.error,
-                  ),
-                );
+                showWarningSnackBar(context, 'Ingrese un monto válido');
               }
             },
             child: const Text('Registrar'),
@@ -1061,12 +1056,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with Subm
                     if (nombre.isEmpty ||
                         factura.isEmpty ||
                         monto <= 0) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Complete los campos obligatorios (*)'),
-                          backgroundColor: AppTheme.error,
-                        ),
-                      );
+                      showWarningSnackBar(context, 'Complete los campos obligatorios (*)');
                       return;
                     }
 

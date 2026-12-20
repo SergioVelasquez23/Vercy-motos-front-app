@@ -3398,52 +3398,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       });
 
       // Mostrar feedback visual de éxito
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '✓ ${producto.nombre} - ${CurrencyUtils.format(producto.precio)}',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(bottom: 80, left: 16, right: 16),
-        ),
-      );
+      showSuccessSnackBar(context, '✓ ${producto.nombre} - ${CurrencyUtils.format(producto.precio)}', duration: const Duration(seconds: 2));
 
       // Agregar automáticamente el producto si está configurado
       // (comentado por defecto, descomentar si se quiere agregar automáticamente)
       // _agregarItem();
     } catch (e) {
       // Mostrar error con feedback visual
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.error_outline, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Producto no encontrado: $codigoLimpio',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.red.shade700,
-          duration: Duration(seconds: 4),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(bottom: 80, left: 16, right: 16),
-        ),
-      );
+      showWarningSnackBar(context, 'Producto no encontrado: $codigoLimpio', duration: const Duration(seconds: 4));
 
       // NO limpiar los campos - dejar el código para que el usuario pueda verlo
       setState(() {
@@ -3492,18 +3454,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       setState(() => _isLoading = false);
 
       if (borradores.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.info, color: Colors.white),
-                SizedBox(width: 8),
-                Text('No hay facturas en borrador'),
-              ],
-            ),
-            backgroundColor: Colors.blue,
-          ),
-        );
+        showInfoSnackBar(context, 'No hay facturas en borrador');
         return;
       }
 
@@ -4024,18 +3975,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
       setState(() => _isLoading = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white),
-              SizedBox(width: 8),
-              Text('Pedido guardado como borrador'),
-            ],
-          ),
-          backgroundColor: Colors.orange,
-        ),
-      );
+      showSuccessSnackBar(context, 'Pedido guardado como borrador');
 
       _limpiarFormulario();
     } catch (e) {
@@ -4056,21 +3996,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     // Validar que haya un cliente diferente a CONSUMIDOR FINAL
     if (_clienteController.text.trim().toUpperCase() == 'CONSUMIDOR FINAL' ||
         _clienteController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.warning, color: Colors.white),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text('Para dejar como deuda debe seleccionar un cliente específico'),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 4),
-        ),
-      );
+      showWarningSnackBar(context, 'Para dejar como deuda debe seleccionar un cliente específico', duration: const Duration(seconds: 4));
       return;
     }
 
@@ -4179,26 +4105,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     _limpiarFormulario();
 
     // Mostrar mensaje de éxito inmediato (optimista)
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(child: Text('Registrando deuda para $clienteTexto...')),
-          ],
-        ),
-        backgroundColor: Colors.orange,
-        duration: Duration(seconds: 10),
-      ),
-    );
+    showLoadingSnackBar(context, 'Registrando deuda para $clienteTexto...', duration: const Duration(seconds: 10));
 
     // 🚀 ENVIAR AL BACKEND EN BACKGROUND - NO BLOQUEAR UI
     Future.microtask(() async {
@@ -4227,31 +4134,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         await _pedidoService.createPedido(pedido);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '✅ Deuda registrada exitosamente para $clienteTexto',
-                    ),
-                  ),
-                ],
-              ),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 4),
-              action: SnackBarAction(
-                label: 'Ver en Cartera',
-                textColor: Colors.white,
-                onPressed: () {
-                  context.push('/cuentas-por-cobrar');
-                },
-              ),
-            ),
-          );
+          showSuccessSnackBar(context, '✅ Deuda registrada exitosamente para $clienteTexto', duration: const Duration(seconds: 4));
         }
       } catch (e) {
         appLog('⚠️ Error al registrar deuda en background: $e');
@@ -4371,15 +4254,11 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
         if (diferenciaMontosMixtos.abs() > 10) {
           setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                diferenciaMontosMixtos < 0
-                    ? 'El pago mixto no alcanza el total a pagar. Faltan ${CurrencyUtils.format(diferenciaMontosMixtos.abs())}.'
-                    : 'El pago mixto supera el total a pagar. Sobran ${CurrencyUtils.format(diferenciaMontosMixtos)}.',
-              ),
-              backgroundColor: Colors.red,
-            ),
+          showWarningSnackBar(
+            context,
+            diferenciaMontosMixtos < 0
+                ? 'El pago mixto no alcanza el total a pagar. Faltan ${CurrencyUtils.format(diferenciaMontosMixtos.abs())}.'
+                : 'El pago mixto supera el total a pagar. Sobran ${CurrencyUtils.format(diferenciaMontosMixtos)}.',
           );
           return;
         }
@@ -4500,26 +4379,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       setState(() => _isLoading = false);
 
       // Mostrar indicador de progreso no bloqueante
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(width: 12),
-              Text('Procesando factura...'),
-            ],
-          ),
-          backgroundColor: Colors.blue,
-          duration: Duration(seconds: 30),
-        ),
-      );
+      showLoadingSnackBar(context, 'Procesando factura...');
 
       // 🚀 TODO EN BACKGROUND - Crear pedido + pagar + inventario
       Future.microtask(() async {

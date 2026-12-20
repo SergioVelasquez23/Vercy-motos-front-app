@@ -355,20 +355,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
     } catch (e) {
       String mensajeAmigable = errorMessage(e);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.warning, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(child: Text(mensajeAmigable)),
-            ],
-          ),
-          backgroundColor: Colors.orange.shade700,
-          duration: Duration(seconds: 5),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      showWarningSnackBar(context, mensajeAmigable, duration: const Duration(seconds: 5));
 
         
 
@@ -843,13 +830,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('📥 Excel de conciliación de inventario descargado'),
-            backgroundColor: Colors.teal,
-            duration: Duration(seconds: 4),
-          ),
-        );
+        showSuccessSnackBar(context, '📥 Excel de conciliación de inventario descargado', duration: const Duration(seconds: 4));
       }
     } catch (e) {
       appLog('⚠️ No se pudo descargar el Excel de conciliación: $e');

@@ -281,17 +281,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       // Validación 1: Si no hay stock en ninguna ubicación, NO PERMITIR agregar
       if (stockTotal <= 0) {
         appLog('   ❌ BLOQUEADO: No hay stock en ninguna ubicación');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '❌ No hay stock disponible para "${producto.nombre}"\n'
-              'Stock en ALMACÉN: $stockAlmacen\n'
-              'Stock en BODEGA: $stockBodega\n\n'
-              'Selecciona otro producto.',
-            ),
-            backgroundColor: Colors.red.shade700,
-            duration: Duration(seconds: 5),
-          ),
+        showWarningSnackBar(
+          context,
+          '❌ No hay stock disponible para "${producto.nombre}"\n'
+          'Stock en ALMACÉN: $stockAlmacen\n'
+          'Stock en BODEGA: $stockBodega\n\n'
+          'Selecciona otro producto.',
+          duration: const Duration(seconds: 5),
         );
         return;
       }
@@ -301,17 +297,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         appLog(
           '   ❌ BLOQUEADO: Cantidad solicitada ($cantidad) > stock total ($stockTotal)',
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '❌ Stock insuficiente para "${producto.nombre}"\n'
-              'Stock total disponible: $stockTotal\n'
-              'Cantidad solicitada: $cantidad\n\n'
-              'Reduce la cantidad o selecciona otro producto.',
-            ),
-            backgroundColor: Colors.red.shade700,
-            duration: Duration(seconds: 5),
-          ),
+        showWarningSnackBar(
+          context,
+          '❌ Stock insuficiente para "${producto.nombre}"\n'
+          'Stock total disponible: $stockTotal\n'
+          'Cantidad solicitada: $cantidad\n\n'
+          'Reduce la cantidad o selecciona otro producto.',
+          duration: const Duration(seconds: 5),
         );
         return;
       }
@@ -2457,16 +2449,11 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               onPressed: bodegaDisponible >= cantidad
                   ? () => Navigator.pop(context, 'BODEGA')
                   : () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '❌ Stock insuficiente en BODEGA\n'
-                            'Disponible: $bodegaDisponible\n'
-                            'Solicitado: $cantidad',
-                          ),
-                          backgroundColor: Colors.red.shade700,
-                          duration: Duration(seconds: 3),
-                        ),
+                      showWarningSnackBar(
+                        context,
+                        '❌ Stock insuficiente en BODEGA\n'
+                        'Disponible: $bodegaDisponible\n'
+                        'Solicitado: $cantidad',
                       );
                     },
               icon: Icon(Icons.store),
@@ -2489,16 +2476,11 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               onPressed: almacenDisponible >= cantidad
                   ? () => Navigator.pop(context, 'ALMACÉN')
                   : () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '❌ Stock insuficiente en ALMACÉN\n'
-                            'Disponible: $almacenDisponible\n'
-                            'Solicitado: $cantidad',
-                          ),
-                          backgroundColor: Colors.red.shade700,
-                          duration: Duration(seconds: 3),
-                        ),
+                      showWarningSnackBar(
+                        context,
+                        '❌ Stock insuficiente en ALMACÉN\n'
+                        'Disponible: $almacenDisponible\n'
+                        'Solicitado: $cantidad',
                       );
                     },
               icon: Icon(Icons.inventory_2),

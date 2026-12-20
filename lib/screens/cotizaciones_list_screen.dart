@@ -860,18 +860,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
 
       setState(() => _isLoading = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white),
-              SizedBox(width: 8),
-              Text('PDF de cotización generado correctamente'),
-            ],
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
+      showSuccessSnackBar(context, 'PDF de cotización generado correctamente');
     } catch (e) {
       setState(() => _isLoading = false);
       showErrorDialog(context, 'Error al generar PDF: ${errorMessage(e)}');

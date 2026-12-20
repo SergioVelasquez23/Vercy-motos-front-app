@@ -5,8 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-contar() { grep -rnE "$1" lib --include=*.dart 2>/dev/null | grep -vE "${2:-^$}" | wc -l | tr -d ' '; }
-archivos() { grep -rlE "$1" lib --include=*.dart 2>/dev/null | grep -vE "${2:-^$}" | wc -l | tr -d ' '; }
+# Ignora líneas comentadas (// ...): el código comentado no cuenta como uso.
+contar() { grep -rnE "$1" lib --include=*.dart 2>/dev/null | grep -vE "^[^:]+:[0-9]+:\s*//" | grep -vE "${2:-^$}" | wc -l | tr -d ' '; }
+archivos() { grep -rnE "$1" lib --include=*.dart 2>/dev/null | grep -vE "^[^:]+:[0-9]+:\s*//" | grep -vE "${2:-^$}" | cut -d: -f1 | sort -u | wc -l | tr -d ' '; }
 fila() { printf "%-55s %6s %s\n" "$1" "$2" "${3:-}"; }
 
 echo "== Mensajes y diálogos"

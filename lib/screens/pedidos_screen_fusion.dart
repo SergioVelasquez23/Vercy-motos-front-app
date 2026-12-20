@@ -832,26 +832,22 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       // Mostrar resultado
       String mensaje;
-      Color color;
 
       if (fallidos == 0) {
         mensaje = 'Se eliminaron $exitosos pedido(s) correctamente';
-        color = Colors.green;
       } else if (exitosos == 0) {
         mensaje = 'No se pudo eliminar ningún pedido';
-        color = Colors.red;
       } else {
         mensaje = 'Se eliminaron $exitosos pedido(s). $fallidos falló(s)';
-        color = Colors.orange;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: color,
-          duration: Duration(seconds: 3),
-        ),
-      );
+      if (fallidos == 0) {
+        showSuccessSnackBar(context, mensaje);
+      } else if (exitosos == 0) {
+        showErrorSnackBar(context, mensaje);
+      } else {
+        showWarningSnackBar(context, mensaje, duration: const Duration(seconds: 4));
+      }
     } catch (e) {
       setState(() {
         _isLoading = false;
@@ -906,28 +902,24 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       // Mostrar resultado
       String mensaje;
-      Color color;
 
       if (fallidos == 0) {
         mensaje =
             'Se eliminaron $exitosos pedido(s) pagado(s) correctamente\nEl dinero fue revertido automáticamente';
-        color = Colors.green;
       } else if (exitosos == 0) {
         mensaje = 'No se pudo eliminar ningún pedido pagado';
-        color = Colors.red;
       } else {
         mensaje =
             'Se eliminaron $exitosos pedido(s) pagado(s). $fallidos falló(s)\nSe revirtió el dinero de los exitosos';
-        color = Colors.orange;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: color,
-          duration: Duration(seconds: 4),
-        ),
-      );
+      if (fallidos == 0) {
+        showSuccessSnackBar(context, mensaje);
+      } else if (exitosos == 0) {
+        showErrorSnackBar(context, mensaje);
+      } else {
+        showWarningSnackBar(context, mensaje, duration: const Duration(seconds: 4));
+      }
     } catch (e) {
       setState(() {
         _isLoading = false;

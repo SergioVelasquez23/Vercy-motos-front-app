@@ -52,3 +52,32 @@ void showInfoSnackBar(
       duration: duration,
     ));
 }
+
+/// Aviso con indicador de carga para una operación que tarda (subir una
+/// imagen, procesar una factura). Se cierra solo al pasar [duration], o antes
+/// al mostrar otro aviso con estos helpers (todos ocultan el anterior), o con
+/// `ScaffoldMessenger.of(context).hideCurrentSnackBar()`.
+void showLoadingSnackBar(
+  BuildContext context,
+  String message, {
+  Duration duration = const Duration(seconds: 30),
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Row(
+        children: [
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(message, style: const TextStyle(color: Colors.white))),
+        ],
+      ),
+      backgroundColor: AppTheme.primary,
+      behavior: SnackBarBehavior.floating,
+      duration: duration,
+    ));
+}

@@ -757,14 +757,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   ? null
                   : () async {
                       if (nombreController.text.trim().isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'El nombre del proveedor es requerido',
-                            ),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
+                        showWarningSnackBar(context, 'El nombre del proveedor es requerido');
                         return;
                       }
 

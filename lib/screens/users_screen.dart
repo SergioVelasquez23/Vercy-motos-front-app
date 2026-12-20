@@ -761,22 +761,12 @@ class _UsersScreenState extends State<UsersScreen> {
   }) async {
     // Validaciones
     if (nombre.isEmpty || email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('El nombre y email son obligatorios'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showWarningSnackBar(context, 'El nombre y email son obligatorios');
       return;
     }
 
     if (!isEditing && password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('La contraseña es obligatoria para nuevos usuarios'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showWarningSnackBar(context, 'La contraseña es obligatoria para nuevos usuarios');
       return;
     }
 

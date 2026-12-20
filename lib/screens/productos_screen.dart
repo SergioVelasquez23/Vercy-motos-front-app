@@ -949,31 +949,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                                    
                                 // Mostrar indicador de carga
                                 if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Row(
-                                        children: [
-                                          SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              valueColor:
-                                                  AlwaysStoppedAnimation<Color>(
-                                                    Colors.white,
-                                                  ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 12),
-                                          Text(
-                                            'Subiendo imagen al servidor...',
-                                          ),
-                                        ],
-                                      ),
-                                      duration: Duration(seconds: 30),
-                                      backgroundColor: AppTheme.primary,
-                                    ),
-                                  );
+                                  showLoadingSnackBar(context, 'Subiendo imagen al servidor...');
                                 }
 
                                 try {
