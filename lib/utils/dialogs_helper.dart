@@ -32,12 +32,12 @@ Future<bool> showConfirmDialog(
           style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
       content: Text(content,
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
           child: Text(cancelText,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(ctx, true),
@@ -81,7 +81,7 @@ Future<String?> showMotivoEliminacionDialog(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(mensaje, style: TextStyle(color: onSurface.withOpacity(0.7))),
+            Text(mensaje, style: TextStyle(color: onSurface.withValues(alpha: 0.7))),
             const SizedBox(height: 16),
             TextField(
               controller: motivoController,
@@ -89,18 +89,18 @@ Future<String?> showMotivoEliminacionDialog(
               style: TextStyle(color: onSurface),
               decoration: InputDecoration(
                 labelText: 'Razón de la eliminación (opcional)',
-                labelStyle: TextStyle(color: onSurface.withOpacity(0.7)),
+                labelStyle: TextStyle(color: onSurface.withValues(alpha: 0.7)),
                 hintText: hintText,
-                hintStyle: TextStyle(color: onSurface.withOpacity(0.7).withOpacity(0.5)),
+                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5)),
                 filled: true,
                 fillColor: Theme.of(context).scaffoldBackgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: onSurface.withOpacity(0.7).withOpacity(0.3)),
+                  borderSide: BorderSide(color: onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: onSurface.withOpacity(0.7).withOpacity(0.3)),
+                  borderSide: BorderSide(color: onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -113,7 +113,7 @@ Future<String?> showMotivoEliminacionDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: Text('Cancelar', style: TextStyle(color: onSurface.withOpacity(0.7))),
+            child: Text('Cancelar', style: TextStyle(color: onSurface.withValues(alpha: 0.7))),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(motivoController.text.trim()),
@@ -187,7 +187,7 @@ Future<String?> showEleccionCajaDialog(
               const SizedBox(height: 6),
               Text(
                 detalle,
-                style: TextStyle(color: onSurface.withOpacity(0.6), fontSize: 13),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.6), fontSize: 13),
               ),
               const SizedBox(height: 18),
               _OpcionCaja(
@@ -217,7 +217,7 @@ Future<String?> showEleccionCajaDialog(
                 child: TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: Text('Cancelar',
-                      style: TextStyle(color: onSurface.withOpacity(0.6))),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.6))),
                 ),
               ),
             ],
@@ -247,7 +247,7 @@ class _OpcionCaja extends StatelessWidget {
   Widget build(BuildContext context) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     return Material(
-      color: color.withOpacity(0.08),
+      color: color.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -256,7 +256,7 @@ class _OpcionCaja extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -264,7 +264,7 @@ class _OpcionCaja extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: color, size: 20),
@@ -286,14 +286,14 @@ class _OpcionCaja extends StatelessWidget {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.55),
+                        color: onSurface.withValues(alpha: 0.55),
                         fontSize: 12,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: color.withOpacity(0.7), size: 20),
+              Icon(Icons.chevron_right, color: color.withValues(alpha: 0.7), size: 20),
             ],
           ),
         ),
@@ -326,7 +326,7 @@ Future<void> showErrorDialog(
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: AppTheme.error.withOpacity(0.12),
+                  color: AppTheme.error.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.error_outline, color: AppTheme.error, size: 32),
@@ -347,7 +347,7 @@ Future<void> showErrorDialog(
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
                 ),
               ),
               const SizedBox(height: 22),
@@ -387,7 +387,7 @@ Future<void> showInfoDialog(
           style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
       content: Text(content,
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
       actions: [
         ElevatedButton(
           onPressed: () => Navigator.pop(ctx),

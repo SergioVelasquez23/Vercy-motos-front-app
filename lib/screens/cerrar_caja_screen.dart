@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../models/cuadre_caja.dart';
 import '../services/cuadre_caja_service.dart';
-import '../services/pedido_service.dart';
 import '../services/resumen_cierre_completo_service.dart';
 import '../services/backup_inventario_service.dart';
 import '../models/resumen_cierre_completo.dart';
@@ -73,7 +72,6 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
   double _valorTotalVentas = 0.0;
 
   // Servicio de pedidos
-  final PedidoService _pedidoService = PedidoService();
 
   @override
   void initState() {
@@ -527,9 +525,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     Container(
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0.1),
+                        color: Colors.blue.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                        border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -612,13 +610,13 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: descuadre > 0
-                              ? Colors.red.withOpacity(0.1)
-                              : Colors.orange.withOpacity(0.1),
+                              ? Colors.red.withValues(alpha: 0.1)
+                              : Colors.orange.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: descuadre > 0
-                                ? Colors.red.withOpacity(0.3)
-                                : Colors.orange.withOpacity(0.3),
+                                ? Colors.red.withValues(alpha: 0.3)
+                                : Colors.orange.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -886,7 +884,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
               Text(
                 'Se encontraron $totalDiscrepancias producto(s) con diferencias entre el stock esperado y el real.',
                 style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8)),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8)),
               ),
               const SizedBox(height: 12),
               if (faltantes.isNotEmpty) ...[
@@ -952,10 +950,10 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                    color: Colors.teal.withOpacity(0.1),
+                    color: Colors.teal.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                     border:
-                        Border.all(color: Colors.teal.withOpacity(0.3))),
+                        Border.all(color: Colors.teal.withValues(alpha: 0.3))),
                 child: const Row(
                   children: [
                     Icon(Icons.download_done, color: Colors.teal, size: 18),
@@ -1044,7 +1042,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: Colors.white70),
                             ),
@@ -1110,7 +1108,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                                   border: Border.all(
                                     color: seleccionada
                                         ? Colors.transparent
-                                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                                   ),
                                 ),
                                 child: Row(
@@ -1121,7 +1119,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                                       size: 18,
                                       color: seleccionada
                                           ? Colors.white
-                                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
                                     SizedBox(width: 6),
                                     Text(
@@ -1147,9 +1145,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     Container(
                       padding: EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: AppTheme.warning.withOpacity(0.15),
+                        color: AppTheme.warning.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.warning.withOpacity(0.5)),
+                        border: Border.all(color: AppTheme.warning.withValues(alpha: 0.5)),
                       ),
                       child: Column(
                         children: [
@@ -1166,7 +1164,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                           SizedBox(height: 8),
                           Text(
                             'No hay ninguna caja abierta para cerrar.',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -1216,7 +1214,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1242,7 +1240,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             decoration: InputDecoration(
                               hintText: 'Observaciones del cierre (opcional)',
-                              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                               filled: true,
                               fillColor: Theme.of(context).colorScheme.surface,
                               border: OutlineInputBorder(
@@ -1265,9 +1263,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.teal.withOpacity(0.1),
+                          color: Colors.teal.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.teal.withOpacity(0.4)),
+                          border: Border.all(color: Colors.teal.withValues(alpha: 0.4)),
                         ),
                         child: const Row(
                           children: [
@@ -1345,7 +1343,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
           Text(
             value,
             style: TextStyle(
@@ -1401,7 +1399,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1458,7 +1456,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
             formatCurrencyRoundedTo1000(movimientos.comprasEfectivo),
             valueColor: AppTheme.warning,
           ),
-          Divider(color: Colors.grey.withOpacity(0.3), height: 20),
+          Divider(color: Colors.grey.withValues(alpha: 0.3), height: 20),
           _buildInfoRow(
             'Efectivo Esperado:',
             formatCurrencyRoundedTo1000(
@@ -1478,18 +1476,18 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
           ],
           // Mostrar descuadre si existe
           if (movimientos.descuadre.abs() > 0.01) ...[
-            Divider(color: Colors.grey.withOpacity(0.3), height: 20),
+            Divider(color: Colors.grey.withValues(alpha: 0.3), height: 20),
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: movimientos.descuadre > 0
-                    ? Colors.red.withOpacity(0.1)
-                    : Colors.orange.withOpacity(0.1),
+                    ? Colors.red.withValues(alpha: 0.1)
+                    : Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: movimientos.descuadre > 0
-                      ? Colors.red.withOpacity(0.3)
-                      : Colors.orange.withOpacity(0.3),
+                      ? Colors.red.withValues(alpha: 0.3)
+                      : Colors.orange.withValues(alpha: 0.3),
                 ),
               ),
               child: Column(
@@ -1524,7 +1522,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       Text(
                         movimientos.descuadre > 0 ? 'Faltante:' : 'Sobrante:',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 13,
                         ),
                       ),
@@ -1557,7 +1555,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.error.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.error.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1609,9 +1607,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                 margin: EdgeInsets.only(bottom: 8),
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.error.withOpacity(0.1),
+                  color: AppTheme.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.error.withOpacity(0.3)),
+                  border: Border.all(color: AppTheme.error.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1643,19 +1641,19 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       children: [
                         Text(
                           'Proveedor: ${gasto.proveedor ?? 'N/A'}',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         Text(
                           'Forma: ${gasto.formaPago ?? 'N/A'}',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                       ],
                     ),
                     if (gasto.fecha != null) ...[
                       SizedBox(height: 4),
                       Text(
-                        'Fecha: ${_formatearFecha(gasto.fecha!)}',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        'Fecha: ${_formatearFecha(gasto.fecha)}',
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
                   ],
@@ -1676,7 +1674,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.warning.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1704,7 +1702,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
           _buildInfoRow(
             'Total Compras No desde Caja:',
             formatCurrency(compras.totalComprasNoDesdeCaja),
-            valueColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            valueColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
           _buildInfoRow(
             'Total General de Compras:',
@@ -1728,9 +1726,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                 margin: EdgeInsets.only(bottom: 8),
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.warning.withOpacity(0.1),
+                  color: AppTheme.warning.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
+                  border: Border.all(color: AppTheme.warning.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1756,11 +1754,11 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     ),
                     Text(
                       'Proveedor: ${compra.proveedor}',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                     Text(
                       'Medio: ${compra.medioPago}',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                     if (compra.observaciones.isNotEmpty) ...[
                       SizedBox(height: 4),
@@ -1774,8 +1772,8 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     ],
                     if (compra.fecha != null) ...[
                       Text(
-                        'Fecha: ${_formatearFecha(compra.fecha!)}',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        'Fecha: ${_formatearFecha(compra.fecha)}',
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
                   ],
@@ -1799,9 +1797,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                 margin: EdgeInsets.only(bottom: 8),
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: Colors.blue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                  border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1829,7 +1827,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       'Proveedor: ${compra.proveedor}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                     if (compra.observaciones.isNotEmpty) ...[
@@ -1840,7 +1838,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.2),
+                          color: Colors.blue.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -1855,10 +1853,10 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                     if (compra.fecha != null) ...[
                       SizedBox(height: 4),
                       Text(
-                        'Fecha: ${_formatearFecha(compra.fecha!)}',
+                        'Fecha: ${_formatearFecha(compra.fecha)}',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -1880,7 +1878,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.success.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.success.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1913,13 +1911,13 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                 : formatCurrencyRoundedTo1000(0),
             valueColor: Colors.amber,
           ),
-          Divider(color: Colors.grey.withOpacity(0.3), height: 24),
+          Divider(color: Colors.grey.withValues(alpha: 0.3), height: 24),
           Text(
             'Ventas por Forma de Pago:',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           SizedBox(height: 8),
@@ -1995,13 +1993,13 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
             ),
 
           // Display Ingresos Caja
-          Divider(color: Colors.grey.withOpacity(0.3), height: 24),
+          Divider(color: Colors.grey.withValues(alpha: 0.3), height: 24),
           Text(
             'Ingresos Adicionales:',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           SizedBox(height: 8),
@@ -2022,13 +2020,13 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
           ),
 
           // Add quantity info by payment method
-          Divider(color: Colors.grey.withOpacity(0.3), height: 24),
+          Divider(color: Colors.grey.withValues(alpha: 0.3), height: 24),
           Text(
             'Cantidad de Pedidos por Forma de Pago:',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           SizedBox(height: 8),
@@ -2078,9 +2076,9 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
           Container(
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.success.withOpacity(0.1),
+              color: AppTheme.success.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.success.withOpacity(0.3)),
+              border: Border.all(color: AppTheme.success.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2100,7 +2098,7 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
                       'Ventas totales: ${formatCurrency(ventas.totalVentas)}',
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   ],

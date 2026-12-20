@@ -12,6 +12,7 @@ import '../widgets/common/screen_header.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class CuentasPorCobrarScreen extends StatefulWidget {
   const CuentasPorCobrarScreen({Key? key}) : super(key: key);
@@ -20,7 +21,7 @@ class CuentasPorCobrarScreen extends StatefulWidget {
   State<CuentasPorCobrarScreen> createState() => _CuentasPorCobrarScreenState();
 }
 
-class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
+class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with SubmitGuard {
   final CarteraService _carteraService = CarteraService();
   final PedidoService _pedidoService = PedidoService();
 
@@ -113,6 +114,14 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
   }
 
   Future<void> _registrarAbono(CuentaPorCobrar cuenta) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Hay un abono en proceso. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _registrarAbonoImpl(cuenta));
+  }
+
+  Future<void> _registrarAbonoImpl(CuentaPorCobrar cuenta) async {
     final TextEditingController montoController = TextEditingController();
 
     final result = await showDialog<double>(
@@ -546,7 +555,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: estadoColor.withOpacity(0.1),
+                    color: estadoColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -701,9 +710,9 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withOpacity(0.3)),
+              border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
             child: Text(
               '$cantidad',
@@ -728,7 +737,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppTheme.secondary.withOpacity(0.3), width: 1),
+        side: BorderSide(color: AppTheme.secondary.withValues(alpha: 0.3), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -747,7 +756,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                           Icon(
                             Icons.person,
                             size: 16,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -764,7 +773,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                       Text(
                         'Pedido #${deuda.id.length >= 8 ? deuda.id.substring(0, 8) : deuda.id}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -776,10 +785,10 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.secondary.withOpacity(0.15),
+                    color: AppTheme.secondary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.secondary.withOpacity(0.4),
+                      color: AppTheme.secondary.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -810,14 +819,14 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
             // Información de fecha y productos
             Row(
               children: [
-                Icon(Icons.calendar_today, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                Icon(Icons.calendar_today, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 const SizedBox(width: 4),
                 Text(
                   DateFormat('dd/MM/yyyy HH:mm').format(deuda.fecha),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(width: 12),
-                Icon(Icons.shopping_cart, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                Icon(Icons.shopping_cart, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 const SizedBox(width: 4),
                 Text(
                   '${deuda.items.length} item(s)',
@@ -831,7 +840,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.1),
+                      color: AppTheme.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -853,9 +862,9 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.secondary.withOpacity(0.05),
+                color: AppTheme.secondary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.secondary.withOpacity(0.2)),
+                border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.2)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -865,7 +874,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                   Text(
@@ -885,19 +894,19 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.note, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                    Icon(Icons.note, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         deuda.notas!,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -1052,7 +1061,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
               label,
               style: TextStyle(
                 fontWeight: FontWeight.w500,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
           ),
@@ -1090,9 +1099,9 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
               ),
               child: Column(
                 children: [

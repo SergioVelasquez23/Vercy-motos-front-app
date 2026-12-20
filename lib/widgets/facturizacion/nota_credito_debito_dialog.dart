@@ -124,8 +124,9 @@ class _NotaCreditoDebitoDialogState extends State<NotaCreditoDebitoDialog> {
           : (widget.facturaFecha ?? _formatFecha(null));
 
       final totalRef = factura?.total ?? 0;
-      final valor =
-          double.tryParse(_valorCtrl.text.replaceAll(',', '.')) ?? totalRef;
+      // El campo usa MilesInputFormatter: se lee con parseDecimal (los puntos
+      // son miles). Vacío = total de la factura.
+      final valor = CurrencyUtils.parseDecimalOrDefault(_valorCtrl.text, totalRef);
       final motivo = _motivoDescCtrl.text.isNotEmpty
           ? _motivoDescCtrl.text
           : _motivos.firstWhere((m) => m.$1 == _motivoId).$2;
@@ -506,6 +507,7 @@ class _NotaCreditoDebitoDialogState extends State<NotaCreditoDebitoDialog> {
                       TextFormField(
                         controller: _valorCtrl,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                         decoration: _inputDeco(
                           totalRef > 0
                               ? 'Vacío = total factura (${CurrencyUtils.format(totalRef)})'
@@ -514,8 +516,8 @@ class _NotaCreditoDebitoDialogState extends State<NotaCreditoDebitoDialog> {
                         style: TextStyle(color: cs.onSurface, fontSize: 14),
                         validator: (v) {
                           if (v != null && v.isNotEmpty) {
-                            final n = double.tryParse(v.replaceAll(',', '.'));
-                            if (n == null || n <= 0) return 'Valor debe ser mayor a 0';
+                            final n = CurrencyUtils.parseDecimal(v);
+                            if (n <= 0) return 'Valor debe ser mayor a 0';
                           }
                           return null;
                         },

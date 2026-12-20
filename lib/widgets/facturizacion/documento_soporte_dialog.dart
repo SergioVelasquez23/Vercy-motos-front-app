@@ -160,7 +160,11 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
         _proveedores = lista;
         _matchProveedorPorNit();
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        showWarningSnackBar(context, 'No se pudieron cargar los proveedores. Inténtalo de nuevo.');
+      }
+    }
   }
 
   void _matchProveedorPorNit() {
@@ -907,7 +911,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
             title: Text(_esResidente ? 'Proveedor colombiano (residente)' : 'Proveedor extranjero', style: TextStyle(fontSize: 13, color: cs.onSurface)),
             subtitle: Text(_esResidente ? 'Operación tipo 9' : 'Operación tipo 10', style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha:0.5))),
             value: _esResidente,
-            activeColor: AppTheme.success,
+            activeThumbColor: AppTheme.success,
             onChanged: (v) => setState(() => _esResidente = v),
           ),
         ),

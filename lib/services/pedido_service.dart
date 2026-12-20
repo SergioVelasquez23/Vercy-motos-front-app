@@ -717,7 +717,8 @@ class PedidoService implements IPedidoService {
       try {
         final todos = await getPedidosByEstado(EstadoPedido.pagado);
         return PaginaDocumentos(todos, todos.length, false);
-      } catch (_) {
+      } catch (fallbackErr) {
+        appLog('⚠️ Fallback getPedidosByEstado también falló: $fallbackErr');
         wrapOrThrow(e, context: 'Error al obtener documentos pagados');
       }
     }
@@ -1304,9 +1305,7 @@ class PedidoService implements IPedidoService {
     } catch (e) {
       // Si ya es un error estructurado del backend, respetar su mensaje real
       if (e is BackendException) rethrow;
-      if (e.toString().contains('TimeoutException') ||
-          e.toString().contains('SocketException') ||
-          e.toString().contains('connection')) {
+      if (isNetworkError(e)) {
         throw Exception(
           'Error de conexión a internet. Verifica tu conectividad WiFi.',
         );
@@ -1945,13 +1944,16 @@ class PedidoService implements IPedidoService {
             _pedidosCache[pedidoId] = pedidoVerificado;
             try {
               _pedidoPagadoController.add(true);
-            } catch (_) {}
+            } catch (e) {
+              appLog('⚠️ Listener de pago ya cerrado: $e');
+            }
 
             return pedidoVerificado;
           }
         }
       } catch (verifyErr) {
-          
+        // No se pudo verificar el pago tras el error; se relanza el original.
+        appLog('⚠️ No se pudo verificar el pedido $pedidoId tras error de pago: $verifyErr');
       }
 
       wrapOrThrow(e, context: 'Error al pagar pedido');

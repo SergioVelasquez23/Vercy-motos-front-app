@@ -206,7 +206,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  disabledBackgroundColor: Colors.blue.withOpacity(0.6),
+                  disabledBackgroundColor: Colors.blue.withValues(alpha: 0.6),
                   disabledForegroundColor: Colors.white,
                 ),
               ),
@@ -374,9 +374,9 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,15 +474,12 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
       if (mounted) {
         // Determinar mensaje de error específico
         String errorMsg = 'Error al cargar preview';
-        if (e.toString().contains('timeout') ||
-            e.toString().contains('Timeout')) {
+        if (isTimeoutError(e)) {
           errorMsg =
               'El servidor tardó demasiado. Intenta con un rango de fechas menor.';
-        } else if (e.toString().contains('No autorizado') ||
-            e.toString().contains('401')) {
+        } else if (isSessionExpired(e)) {
           errorMsg = 'Sesión expirada. Vuelve a iniciar sesión.';
-        } else if (e.toString().contains('Sin conexión') ||
-            e.toString().contains('SocketException')) {
+        } else if (isNetworkError(e)) {
           errorMsg = 'Sin conexión a internet. Verifica tu red.';
         } else {
           errorMsg = errorMessage(e);

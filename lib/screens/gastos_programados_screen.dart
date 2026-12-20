@@ -589,7 +589,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: estadoColor?.withOpacity(0.1),
+                    color: estadoColor?.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(

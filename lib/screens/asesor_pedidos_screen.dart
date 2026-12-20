@@ -694,7 +694,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             child: Center(
               child: Text(
                 userProvider.userName ?? 'Asesor',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
               ),
             ),
           ),
@@ -708,7 +708,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppTheme.primary,
-          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
           indicatorColor: AppTheme.primary,
           tabs: const [
             Tab(icon: Icon(Icons.add_shopping_cart, size: 18), text: 'Nuevo Pedido'),
@@ -742,7 +742,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         border: Border(
-                          left: BorderSide(color: AppTheme.primary.withOpacity(0.3), width: 2),
+                          left: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3), width: 2),
                         ),
                       ),
                       child: _buildCarritoPanel(),
@@ -757,7 +757,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
-                        border: Border(top: BorderSide(color: AppTheme.primary.withOpacity(0.3), width: 2)),
+                        border: Border(top: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3), width: 2)),
                       ),
                       child: Row(
                         children: [
@@ -794,10 +794,10 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.inbox_outlined, size: 64, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+            Icon(Icons.inbox_outlined, size: 64, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
             Text('No tienes pedidos registrados',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 16)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 16)),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: _cargarMisPedidos,
@@ -832,7 +832,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppTheme.primary.withOpacity(0.15)),
+        side: BorderSide(color: AppTheme.primary.withValues(alpha: 0.15)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -854,7 +854,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: colorEstado.withOpacity(0.15),
+                    color: colorEstado.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(estado, style: TextStyle(fontSize: 11, color: colorEstado, fontWeight: FontWeight.bold)),
@@ -864,14 +864,14 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             const SizedBox(height: 6),
             Text(
               '${pedido.items.length} producto(s) · ${_formatFecha(pedido.fechaCreacion)}',
-              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
             ),
             if (pedido.observaciones != null && pedido.observaciones!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   pedido.observaciones!,
-                  style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
+                  style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1041,7 +1041,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     margin: const EdgeInsets.only(top: 8, bottom: 4),
                     width: 40, height: 4,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1059,18 +1059,18 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               Text('Agregar a pedido de ${pedido.clienteNombre}',
                                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
                               Text('Pedido actual: ${pedido.items.length} producto(s) · ${CurrencyUtils.format(pedido.total)}',
-                                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6))),
+                                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6))),
                             ],
                           ),
                         ),
                         IconButton(
-                          icon: Icon(Icons.close, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                          icon: Icon(Icons.close, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                           onPressed: () => Navigator.pop(sheetCtx),
                         ),
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: AppTheme.primary.withOpacity(0.2)),
+                  Divider(height: 1, color: AppTheme.primary.withValues(alpha: 0.2)),
                   // Buscador
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -1079,11 +1079,11 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Buscar producto...',
-                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
+                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
                         prefixIcon: Icon(Icons.search, color: AppTheme.primary),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.primary.withOpacity(0.3))),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3))),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       ),
                       onChanged: filtrar,
@@ -1095,9 +1095,9 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       margin: const EdgeInsets.symmetric(horizontal: 12),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppTheme.primary.withOpacity(0.08),
+                        color: AppTheme.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
+                        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1123,7 +1123,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   // Grid de productos
                   Expanded(
                     child: productosFiltrados.isEmpty
-                        ? Center(child: Text('Sin productos', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5))))
+                        ? Center(child: Text('Sin productos', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5))))
                         : GridView.builder(
                             controller: scrollCtrl,
                             padding: const EdgeInsets.all(12),
@@ -1143,7 +1143,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                   decoration: BoxDecoration(
                                     color: Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
+                                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
                                   ),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1200,7 +1200,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.primary,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              disabledBackgroundColor: AppTheme.primary.withOpacity(0.4),
+                              disabledBackgroundColor: AppTheme.primary.withValues(alpha: 0.4),
                             ),
                           ),
                         ),
@@ -1222,7 +1222,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
-        color: (ok ? AppTheme.success : AppTheme.error).withOpacity(0.15),
+        color: (ok ? AppTheme.success : AppTheme.error).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text('$label:$qty', style: TextStyle(fontSize: 9, color: ok ? AppTheme.success : AppTheme.error, fontWeight: FontWeight.w600)),
@@ -1282,7 +1282,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Escanee o ingrese código de barras...',
-                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
@@ -1310,7 +1310,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Buscar producto...',
-                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         prefixIcon: Icon(Icons.search, color: AppTheme.primary),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
@@ -1327,7 +1327,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       value: _categoriaSeleccionada,
                       decoration: InputDecoration(
                         hintText: 'Categoría',
-                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
@@ -1377,13 +1377,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       Icon(
                         Icons.inventory_2_outlined,
                         size: 64,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                       SizedBox(height: 16),
                       Text(
                         'No se encontraron productos',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 16,
                         ),
                       ),
@@ -1418,13 +1418,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       child: Container(
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primary.withOpacity(0.2)
+              ? AppTheme.primary.withValues(alpha: 0.2)
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
                 ? AppTheme.primary
-                : AppTheme.primary.withOpacity(0.2),
+                : AppTheme.primary.withValues(alpha: 0.2),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -1436,7 +1436,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child:
@@ -1476,7 +1476,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             if (producto.codigo != null)
               Text(
                 producto.codigo!,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 10),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 10),
               ),
             SizedBox(height: 4),
             // Precio
@@ -1498,8 +1498,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: (producto.bodega ?? 0) > 0
-                        ? AppTheme.success.withOpacity(0.2)
-                        : AppTheme.error.withOpacity(0.2),
+                        ? AppTheme.success.withValues(alpha: 0.2)
+                        : AppTheme.error.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1519,8 +1519,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: (producto.almacen ?? 0) > 0
-                        ? AppTheme.success.withOpacity(0.2)
-                        : AppTheme.error.withOpacity(0.2),
+                        ? AppTheme.success.withValues(alpha: 0.2)
+                        : AppTheme.error.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1549,9 +1549,9 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.1),
+            color: AppTheme.primary.withValues(alpha: 0.1),
             border: Border(
-              bottom: BorderSide(color: AppTheme.primary.withOpacity(0.3)),
+              bottom: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3)),
             ),
           ),
           child: Row(
@@ -1589,7 +1589,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         Container(
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1666,7 +1666,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               decoration: InputDecoration(
                                 labelText: 'Cliente *',
                                 labelStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 12,
                                 ),
                                 prefixIcon: Icon(
@@ -1676,7 +1676,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                 ),
                                 suffixIcon: Icon(
                                   Icons.arrow_drop_down,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 filled: true,
                                 fillColor: Theme.of(context).colorScheme.surface,
@@ -1690,7 +1690,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                 ),
                                 hintText: 'Buscar cliente...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 12,
                                 ),
                               ),
@@ -1732,8 +1732,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                           decoration: BoxDecoration(
                                             border: Border(
                                               bottom: BorderSide(
-                                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                    .withOpacity(0.2),
+                                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                    .withValues(alpha: 0.2),
                                                 width: 1,
                                               ),
                                             ),
@@ -1743,7 +1743,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                               CircleAvatar(
                                                 backgroundColor: AppTheme
                                                     .primary
-                                                    .withOpacity(0.2),
+                                                    .withValues(alpha: 0.2),
                                                 radius: 16,
                                                 child: Text(
                                                   nombre.isNotEmpty
@@ -1785,7 +1785,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                                         color: Theme.of(context)
                                                             .colorScheme
                                                             .onSurface
-                                                            .withOpacity(0.7),
+                                                            .withValues(alpha: 0.7),
                                                         fontSize: 11,
                                                       ),
                                                     ),
@@ -1838,12 +1838,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         decoration: InputDecoration(
                           labelText: 'Teléfono (opcional)',
                           labelStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 11,
                           ),
                           prefixIcon: Icon(
                             Icons.phone,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             size: 16,
                           ),
                           filled: true,
@@ -1871,12 +1871,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   decoration: InputDecoration(
                     labelText: 'Observaciones (opcional)',
                     labelStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 11,
                     ),
                     prefixIcon: Icon(
                       Icons.note,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       size: 16,
                     ),
                     filled: true,
@@ -1895,7 +1895,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             ],
           ),
         ),
-        Divider(color: AppTheme.primary.withOpacity(0.3), height: 1),
+        Divider(color: AppTheme.primary.withValues(alpha: 0.3), height: 1),
         // Lista de items - ahora tiene más espacio
         Expanded(
           child: _carrito.isEmpty
@@ -1906,13 +1906,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       Icon(
                         Icons.shopping_cart_outlined,
                         size: 40,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Carrito vacío',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -1920,7 +1920,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       Text(
                         'Toque un producto para agregarlo',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -1942,7 +1942,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             border: Border(
-              top: BorderSide(color: AppTheme.primary.withOpacity(0.3)),
+              top: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3)),
             ),
           ),
           child: Column(
@@ -1952,7 +1952,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                 children: [
                   Text(
                     'Subtotal:',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                   Text(
                     CurrencyUtils.format(_subtotal),
@@ -1964,7 +1964,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                 ],
               ),
               SizedBox(height: 8),
-              Divider(color: AppTheme.primary.withOpacity(0.3)),
+              Divider(color: AppTheme.primary.withValues(alpha: 0.3)),
               SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2035,7 +2035,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     padding: EdgeInsets.symmetric(vertical: 16),
-                    disabledBackgroundColor: AppTheme.primary.withOpacity(0.5),
+                    disabledBackgroundColor: AppTheme.primary.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -2053,7 +2053,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -2081,8 +2081,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: item.origen == 'BODEGA'
-                            ? AppTheme.primary.withOpacity(0.2)
-                            : AppTheme.success.withOpacity(0.2),
+                            ? AppTheme.primary.withValues(alpha: 0.2)
+                            : AppTheme.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -2120,7 +2120,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       )
                     : Text(
                         '${CurrencyUtils.format(item.precioUnitario)} c/u',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                       ),
               ],
             ),
@@ -2414,7 +2414,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             SizedBox(height: 8),
             Text(
               'Cantidad solicitada: $cantidad',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
             ),
             SizedBox(height: 16),
             // Opción Bodega
@@ -2512,14 +2512,14 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         ),
         content: Text(
           '¿Estás seguro de que deseas cerrar sesión?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           ElevatedButton(
@@ -2577,7 +2577,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -2587,7 +2587,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -2607,7 +2607,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         IconButton(
                           icon: Icon(
                             Icons.close,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
@@ -2638,9 +2638,9 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.1),
+            color: AppTheme.primary.withValues(alpha: 0.1),
             border: Border(
-              bottom: BorderSide(color: AppTheme.primary.withOpacity(0.3)),
+              bottom: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3)),
             ),
           ),
           child: Row(
@@ -2678,7 +2678,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
         Container(
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2756,7 +2756,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               decoration: InputDecoration(
                                 labelText: 'Cliente *',
                                 labelStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 12,
                                 ),
                                 prefixIcon: Icon(
@@ -2766,7 +2766,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                 ),
                                 suffixIcon: Icon(
                                   Icons.arrow_drop_down,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 filled: true,
                                 fillColor: Theme.of(context).colorScheme.surface,
@@ -2780,7 +2780,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                 ),
                                 hintText: 'Buscar cliente...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 12,
                                 ),
                               ),
@@ -2822,8 +2822,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                           decoration: BoxDecoration(
                                             border: Border(
                                               bottom: BorderSide(
-                                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                    .withOpacity(0.2),
+                                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                    .withValues(alpha: 0.2),
                                                 width: 1,
                                               ),
                                             ),
@@ -2833,7 +2833,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                               CircleAvatar(
                                                 backgroundColor: AppTheme
                                                     .primary
-                                                    .withOpacity(0.2),
+                                                    .withValues(alpha: 0.2),
                                                 radius: 16,
                                                 child: Text(
                                                   nombre.isNotEmpty
@@ -2875,7 +2875,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                                                         color: Theme.of(context)
                                                             .colorScheme
                                                             .onSurface
-                                                            .withOpacity(0.7),
+                                                            .withValues(alpha: 0.7),
                                                         fontSize: 11,
                                                       ),
                                                     ),
@@ -2921,12 +2921,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   decoration: InputDecoration(
                     labelText: 'Teléfono (opcional)',
                     labelStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 11,
                     ),
                     prefixIcon: Icon(
                       Icons.phone,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       size: 16,
                     ),
                     filled: true,
@@ -2951,12 +2951,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   decoration: InputDecoration(
                     labelText: 'Observaciones (opcional)',
                     labelStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 11,
                     ),
                     prefixIcon: Icon(
                       Icons.note,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       size: 16,
                     ),
                     filled: true,
@@ -2975,7 +2975,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
             ],
           ),
         ),
-        Divider(color: AppTheme.primary.withOpacity(0.3), height: 1),
+        Divider(color: AppTheme.primary.withValues(alpha: 0.3), height: 1),
         // Lista de items
         Expanded(
           child: _carrito.isEmpty
@@ -2986,13 +2986,13 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       Icon(
                         Icons.shopping_cart_outlined,
                         size: 40,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Carrito vacío',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -3000,7 +3000,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       Text(
                         'Toque un producto para agregarlo',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -3036,7 +3036,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                 children: [
                   Text(
                     'Subtotal:',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                   Text(
                     CurrencyUtils.format(_subtotal),
@@ -3047,7 +3047,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   ),
                 ],
               ),
-              Divider(color: AppTheme.primary.withOpacity(0.3)),
+              Divider(color: AppTheme.primary.withValues(alpha: 0.3)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -3120,7 +3120,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primary,
                         padding: EdgeInsets.symmetric(vertical: 14),
-                        disabledBackgroundColor: AppTheme.primary.withOpacity(
+                        disabledBackgroundColor: AppTheme.primary.withValues(alpha: 
                           0.5,
                         ),
                       ),
@@ -3271,7 +3271,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -3299,8 +3299,8 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: item.origen == 'BODEGA'
-                            ? AppTheme.primary.withOpacity(0.2)
-                            : AppTheme.success.withOpacity(0.2),
+                            ? AppTheme.primary.withValues(alpha: 0.2)
+                            : AppTheme.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -3340,7 +3340,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                       )
                     : Text(
                         '${CurrencyUtils.format(item.precioUnitario)} x ${item.cantidad}',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 11),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 11),
                       ),
               ],
             ),
@@ -3351,7 +3351,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               IconButton(
                 icon: Icon(
                   Icons.remove_circle_outline,
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   size: 22,
                 ),
                 padding: EdgeInsets.zero,
@@ -3447,7 +3447,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
     InputDecoration decoracionCampo(BuildContext context, String label) {
       return InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         border: OutlineInputBorder(
@@ -3507,7 +3507,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   value: tipoPersona,
                   decoration: InputDecoration(
                     labelText: 'Tipo de Persona',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -3533,7 +3533,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   value: tipoDoc,
                   decoration: InputDecoration(
                     labelText: 'Tipo Documento',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -3560,7 +3560,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Número de Documento *',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -3576,7 +3576,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Nombres *',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -3591,7 +3591,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Apellidos *',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -3607,7 +3607,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Razón Social *',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -3624,7 +3624,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: 'Teléfono',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -3640,7 +3640,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     labelText: 'Correo',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -3694,7 +3694,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               SizedBox(width: 12),
                               Text(
                                 'Cargando departamentos...',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             ],
                           ),
@@ -3766,7 +3766,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               SizedBox(width: 12),
                               Text(
                                 'Cargando municipios...',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             ],
                           ),
@@ -3776,7 +3776,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                               decoration: decoracionCampo(context, 'Ciudad / Municipio'),
                               child: Text(
                                 'Seleccione primero un departamento',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             )
                           : Autocomplete<Municipio>(
@@ -3842,7 +3842,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   Text(
                     'Datos tributarios y comerciales',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -3875,7 +3875,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                     decoration: decoracionCampo(context, 'Régimen Tributario'),
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     dropdownColor: Theme.of(context).colorScheme.surface,
-                    hint: Text('Sin especificar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+                    hint: Text('Sin especificar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                     items: ['Común', 'Simplificado']
                         .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                         .toList(),
@@ -3910,6 +3910,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                             controller: cupoCreditoController,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             keyboardType: TextInputType.number,
+                            inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                             decoration: decoracionCampo(context, 'Cupo de Crédito'),
                           ),
                         ),
@@ -3928,7 +3929,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   title: RichText(
                     text: TextSpan(
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                         fontSize: 12,
                       ),
                       children: [
@@ -3959,7 +3960,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -4021,7 +4022,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         ? (int.tryParse(diasCreditoController.text.trim()) ?? 0)
                         : 0,
                     cupoCredito: condicionPago == 'credito'
-                        ? (double.tryParse(cupoCreditoController.text.trim()) ?? 0)
+                        ? CurrencyUtils.parseDecimal(cupoCreditoController.text.trim())
                         : 0,
                     saldoActual: 0,
                     estado: 'activo',
@@ -4122,7 +4123,7 @@ class _ScannerScreenState extends State<_ScannerScreen> {
               Text(
                 'Por favor, usa la versión móvil de la app o ingresa el código manualmente.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
               SizedBox(height: 24),
               ElevatedButton(
@@ -4187,7 +4188,7 @@ class _ScannerScreenState extends State<_ScannerScreen> {
                     Text(
                       error.errorDetails?.message ?? 'Error desconocido',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                       textAlign: TextAlign.center,
@@ -4205,7 +4206,7 @@ class _ScannerScreenState extends State<_ScannerScreen> {
               color: Colors.transparent,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.green.withOpacity(0.3),
+                  color: Colors.green.withValues(alpha: 0.3),
                   blurRadius: 10,
                   spreadRadius: 5,
                 ),
@@ -4227,7 +4228,7 @@ class _ScannerScreenState extends State<_ScannerScreen> {
                   // una superficie de la app — en modo oscuro onSurface es
                   // un color claro y el texto blanco quedaba con muy poco
                   // contraste.
-                  color: Colors.black.withOpacity(0.7),
+                  color: Colors.black.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(

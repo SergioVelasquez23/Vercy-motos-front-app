@@ -157,8 +157,8 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
               style: TextStyle(color: onSurface),
               decoration: InputDecoration(
                 hintText: 'Buscar por nombre, documento o correo...',
-                hintStyle: TextStyle(color: onSurface.withOpacity(0.6)),
-                prefixIcon: Icon(Icons.search, color: onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.6)),
+                prefixIcon: Icon(Icons.search, color: onSurface.withValues(alpha: 0.7)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(color: Colors.grey.shade300),
@@ -383,7 +383,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
 
     final subtitleBuilder = Builder(builder: (context) {
         final onSurface = Theme.of(context).colorScheme.onSurface;
-        final muted = onSurface.withOpacity(0.7);
+        final muted = onSurface.withValues(alpha: 0.7);
         final saldoColor = cliente.saldoActual > 0 ? AppTheme.secondary : AppTheme.primary;
         final cupoColor = cupoDisponiblePorcentaje > 50
             ? AppTheme.primary
@@ -448,9 +448,9 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: saldoColor.withOpacity(0.18),
+                    color: saldoColor.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: saldoColor.withOpacity(0.4)),
+                    border: Border.all(color: saldoColor.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     'Saldo: ${CurrencyUtils.format(cliente.saldoActual)}',
@@ -465,9 +465,9 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: cupoColor.withOpacity(0.18),
+                      color: cupoColor.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: cupoColor.withOpacity(0.4)),
+                      border: Border.all(color: cupoColor.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       'Cupo: ${CurrencyUtils.format(cliente.cupoDisponible)}',
@@ -683,7 +683,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
               children: [
                 Text(
                   'Sube un archivo Excel (.xlsx o .xls) con los clientes a cargar.',
-                  style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 ),
                 SizedBox(height: 20),
                 Text(
@@ -754,9 +754,9 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                 Container(
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
+                    color: Colors.orange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                    border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -777,7 +777,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancelar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+              child: Text('Cancelar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
             ),
             ElevatedButton.icon(
               onPressed: () {
@@ -813,7 +813,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
       } else {
         await _seleccionarArchivoDesktop();
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
         
         
 
@@ -932,7 +932,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                     SizedBox(height: 8),
                     Text(
                       'Por favor espera, esto puede tardar unos segundos',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ],
                 ),
@@ -1052,7 +1052,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                         ),
                         Text(
                           'clientes cargados exitosamente',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                       ],
                     ),
@@ -1075,7 +1075,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                    border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
                   ),
                   child: ListView.builder(
                     itemCount: errores.length > 10 ? 10 : errores.length,
@@ -1095,7 +1095,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       '... y ${errores.length - 10} errores más',
-                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
               ],

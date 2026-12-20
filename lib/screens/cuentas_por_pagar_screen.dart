@@ -13,6 +13,7 @@ import '../widgets/common/screen_header.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 
 class CuentasPorPagarScreen extends StatefulWidget {
   const CuentasPorPagarScreen({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class CuentasPorPagarScreen extends StatefulWidget {
   State<CuentasPorPagarScreen> createState() => _CuentasPorPagarScreenState();
 }
 
-class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
+class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with SubmitGuard {
   final CarteraService _carteraService = CarteraService();
   final ProveedorService _proveedorService = ProveedorService();
 
@@ -61,8 +62,6 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
           _aplicarFiltros();
           isLoading = false;
         });
-        // Verificar alertas Telegram en segundo plano
-        _carteraService.verificarAlertasCxP();
       } else {
         setState(() {
           error = response.message;
@@ -106,6 +105,14 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
   }
 
   Future<void> _registrarPago(CuentaPorPagar cuenta) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Hay un pago en proceso. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _registrarPagoImpl(cuenta));
+  }
+
+  Future<void> _registrarPagoImpl(CuentaPorPagar cuenta) async {
     final TextEditingController montoController = TextEditingController();
     var desdeCaja = false;
 
@@ -578,7 +585,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: estadoColor.withOpacity(0.1),
+                    color: estadoColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -697,10 +704,10 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.secondary.withOpacity(0.1),
+                  color: AppTheme.secondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppTheme.secondary.withOpacity(0.3),
+                    color: AppTheme.secondary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -733,16 +740,6 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _enviarAlertaTelegramManual(cuenta),
-                    icon: const Icon(Icons.send, size: 18),
-                    label: const Text('Alerta'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.secondary,
-                      side: const BorderSide(color: AppTheme.secondary),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: () => _registrarPago(cuenta),
                     icon: const Icon(Icons.payment),
@@ -762,6 +759,14 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
   }
 
   Future<void> _mostrarFormularioNuevaCuenta() async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Se está creando una cuenta. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _mostrarFormularioNuevaCuentaImpl());
+  }
+
+  Future<void> _mostrarFormularioNuevaCuentaImpl() async {
     final proveedorNombreCtrl = TextEditingController();
     final numeroFacturaCtrl = TextEditingController();
     final montoTotalCtrl = TextEditingController();
@@ -781,7 +786,12 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
     // Cargar proveedores
     try {
       proveedores = await _proveedorService.getProveedores();
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudieron cargar proveedores: $e');
+      if (mounted) {
+        showWarningSnackBar(context, 'No se pudieron cargar los proveedores. La lista aparecerá vacía.');
+      }
+    }
 
     if (!mounted) return;
 
@@ -906,7 +916,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                           style: TextStyle(fontSize: 14),
                         ),
                         value: tieneDescuento,
-                        activeColor: AppTheme.warning,
+                        activeThumbColor: AppTheme.warning,
                         onChanged: (value) {
                           setDialogState(() => tieneDescuento = value);
                         },
@@ -932,7 +942,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
                           style: TextStyle(fontSize: 14),
                         ),
                         value: esRecurrente,
-                        activeColor: AppTheme.warning,
+                        activeThumbColor: AppTheme.warning,
                         onChanged: (value) {
                           setDialogState(() => esRecurrente = value);
                         },
@@ -1129,8 +1139,6 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
       final response = await _carteraService.crearCuentaPorPagar(cuenta);
       if (response.isSuccess) {
         showInfoSnackBar(context, 'Cuenta por pagar creada exitosamente');
-        // Enviar alerta Telegram de nueva CxP
-        _enviarAlertaNuevaCxPTelegram(cuenta);
         await _cargarCuentas();
       } else {
         showErrorDialog(context, response.message);
@@ -1138,14 +1146,6 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
     } catch (e) {
       showErrorDialog(context, errorMessage(e));
     }
-  }
-
-  void _enviarAlertaNuevaCxPTelegram(CuentaPorPagar cuenta) {
-    Future.microtask(() async {
-      try {
-        await _carteraService.enviarAlertaCxPProximaVencer(cuenta);
-      } catch (_) {}
-    });
   }
 
   String _getTipoLabel(TipoCuentaPagar tipo) {
@@ -1183,50 +1183,6 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
         return 'Semestral';
       case FrecuenciaCuentaPagar.anual:
         return 'Anual';
-    }
-  }
-
-  Future<void> _enviarAlertaTelegramManual(CuentaPorPagar cuenta) async {
-    try {
-      appLog('🔔 [ALERTA MANUAL CxP] Iniciando envío de alerta manual');
-      appLog('📋 Cuenta ID: ${cuenta.id}');
-      appLog('🏢 Proveedor: ${cuenta.proveedorNombre}');
-      appLog('💰 Saldo pendiente: ${cuenta.saldoPendiente}');
-      appLog('📅 Fecha vencimiento: ${cuenta.fechaVencimiento}');
-      appLog('⏰ Está vencida: ${cuenta.estaVencida}');
-      appLog('💸 Próximo a perder descuento: ${cuenta.proximoAPerderDescuento}');
-      appLog('🎁 Tiene descuento: ${cuenta.tieneDescuento}');
-
-      String tipoAlerta = '';
-      if (cuenta.estaVencida) {
-        tipoAlerta = 'VENCIDA';
-        appLog('📤 [ALERTA] Tipo: CUENTA VENCIDA');
-        appLog('📨 Enviando a: enviarAlertaCxPVencida()');
-        await _carteraService.enviarAlertaCxPVencida(cuenta);
-      } else if (cuenta.proximoAPerderDescuento) {
-        tipoAlerta = 'DESCUENTO EN RIESGO';
-        appLog('📤 [ALERTA] Tipo: DESCUENTO EN RIESGO');
-        appLog('📨 Enviando a: enviarAlertaCxPDescuentoRiesgo()');
-        await _carteraService.enviarAlertaCxPDescuentoRiesgo(cuenta);
-      } else {
-        tipoAlerta = 'PRÓXIMA A VENCER';
-        appLog('📤 [ALERTA] Tipo: PRÓXIMA A VENCER');
-        appLog('📨 Enviando a: enviarAlertaCxPProximaVencer()');
-        await _carteraService.enviarAlertaCxPProximaVencer(cuenta);
-      }
-
-      appLog('✅ [ALERTA MANUAL CxP] Alerta enviada exitosamente');
-      appLog('📧 Tipo de alerta enviada: $tipoAlerta');
-
-      if (mounted) {
-        showInfoSnackBar(context, 'Alerta $tipoAlerta enviada por Telegram');
-      }
-    } catch (e) {
-      appLog('❌ [ALERTA MANUAL CxP] Error al enviar alerta: $e');
-      appLog('💥 Stack trace: ${StackTrace.current}');
-      if (mounted) {
-        showErrorDialog(context, 'Error al enviar alerta: ${errorMessage(e)}');
-      }
     }
   }
 }

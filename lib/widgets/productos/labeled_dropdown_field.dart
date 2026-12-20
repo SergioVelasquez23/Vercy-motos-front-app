@@ -28,7 +28,7 @@ class LabeledDropdownField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
           ),
           const SizedBox(height: 4),
           DropdownButtonFormField<String>(

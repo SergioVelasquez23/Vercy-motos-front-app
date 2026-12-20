@@ -184,7 +184,7 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
-          color: seleccionado ? Theme.of(context).primaryColor.withOpacity(0.15) : Colors.transparent,
+          color: seleccionado ? Theme.of(context).primaryColor.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: seleccionado ? Theme.of(context).primaryColor : Colors.grey.shade300,

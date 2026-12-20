@@ -1430,7 +1430,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   Future<void> _confirmarEliminacion(Producto producto) async {
     try {
       final service = ProductoService();
-      await service.deleteProducto(producto.id!);
+      await service.deleteProducto(producto.id);
 
       showSuccessSnackBar(context, 'Producto eliminado correctamente');
 
@@ -2413,7 +2413,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Cantidad de códigos a imprimir',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                     hintText: 'Ej: 2',
                     hintStyle: TextStyle(color: Colors.grey.shade600),
                     border: OutlineInputBorder(

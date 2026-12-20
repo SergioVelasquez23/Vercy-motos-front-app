@@ -613,7 +613,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
           // #
           Expanded(
             flex: 1,
-            child: Text(numeroCorto, style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 11)),
+            child: Text(numeroCorto, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 11)),
           ),
 
           // N° Factura
@@ -639,7 +639,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
           // Fecha
           Expanded(
             flex: 2,
-            child: Text(fecha, style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12)),
+            child: Text(fecha, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 12)),
           ),
 
           // Total
@@ -670,7 +670,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: (pendiente ? AppTheme.warning : AppTheme.success)
-                      .withOpacity(0.15),
+                      .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -732,7 +732,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
         child: Container(
           width: 30,
           height: 30,
-          decoration: BoxDecoration(color: color.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
           child: Icon(icon, color: color, size: 16),
         ),
       ),

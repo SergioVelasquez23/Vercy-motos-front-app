@@ -72,7 +72,7 @@ class _UsersScreenState extends State<UsersScreen> {
       _cargarRolesUsuariosEnSegundoPlano(usersResult);
 
         
-    } catch (e, stackTrace) {
+    } catch (e) {
         
         
 
@@ -565,7 +565,7 @@ class _UsersScreenState extends State<UsersScreen> {
             children: [
               Text(
                 'Usuario: ${user.email}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

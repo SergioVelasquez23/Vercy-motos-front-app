@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../config/constants.dart';
 
 /// Paleta y estilos centrales de la aplicación.
 ///
@@ -86,7 +85,7 @@ class AppTheme {
   // Sombras más densas para que las cards "floten" sobre el scaffold gris.
   static List<BoxShadow> get cardShadow => [
     BoxShadow(
-      color: Colors.black.withOpacity(0.10),
+      color: Colors.black.withValues(alpha: 0.10),
       blurRadius: 12,
       offset: const Offset(0, 3),
     ),
@@ -94,7 +93,7 @@ class AppTheme {
 
   static List<BoxShadow> get elevatedShadow => [
     BoxShadow(
-      color: Colors.black.withOpacity(0.14),
+      color: Colors.black.withValues(alpha: 0.14),
       blurRadius: 16,
       offset: const Offset(0, 5),
     ),
@@ -102,7 +101,7 @@ class AppTheme {
 
   static List<BoxShadow> get primaryShadow => [
     BoxShadow(
-      color: primary.withOpacity(0.2),
+      color: primary.withValues(alpha: 0.2),
       blurRadius: 10,
       offset: const Offset(0, 4),
     ),
@@ -185,7 +184,7 @@ class AppTheme {
   static BoxDecoration get elevatedCardDecoration => BoxDecoration(
     gradient: cardGradient,
     borderRadius: BorderRadius.circular(radiusLarge),
-    border: Border.all(color: primary.withOpacity(0.25), width: 1.2),
+    border: Border.all(color: primary.withValues(alpha: 0.25), width: 1.2),
     boxShadow: elevatedShadow,
   );
 

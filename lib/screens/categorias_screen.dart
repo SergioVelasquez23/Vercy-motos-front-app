@@ -150,7 +150,7 @@ class _CategoriasScreenState extends State<CategoriasScreen>
           height: 50,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
           child: ImagenCategoriaWidget(
             urlRemota: categoria.imagenUrl,
@@ -202,7 +202,7 @@ class _CategoriasScreenState extends State<CategoriasScreen>
         content: Text(
           '¿Está seguro que desea eliminar la categoría ${categoria.nombre}?\n\n'
           '${_getProductosCount(categoria.id) > 0 ? 'Esta categoría tiene ${_getProductosCount(categoria.id)} productos asociados que se quedarán sin categoría.' : ''}',
-          style: TextStyle(color: textLight.withOpacity(0.8)),
+          style: TextStyle(color: textLight.withValues(alpha: 0.8)),
         ),
         actions: [
           TextButton(
@@ -279,7 +279,7 @@ class _CategoriasScreenState extends State<CategoriasScreen>
                         width: 100,
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                           ),
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -294,7 +294,7 @@ class _CategoriasScreenState extends State<CategoriasScreen>
                                                                                        return Container(
                                             width: double.infinity,
                                             height: double.infinity,
-                                            color: primary.withOpacity(0.1),
+                                            color: primary.withValues(alpha: 0.1),
                                             child: Column(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
@@ -347,10 +347,10 @@ class _CategoriasScreenState extends State<CategoriasScreen>
                       decoration: InputDecoration(
                         labelText: 'Nombre de la categoría',
                         labelStyle: TextStyle(
-                          color: textLight.withOpacity(0.7),
+                          color: textLight.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: cardBg.withOpacity(0.3),
+                        fillColor: cardBg.withValues(alpha: 0.3),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

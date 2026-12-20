@@ -41,7 +41,7 @@ class _FilaImportPdf {
         // costoUnitarioNeto ya viene con el descuento del proveedor aplicado
         // (subtotal / cantidad); valorUnitario es el precio de lista bruto.
         costoCtrl = TextEditingController(
-          text: original.costoUnitarioNeto.toStringAsFixed(2),
+          text: CurrencyUtils.formatForMilesInputAuto(original.costoUnitarioNeto),
         ),
         porcentajeIvaCtrl = TextEditingController(
           text: original.porcentajeIva.toStringAsFixed(
@@ -53,7 +53,7 @@ class _FilaImportPdf {
         // llena, el precio de venta actual NO se toca.
         precioVentaCtrl = TextEditingController(
           text: original.esNuevo
-              ? precioSugerido(original.costoUnitarioNeto).toStringAsFixed(0)
+              ? CurrencyUtils.formatForMilesInputAuto(precioSugerido(original.costoUnitarioNeto))
               : '',
         );
 
@@ -334,7 +334,7 @@ class _ImportarFacturaCompraPdfScreenState
                         margin: const EdgeInsets.only(top: 4),
                         constraints: const BoxConstraints(maxHeight: 180),
                         decoration: BoxDecoration(
-                          border: Border.all(color: cs.onSurface.withOpacity(0.2)),
+                          border: Border.all(color: cs.onSurface.withValues(alpha: 0.2)),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: ListView(
@@ -345,12 +345,12 @@ class _ImportarFacturaCompraPdfScreenState
                               title: Text(p.nombre, style: TextStyle(color: cs.onSurface, fontSize: 13)),
                               subtitle: Text(
                                 'Costo actual: ${CurrencyUtils.format(p.costo)}',
-                                style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 11),
+                                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 11),
                               ),
                               onTap: () {
                                 seleccionado = p;
                                 nombreCtrl.text = p.nombre;
-                                costoCtrl.text = p.costo.toStringAsFixed(2);
+                                costoCtrl.text = CurrencyUtils.formatForMilesInputAuto(p.costo);
                                 setDialogState(() => sugerencias = []);
                               },
                             );
@@ -381,6 +381,7 @@ class _ImportarFacturaCompraPdfScreenState
                           child: TextField(
                             controller: costoCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                             style: TextStyle(color: cs.onSurface),
                             decoration: const InputDecoration(labelText: 'Costo unitario'),
                           ),
@@ -420,14 +421,14 @@ class _ImportarFacturaCompraPdfScreenState
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: Text('Cancelar', style: TextStyle(color: cs.onSurface.withOpacity(0.7))),
+                child: Text('Cancelar', style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7))),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
                 onPressed: () {
                   final nombre = nombreCtrl.text.trim();
                   final cantidad = double.tryParse(cantidadCtrl.text) ?? 0;
-                  final costo = double.tryParse(costoCtrl.text) ?? 0;
+                  final costo = CurrencyUtils.parseDecimal(costoCtrl.text);
                   final iva = double.tryParse(ivaCtrl.text) ?? 0;
 
                   if (nombre.isEmpty) {
@@ -497,7 +498,7 @@ class _ImportarFacturaCompraPdfScreenState
     double total = 0;
     for (final fila in _filas.where((f) => f.incluir)) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       total += cantidad * costo;
     }
     return total;
@@ -508,7 +509,7 @@ class _ImportarFacturaCompraPdfScreenState
     double total = 0;
     for (final fila in _filas.where((f) => f.incluir)) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       final ivaPct = double.tryParse(fila.porcentajeIvaCtrl.text) ?? 0;
       total += cantidad * costo * (ivaPct / 100);
     }
@@ -575,7 +576,7 @@ class _ImportarFacturaCompraPdfScreenState
                 Text(
                   'Plantilla',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 13,
                   ),
                 ),
@@ -586,7 +587,7 @@ class _ImportarFacturaCompraPdfScreenState
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
@@ -610,7 +611,7 @@ class _ImportarFacturaCompraPdfScreenState
                   'Vas a poder revisar y editar cada línea antes de crear la compra.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -675,7 +676,7 @@ class _ImportarFacturaCompraPdfScreenState
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: cs.surface,
-            border: Border(top: BorderSide(color: cs.onSurface.withOpacity(0.1))),
+            border: Border(top: BorderSide(color: cs.onSurface.withValues(alpha: 0.1))),
           ),
           child: Row(
             children: [
@@ -687,7 +688,7 @@ class _ImportarFacturaCompraPdfScreenState
                     Text(
                       'Base gravable: ${CurrencyUtils.format(_totalSubtotal)}   ·   '
                       'IVA: ${CurrencyUtils.format(_totalIva)}',
-                      style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12),
+                      style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 12),
                     ),
                     Text(
                       'Total: ${CurrencyUtils.format(_totalConIva)}   ·   '
@@ -724,7 +725,7 @@ class _ImportarFacturaCompraPdfScreenState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      color: AppTheme.warning.withOpacity(0.15),
+      color: AppTheme.warning.withValues(alpha: 0.15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -760,7 +761,7 @@ class _ImportarFacturaCompraPdfScreenState
               const SizedBox(height: 4),
               Text(
                 'Factura proveedor N° ${_preview!.numeroFacturaProveedor}',
-                style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12),
+                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 12),
               ),
             ],
             const SizedBox(height: 12),
@@ -811,7 +812,7 @@ class _ImportarFacturaCompraPdfScreenState
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _pagadoDesdeCaja,
-              activeColor: AppTheme.success,
+              activeThumbColor: AppTheme.success,
               title: Text('Pagado desde caja', style: TextStyle(color: cs.onSurface)),
               onChanged: (v) => setState(() => _pagadoDesdeCaja = v),
             ),
@@ -834,7 +835,7 @@ class _ImportarFacturaCompraPdfScreenState
     final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Text('Destino para todas: ', style: TextStyle(color: cs.onSurface.withOpacity(0.7))),
+        Text('Destino para todas: ', style: TextStyle(color: cs.onSurface.withValues(alpha: 0.7))),
         const SizedBox(width: 8),
         DropdownButton<String>(
           value: _destinoGlobal,
@@ -857,7 +858,7 @@ class _ImportarFacturaCompraPdfScreenState
   Widget _buildFilaCard(_FilaImportPdf fila) {
     final cs = Theme.of(context).colorScheme;
     final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-    final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+    final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
     final ivaPct = double.tryParse(fila.porcentajeIvaCtrl.text) ?? 0;
     final subtotal = cantidad * costo;
     final valorIva = subtotal * (ivaPct / 100);
@@ -889,7 +890,7 @@ class _ImportarFacturaCompraPdfScreenState
                   const Spacer(),
                   Text(
                     'Código: ${fila.original.codigoBarras ?? fila.original.codigoInterno ?? fila.original.plu}',
-                    style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 11),
+                    style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 11),
                   ),
                   IconButton(
                     icon: Icon(Icons.delete_outline, color: AppTheme.error, size: 20),
@@ -924,6 +925,7 @@ class _ImportarFacturaCompraPdfScreenState
                       controller: fila.costoCtrl,
                       enabled: fila.incluir,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                       style: TextStyle(color: cs.onSurface),
                       decoration: InputDecoration(
                         labelText: 'Costo unitario',
@@ -990,6 +992,7 @@ class _ImportarFacturaCompraPdfScreenState
                   controller: fila.precioVentaCtrl,
                   enabled: fila.incluir,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                   style: TextStyle(color: cs.onSurface),
                   decoration: const InputDecoration(
                     labelText: 'Precio de venta (producto nuevo)',
@@ -1002,7 +1005,7 @@ class _ImportarFacturaCompraPdfScreenState
                   Text(
                     'Costo actual: ${CurrencyUtils.format(fila.original.costoActual!)} → nuevo: ${CurrencyUtils.format(costo)}'
                     '   |   Stock: ALM ${fila.original.cantidadAlmacen ?? 0} / BOD ${fila.original.cantidadBodega ?? 0}',
-                    style: TextStyle(color: cs.onSurface.withOpacity(0.6), fontSize: 12),
+                    style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 12),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -1010,6 +1013,7 @@ class _ImportarFacturaCompraPdfScreenState
                   controller: fila.precioVentaCtrl,
                   enabled: fila.incluir,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                   style: TextStyle(color: cs.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Nuevo precio de venta (opcional)',
@@ -1073,9 +1077,9 @@ class _ImportarFacturaCompraPdfScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(texto, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
     );
@@ -1093,7 +1097,7 @@ class _ImportarFacturaCompraPdfScreenState
     // Validación previa de cada fila incluida
     for (final fila in filasIncluidas) {
       final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-      final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+      final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
       if (fila.descripcionCtrl.text.trim().isEmpty) {
         showErrorSnackBar(context, 'Hay un ítem sin descripción/nombre');
         return;
@@ -1106,7 +1110,7 @@ class _ImportarFacturaCompraPdfScreenState
         showErrorSnackBar(context, 'Costo unitario inválido en "${fila.descripcionCtrl.text}"');
         return;
       }
-      if (fila.esNuevo && (double.tryParse(fila.precioVentaCtrl.text) ?? 0) <= 0) {
+      if (fila.esNuevo && CurrencyUtils.parseDecimal(fila.precioVentaCtrl.text) <= 0) {
         showErrorSnackBar(context, 'Precio de venta inválido en "${fila.descripcionCtrl.text}"');
         return;
       }
@@ -1114,7 +1118,7 @@ class _ImportarFacturaCompraPdfScreenState
       // escribió algo debe ser un número válido (para no ignorar un typo en
       // silencio).
       if (!fila.esNuevo && fila.precioVentaCtrl.text.trim().isNotEmpty) {
-        final nuevoPrecio = double.tryParse(fila.precioVentaCtrl.text.trim());
+        final nuevoPrecio = CurrencyUtils.parseDecimalOrNull(fila.precioVentaCtrl.text);
         if (nuevoPrecio == null || nuevoPrecio <= 0) {
           showErrorSnackBar(
             context,
@@ -1172,14 +1176,14 @@ class _ImportarFacturaCompraPdfScreenState
     try {
       for (final fila in filasIncluidas) {
         final cantidad = double.tryParse(fila.cantidadCtrl.text) ?? 0;
-        final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+        final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
         final nombre = fila.descripcionCtrl.text.trim();
 
         String productoId;
         String productoNombre;
 
         if (fila.esNuevo) {
-          final precioVenta = double.tryParse(fila.precioVentaCtrl.text) ?? costo;
+          final precioVenta = CurrencyUtils.parseDecimalOrDefault(fila.precioVentaCtrl.text, costo);
           final nuevo = Producto(
             id: '',
             nombre: nombre,
@@ -1286,10 +1290,10 @@ class _ImportarFacturaCompraPdfScreenState
       // "nuevo precio de venta" quedó vacío, se reenvía el precio actual sin
       // cambios.
       for (final fila in filasParaActualizarCosto) {
-        final costo = double.tryParse(fila.costoCtrl.text) ?? 0;
+        final costo = CurrencyUtils.parseDecimal(fila.costoCtrl.text);
         final nuevoPrecioTexto = fila.precioVentaCtrl.text.trim();
         final nuevoPrecio =
-            nuevoPrecioTexto.isEmpty ? null : double.tryParse(nuevoPrecioTexto);
+            CurrencyUtils.parseDecimalOrNull(nuevoPrecioTexto);
         final precioAEnviar = (nuevoPrecio != null && nuevoPrecio > 0)
             ? nuevoPrecio
             : fila.original.precioActual;
@@ -1311,7 +1315,9 @@ class _ImportarFacturaCompraPdfScreenState
         try {
           final cacheProvider = Provider.of<DatosCacheProvider>(context, listen: false);
           await cacheProvider.forceRefreshProductos();
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('⚠️ No se refrescó el caché de productos tras importar: $e');
+        }
       }
 
       if (mounted) {
