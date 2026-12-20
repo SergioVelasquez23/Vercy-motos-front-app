@@ -1,10 +1,24 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../models/factura.dart';
 import '../models/pedido.dart';
 import '../utils/logger.dart';
 import 'factura_service.dart';
 import 'pedido_service.dart';
+
+/// Carga de una página de pedidos pagados (por defecto,
+/// `PedidoService.getTodosDocumentosPagadosPagina`).
+typedef TraerPaginaPedidos = Future<PaginaDocumentos> Function({
+  required int page,
+  required int size,
+  DateTime? desde,
+  bool incluirLocales,
+});
+
+/// Carga de las facturas tradicionales (por defecto, `FacturaService.getFacturas`).
+typedef TraerFacturas = Future<List<Factura>> Function();
 
 /// Caché en memoria para la pantalla "Lista documentos" (FacturasListScreen).
 ///
@@ -23,13 +37,48 @@ import 'pedido_service.dart';
 ///  - Se invalida ([invalidar]) al cobrar o emitir un documento, y tiene un
 ///    TTL de respaldo por si algo cambia desde otro dispositivo.
 class DocumentosCache {
-  DocumentosCache._();
+  DocumentosCache._({
+    TraerPaginaPedidos? traerPagina,
+    TraerFacturas? traerFacturas,
+  })  : _traerPaginaInyectada = traerPagina,
+        _traerFacturasInyectada = traerFacturas;
   static final DocumentosCache instance = DocumentosCache._();
+
+  /// Instancia aislada con las cargas reemplazadas, para tests (sin red).
+  @visibleForTesting
+  factory DocumentosCache.paraPruebas({
+    required TraerPaginaPedidos traerPagina,
+    required TraerFacturas traerFacturas,
+  }) =>
+      DocumentosCache._(
+        traerPagina: traerPagina,
+        traerFacturas: traerFacturas,
+      );
 
   static const Duration _ttl = Duration(minutes: 5);
 
-  final FacturaService _facturaService = FacturaService();
-  final PedidoService _pedidoService = PedidoService();
+  final TraerPaginaPedidos? _traerPaginaInyectada;
+  final TraerFacturas? _traerFacturasInyectada;
+
+  // `late`: en tests con cargas inyectadas nunca se crean los servicios reales.
+  late final FacturaService _facturaService = FacturaService();
+  late final PedidoService _pedidoService = PedidoService();
+
+  Future<PaginaDocumentos> _traerPagina({
+    required int page,
+    required int size,
+    required DateTime? desde,
+    required bool incluirLocales,
+  }) =>
+      (_traerPaginaInyectada ?? _pedidoService.getTodosDocumentosPagadosPagina)(
+        page: page,
+        size: size,
+        desde: desde,
+        incluirLocales: incluirLocales,
+      );
+
+  Future<List<Factura>> _traerFacturas() =>
+      (_traerFacturasInyectada ?? _facturaService.getFacturas)();
 
   // --- Facturas tradicionales (lista completa, se trae una vez) ---
   List<Factura>? _facturas;
@@ -133,7 +182,7 @@ class DocumentosCache {
     required bool incluirLocales,
   }) async {
     if (size <= _maxPaginaBackend) {
-      return _pedidoService.getTodosDocumentosPagadosPagina(
+      return _traerPagina(
         page: page,
         size: size,
         desde: desde,
@@ -144,7 +193,7 @@ class DocumentosCache {
     var total = 0;
     var p = 0;
     while (true) {
-      final r = await _pedidoService.getTodosDocumentosPagadosPagina(
+      final r = await _traerPagina(
         page: p,
         size: _maxPaginaBackend,
         desde: desde,
@@ -171,7 +220,7 @@ class DocumentosCache {
     // página 0 se conserva lo que ya hubiera en caché.
     final necesitaFacturas = page == 0 && (forzar || !_facturasFrescas);
     final Future<List<Factura>> facturasFuture = necesitaFacturas
-        ? _facturaService.getFacturas()
+        ? _traerFacturas()
         : Future.value(_facturas ?? const []);
 
     final pedidosFuture = _traerPedidos(
