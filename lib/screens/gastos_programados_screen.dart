@@ -879,7 +879,7 @@ class __FormularioGastoProgramadoState
                 const SizedBox(height: 12),
 
                 DropdownButtonFormField<CategoriaGasto>(
-                  value: categoria,
+                  initialValue: categoria,
                   decoration: const InputDecoration(
                     labelText: 'Categoría',
                     border: OutlineInputBorder(),
@@ -899,7 +899,7 @@ class __FormularioGastoProgramadoState
                 const SizedBox(height: 12),
 
                 DropdownButtonFormField<FrecuenciaGasto>(
-                  value: frecuencia,
+                  initialValue: frecuencia,
                   decoration: const InputDecoration(
                     labelText: 'Frecuencia',
                     border: OutlineInputBorder(),

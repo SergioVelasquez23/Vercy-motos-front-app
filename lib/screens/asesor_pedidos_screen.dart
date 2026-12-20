@@ -1351,7 +1351,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: _categoriaSeleccionada,
+                      initialValue: _categoriaSeleccionada,
                       decoration: InputDecoration(
                         hintText: 'Categoría',
                         hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
@@ -3521,7 +3521,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
               children: [
                 // Tipo de persona
                 DropdownButtonFormField<String>(
-                  value: tipoPersona,
+                  initialValue: tipoPersona,
                   decoration: InputDecoration(
                     labelText: 'Tipo de Persona',
                     labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
@@ -3547,7 +3547,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                 SizedBox(height: 12),
                 // Tipo de documento
                 DropdownButtonFormField<String>(
-                  value: tipoDoc,
+                  initialValue: tipoDoc,
                   decoration: InputDecoration(
                     labelText: 'Tipo Documento',
                     labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
@@ -3866,7 +3866,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   ),
                   SizedBox(height: 8),
                   DropdownButtonFormField<String>(
-                    value: responsableIVA,
+                    initialValue: responsableIVA,
                     decoration: decoracionCampo(context, 'Responsable de IVA'),
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     dropdownColor: Theme.of(context).colorScheme.surface,
@@ -3877,7 +3877,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   ),
                   SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: calidadAgenteRetencion,
+                    initialValue: calidadAgenteRetencion,
                     decoration: decoracionCampo(context, 'Agente Retenedor'),
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     dropdownColor: Theme.of(context).colorScheme.surface,
@@ -3888,7 +3888,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   ),
                   SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: regimenTributario,
+                    initialValue: regimenTributario,
                     decoration: decoracionCampo(context, 'Régimen Tributario'),
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     dropdownColor: Theme.of(context).colorScheme.surface,
@@ -3900,7 +3900,7 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                   ),
                   SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: condicionPago,
+                    initialValue: condicionPago,
                     decoration: decoracionCampo(context, 'Condición de Pago'),
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     dropdownColor: Theme.of(context).colorScheme.surface,

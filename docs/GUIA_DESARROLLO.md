@@ -225,7 +225,9 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - ✅ `withOpacity` → `withValues` (1310 → 0, PR #16).
 - ✅ Helpers locales de formato duplicados → compartidos (56 → 27). Los 27 restantes no son copias: traducen nombres, fechas relativas ("Hoy", "Ayer"), formato ISO del backend o texto de reportes. Nuevos compartidos: `formatPorcentaje`, `DateTimeUtils.fechaCortaHora12h`, `jsonDouble` / `jsonInt` / `jsonCantidad` (`utils/json_parse.dart`).
 - ✅ `ScaffoldMessenger` a mano → `snackbar_helper` (59 → 14). Los 14 restantes son legítimos: avisos con botón (Compartir, Reintentar), `messenger` guardado antes de una espera asíncrona, y ocultar/limpiar avisos. Nuevo: `showLoadingSnackBar`.
-- **Meta:** `flutter analyze` sin warnings de deprecación.
+- ✅ Deprecaciones de widgets: `DropdownButtonFormField.value` → `initialValue` (49, renombre exacto: Flutter pasa `value` como `initialValue`), `Radio` → `RadioGroup` (4), `WillPopScope` → `PopScope(canPop: false)` (3).
+- Pendiente fuera de esta fase: `package:flutter/material.dart` → `material_ui` (deprecado desde Flutter 3.47; afecta a todos los archivos, esperar a que la API se estabilice) y `GlobalMaterialLocalizations` en `main.dart`.
+- **Meta:** `flutter analyze` sin warnings de deprecación de widgets.
 
 ### Fase 2 — Errores y red (1–2 meses)
 - `catch (_) {}` vacíos en cartera, pedidos y Matias primero (23 → 0).

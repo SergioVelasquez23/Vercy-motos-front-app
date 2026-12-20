@@ -734,7 +734,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
             spacing: 12,
             [
               DropdownButtonFormField<String>(
-                value: _tipoImpuesto,
+                initialValue: _tipoImpuesto,
                 decoration: InputDecoration(
                   labelText: 'Tipo Impuesto',
                   border: OutlineInputBorder(),

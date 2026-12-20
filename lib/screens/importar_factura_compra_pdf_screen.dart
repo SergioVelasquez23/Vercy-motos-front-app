@@ -402,7 +402,7 @@ class _ImportarFacturaCompraPdfScreenState
                         const SizedBox(width: 8),
                         Expanded(
                           child: DropdownButtonFormField<String>(
-                            value: destino,
+                            initialValue: destino,
                             decoration: const InputDecoration(labelText: 'Destino'),
                             dropdownColor: cs.surface,
                             style: TextStyle(color: cs.onSurface, fontSize: 13),
@@ -1024,7 +1024,7 @@ class _ImportarFacturaCompraPdfScreenState
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: fila.destino,
+                      initialValue: fila.destino,
                       decoration: const InputDecoration(labelText: 'Destino'),
                       dropdownColor: cs.surface,
                       style: TextStyle(color: cs.onSurface, fontSize: 13),

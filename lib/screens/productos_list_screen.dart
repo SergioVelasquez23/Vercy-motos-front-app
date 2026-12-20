@@ -1475,52 +1475,54 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  RadioListTile<String>(
-                    value: 'actualizar',
+                  RadioGroup<String>(
                     groupValue: modoCarga,
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppTheme.primary,
                     onChanged: (v) => setDialogState(() => modoCarga = v!),
-                    title: Text(
-                      'Actualizar inventario, precio y costo',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'Reemplaza el inventario, precio y costo por lo que traiga el Excel',
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                    ),
-                  ),
-                  RadioListTile<String>(
-                    value: 'sumar',
-                    groupValue: modoCarga,
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppTheme.primary,
-                    onChanged: (v) => setDialogState(() => modoCarga = v!),
-                    title: Text(
-                      'Sumar al inventario actual',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'Suma la cantidad del Excel al inventario que ya hay (precio y costo se actualizan igual)',
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                    ),
-                  ),
-                  RadioListTile<String>(
-                    value: 'solo_precio',
-                    groupValue: modoCarga,
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppTheme.primary,
-                    onChanged: (v) => setDialogState(() => modoCarga = v!),
-                    title: Text(
-                      'Solo actualizar precio',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'No toca el inventario ni otros datos. Ignora las filas de productos que no existan',
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                    child: Column(
+                      children: [
+                      RadioListTile<String>(
+                        value: 'actualizar',
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: AppTheme.primary,
+                        title: Text(
+                          'Actualizar inventario, precio y costo',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          'Reemplaza el inventario, precio y costo por lo que traiga el Excel',
+                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                        ),
+                      ),
+                      RadioListTile<String>(
+                        value: 'sumar',
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: AppTheme.primary,
+                        title: Text(
+                          'Sumar al inventario actual',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          'Suma la cantidad del Excel al inventario que ya hay (precio y costo se actualizan igual)',
+                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                        ),
+                      ),
+                      RadioListTile<String>(
+                        value: 'solo_precio',
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: AppTheme.primary,
+                        title: Text(
+                          'Solo actualizar precio',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          'No toca el inventario ni otros datos. Ignora las filas de productos que no existan',
+                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                        ),
+                      ),
+                      ],
                     ),
                   ),
                   SizedBox(height: 8),

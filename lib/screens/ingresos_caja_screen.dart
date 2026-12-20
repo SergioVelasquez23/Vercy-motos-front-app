@@ -495,7 +495,7 @@ class _IngresoCajaFormState extends State<_IngresoCajaForm> {
                 ),
                 SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  value: formaPago,
+                  initialValue: formaPago,
                   items: ['Efectivo', 'Transferencia', 'Tarjeta', 'Sistecredito', 'Datafono', 'Otro']
                       .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                       .toList(),

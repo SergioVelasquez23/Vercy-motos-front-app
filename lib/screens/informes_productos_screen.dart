@@ -1012,7 +1012,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: _tipoCaja,
+          initialValue: _tipoCaja,
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
