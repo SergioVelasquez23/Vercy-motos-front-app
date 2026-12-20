@@ -35,7 +35,7 @@ void main() {
       expect(opacidadDe(tester, find.text('hola')), 1);
     });
 
-    testWidgets('desmontarlo antes de que entre no deja temporizadores vivos', (tester) async {
+    testWidgets('desmontarlo antes de que entre no deja nada pendiente', (tester) async {
       await tester.pumpWidget(montar(const EntradaSuave(indice: 5, child: Text('hola'))));
       await tester.pumpWidget(const SizedBox());
     });

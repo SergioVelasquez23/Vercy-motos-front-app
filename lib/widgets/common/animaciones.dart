@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -38,9 +37,21 @@ class EntradaSuave extends StatefulWidget {
 }
 
 class _EntradaSuaveState extends State<EntradaSuave> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duracion);
-  late final Animation<double> _t = CurvedAnimation(parent: _c, curve: Motion.entrada);
-  Timer? _retraso;
+  // El retraso del escalonado va dentro de la propia animacion (un tramo quieto al principio),
+  // sin temporizadores aparte: asi no queda nada pendiente si la pantalla se cierra antes.
+  late final Duration _espera = Motion.escalon * widget.indice;
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: _espera + widget.duracion,
+  );
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(
+      _espera.inMicroseconds / (_espera + widget.duracion).inMicroseconds,
+      1,
+      curve: Motion.entrada,
+    ),
+  );
   bool _arrancado = false;
 
   @override
@@ -50,21 +61,13 @@ class _EntradaSuaveState extends State<EntradaSuave> with SingleTickerProviderSt
     _arrancado = true;
     if (Motion.reducida(context)) {
       _c.value = 1;
-      return;
-    }
-    final espera = Motion.escalon * widget.indice;
-    if (espera == Duration.zero) {
-      _c.forward();
     } else {
-      _retraso = Timer(espera, () {
-        if (mounted) _c.forward();
-      });
+      _c.forward();
     }
   }
 
   @override
   void dispose() {
-    _retraso?.cancel();
     _c.dispose();
     super.dispose();
   }
