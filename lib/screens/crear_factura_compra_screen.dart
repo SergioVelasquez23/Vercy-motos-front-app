@@ -1085,7 +1085,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 ),
                 SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: _origenCompra,
+                  initialValue: _origenCompra,
                   isExpanded: true,
                   dropdownColor: Theme.of(context).colorScheme.surface,
                   style: TextStyle(
@@ -1741,7 +1741,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _tipoImpuesto,
+                initialValue: _tipoImpuesto,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none),
@@ -1774,7 +1774,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _tipoDescuento,
+                initialValue: _tipoDescuento,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none),
@@ -1807,7 +1807,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _destinoSeleccionado,
+                initialValue: _destinoSeleccionado,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none, hintText: 'Destino'),

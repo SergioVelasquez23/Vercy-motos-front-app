@@ -491,7 +491,7 @@ class _PagoDialogState extends State<_PagoDialog> {
 
               // Medio de pago
               DropdownButtonFormField<String>(
-                value: _medioPago,
+                initialValue: _medioPago,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(

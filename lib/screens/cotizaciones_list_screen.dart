@@ -260,7 +260,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
           SizedBox(
             width: isMobile ? 160 : 220,
             child: DropdownButtonFormField<String>(
-              value: _filtroEstado,
+              initialValue: _filtroEstado,
               dropdownColor: Theme.of(context).colorScheme.surface,
               style: TextStyle(color: onSurface),
               isExpanded: true,

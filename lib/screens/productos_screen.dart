@@ -1157,7 +1157,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                             children: [
                               // Producto o Servicio
                               DropdownButtonFormField<String>(
-                                value: productoOServicioController.text.isNotEmpty
+                                initialValue: productoOServicioController.text.isNotEmpty
                                     ? productoOServicioController.text.toUpperCase()
                                     : 'PRODUCTO',
                                 dropdownColor: Theme.of(context).colorScheme.surface,
@@ -1486,7 +1486,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
                               // Control de inventario: desplegable (antes era
                               // texto libre y "si"/"Sí" se enviaban como false).
                               DropdownButtonFormField<String>(
-                                value: controlInventarioController.text.toUpperCase() == 'NO'
+                                initialValue: controlInventarioController.text.toUpperCase() == 'NO'
                                     ? 'NO'
                                     : 'SI',
                                 items: const [
@@ -1972,7 +1972,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
 
                     // Estado
                     DropdownButtonFormField<String>(
-                      value: estado,
+                      initialValue: estado,
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       dropdownColor: Theme.of(context).colorScheme.surface,
                       decoration: InputDecoration(
@@ -3585,8 +3585,8 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => WillPopScope(
-          onWillPop: () async => false,
+        builder: (context) => PopScope(
+          canPop: false,
           child: Center(
             child: Card(
               child: Padding(
@@ -3676,8 +3676,8 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => WillPopScope(
-          onWillPop: () async => false,
+        builder: (context) => PopScope(
+          canPop: false,
           child: Center(
             child: Card(
               child: Padding(

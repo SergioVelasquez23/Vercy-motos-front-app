@@ -1180,7 +1180,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         ? 'Cargando...'
         : (_facturadoresEnvios.isEmpty ? 'No hay usuarios disponibles' : 'Selecciona quién factura');
     return DropdownButtonFormField<String>(
-      value: _facturadorSeleccionado,
+      initialValue: _facturadorSeleccionado,
       isExpanded: true,
       decoration: InputDecoration(
         hintText: hint,
@@ -1629,7 +1629,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             ))),
             SizedBox(width: 12),
             Expanded(child: _buildExtraField('LISTA DE PRECIO', DropdownButtonFormField<String>(
-              value: _listaPrecios,
+              initialValue: _listaPrecios,
               decoration: _extraInputDecoration,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
               items: ['Detal', 'Mayor', 'Distribuidor']
@@ -1717,7 +1717,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             ))),
             SizedBox(width: 16),
             Expanded(child: _buildExtraField('LISTA DE PRECIO', DropdownButtonFormField<String>(
-              value: _listaPrecios,
+              initialValue: _listaPrecios,
               decoration: _extraInputDecoration,
               style: TextStyle(color: onSurface, fontSize: 14),
               items: ['Detal', 'Mayor', 'Distribuidor']
@@ -2456,7 +2456,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _origenSeleccionado,
+                              initialValue: _origenSeleccionado,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 14,
@@ -2517,7 +2517,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       final tipoImpuestoField = Expanded(
                         flex: 3,
                         child: DropdownButtonFormField<String>(
-                          value: _tipoImpuesto,
+                          initialValue: _tipoImpuesto,
                           style: fieldStyle,
                           dropdownColor: Theme.of(context).colorScheme.surface,
                           decoration: inputDecBase.copyWith(
@@ -2546,7 +2546,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       final tipoDescField = Expanded(
                         flex: 3,
                         child: DropdownButtonFormField<String>(
-                          value: _porcentajeTipoDescuento,
+                          initialValue: _porcentajeTipoDescuento,
                           style: fieldStyle,
                           dropdownColor: Theme.of(context).colorScheme.surface,
                           decoration: inputDecBase.copyWith(

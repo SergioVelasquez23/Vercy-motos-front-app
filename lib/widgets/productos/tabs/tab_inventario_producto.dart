@@ -58,7 +58,7 @@ class TabInventarioProducto extends StatelessWidget {
         ? value
         : (items.isNotEmpty ? items.first : null);
     return DropdownButtonFormField<String>(
-      value: safeValue,
+      initialValue: safeValue,
       dropdownColor: Theme.of(context).colorScheme.surface,
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       decoration: InputDecoration(

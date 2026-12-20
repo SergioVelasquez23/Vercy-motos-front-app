@@ -289,7 +289,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             Text('Datos de Identificación', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value:
+              initialValue:
                   _tipoPersonaController.text.isEmpty ||
                       _tipoPersonaController.text == 'Persona Natural'
                   ? 'natural'
@@ -321,7 +321,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             ),
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _tipoIdentificacionController.text.isEmpty
+              initialValue: _tipoIdentificacionController.text.isEmpty
                   ? 'CC'
                   : _tipoIdentificacionController.text,
               decoration: InputDecoration(
@@ -755,7 +755,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: _responsableIVA,
+                initialValue: _responsableIVA,
                 decoration: InputDecoration(
                   labelText: 'Responsable de IVA',
                   border: OutlineInputBorder(),
@@ -770,7 +770,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             SizedBox(width: 16),
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: _calidadAgenteRetencion,
+                initialValue: _calidadAgenteRetencion,
                 decoration: InputDecoration(
                   labelText: 'Agente Retenedor',
                   border: OutlineInputBorder(),
@@ -787,7 +787,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
         ),
         SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: _regimenTributario,
+          initialValue: _regimenTributario,
           decoration: InputDecoration(
             labelText: 'Régimen Tributario',
             border: OutlineInputBorder(),
@@ -821,7 +821,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             Text('Condiciones Comerciales', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: _condicionPago,
+          initialValue: _condicionPago,
           decoration: InputDecoration(
             labelText: 'Condición de Pago',
             border: OutlineInputBorder(),

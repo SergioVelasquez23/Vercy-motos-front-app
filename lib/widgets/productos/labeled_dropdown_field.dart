@@ -32,7 +32,7 @@ class LabeledDropdownField extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           DropdownButtonFormField<String>(
-            value: value,
+            initialValue: value,
             items: items.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
             onChanged: onChanged,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),

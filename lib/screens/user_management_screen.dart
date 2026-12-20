@@ -96,30 +96,34 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 ),
               ),
               SizedBox(height: 12),
-              ...availableRoles.map((role) {
-                final isSelected = selectedRole.toLowerCase() == role;
-                return RadioListTile<String>(
-                  title: Text(
-                    _formatRoleName(role),
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                  ),
-                  subtitle: Text(
-                    _getRoleDescription(role),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                      fontSize: 12,
-                    ),
-                  ),
-                  value: role,
-                  groupValue: selectedRole,
-                  activeColor: AppTheme.primary,
-                  onChanged: (value) {
-                    setDialogState(() {
-                      selectedRole = value!;
-                    });
-                  },
-                );
-              }).toList(),
+              RadioGroup<String>(
+                groupValue: selectedRole,
+                onChanged: (value) {
+                  setDialogState(() {
+                    selectedRole = value!;
+                  });
+                },
+                child: Column(
+                  children: availableRoles.map((role) {
+                    final isSelected = selectedRole.toLowerCase() == role;
+                    return RadioListTile<String>(
+                      title: Text(
+                        _formatRoleName(role),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                      ),
+                      subtitle: Text(
+                        _getRoleDescription(role),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
+                      ),
+                      value: role,
+                      activeColor: AppTheme.primary,
+                    );
+                  }).toList(),
+                ),
+              ),
             ],
           ),
           actions: [

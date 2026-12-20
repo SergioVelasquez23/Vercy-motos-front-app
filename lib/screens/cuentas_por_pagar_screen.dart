@@ -846,7 +846,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with Subm
 
                       // Tipo de cuenta
                       DropdownButtonFormField<TipoCuentaPagar>(
-                        value: tipoSeleccionado,
+                        initialValue: tipoSeleccionado,
                         decoration: const InputDecoration(
                           labelText: 'Tipo de cuenta',
                           prefixIcon: Icon(Icons.category),
@@ -944,7 +944,7 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> with Subm
                       ),
                       if (esRecurrente) ...[
                         DropdownButtonFormField<FrecuenciaCuentaPagar>(
-                          value: frecuenciaSeleccionada,
+                          initialValue: frecuenciaSeleccionada,
                           decoration: const InputDecoration(
                             labelText: 'Frecuencia',
                             prefixIcon: Icon(Icons.repeat),

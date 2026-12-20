@@ -1272,7 +1272,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
             border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
           ),
           child: DropdownButtonFormField<String>(
-            value: value,
+            initialValue: value,
             decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(

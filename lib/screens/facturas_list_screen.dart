@@ -466,7 +466,7 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
 
   Widget _buildFiltros() {
     final campoTipo = DropdownButtonFormField<String>(
-      value: _filtroTipo,
+      initialValue: _filtroTipo,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Tipo',

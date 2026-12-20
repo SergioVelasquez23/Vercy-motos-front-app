@@ -1111,7 +1111,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
           ),
           child: DropdownButtonFormField<String>(
             key: ValueKey('caja_form_$valorSeguro'),
-            value: valorSeguro,
+            initialValue: valorSeguro,
             isExpanded: true,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
@@ -1539,7 +1539,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                       ),
                       child: DropdownButtonFormField<String>(
                         key: ValueKey('tipoGasto_$_selectedTipoGastoIdNuevo'),
-                        value: _selectedTipoGastoIdNuevo,
+                        initialValue: _selectedTipoGastoIdNuevo,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 15,
@@ -1638,7 +1638,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                   ),
                 ),
                 child: DropdownButtonFormField<String>(
-                  value: _selectedFormaPago,
+                  initialValue: _selectedFormaPago,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
@@ -2036,7 +2036,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             child: DropdownButtonFormField<String>(
               key: ValueKey('impuesto_$_nuevoImpuestoTipo'),
-              value: _nuevoImpuestoTipo,
+              initialValue: _nuevoImpuestoTipo,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15),
               decoration: InputDecoration(
                 isDense: false,
@@ -2565,7 +2565,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
                             ),
                             border: OutlineInputBorder(),
                           ),
-                          value: _selectedCuadreId,
+                          initialValue: _selectedCuadreId,
                           dropdownColor: Theme.of(context).colorScheme.surface,
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                           items: [
