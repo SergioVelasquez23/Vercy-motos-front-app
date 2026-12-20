@@ -36,11 +36,13 @@ mixin PaginacionMixin<T extends StatefulWidget> on State<T> {
     if (lista.isEmpty) return [];
     final inicio = _paginaActual * itemsPorPagina;
     if (inicio >= lista.length) {
-      // La página actual ya no existe (un filtro redujo los resultados): al 0.
+      // La página actual ya no existe (se eliminó el último de la página o un filtro redujo los
+      // resultados): se queda en la última página que sí existe, no vuelve a la primera.
+      final ultima = (lista.length / itemsPorPagina).ceil() - 1;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _paginaActual != 0) setState(() => _paginaActual = 0);
+        if (mounted && _paginaActual != ultima) setState(() => _paginaActual = ultima);
       });
-      return lista.take(itemsPorPagina).toList();
+      return lista.skip(ultima * itemsPorPagina).take(itemsPorPagina).toList();
     }
     final fin = (inicio + itemsPorPagina).clamp(0, lista.length);
     return lista.sublist(inicio, fin);

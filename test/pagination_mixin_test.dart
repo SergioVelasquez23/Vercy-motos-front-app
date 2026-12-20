@@ -145,6 +145,22 @@ void main() {
       final pagina = state.paginarLista(List.generate(10, (i) => i));
       expect(pagina, List.generate(10, (i) => i));
     });
+
+    testWidgets('si la lista se encoge, se queda en la última página que existe (no vuelve a la primera)', (tester) async {
+      final state = await _pump(tester);
+
+      state.irPagina(2); // 45 items a 20 por página: la página 2 trae los últimos 5
+      await _pasarDebounce(tester);
+      expect(state.paginarLista(List.generate(45, (i) => i)), List.generate(5, (i) => 40 + i));
+
+      // Se eliminan 5: la página 2 ya no existe; debe mostrar la 1 (items 20..39), no la 0.
+      final pagina = state.paginarLista(List.generate(40, (i) => i));
+      expect(pagina, List.generate(20, (i) => 20 + i));
+      // En la app esto corre dentro de build (ya hay un frame en curso); aquí hay que pedir uno.
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(state.paginaActual, 1);
+    });
   });
 
   group('slotsPaginacion — regla de "…" estandarizada y ancho estable', () {
