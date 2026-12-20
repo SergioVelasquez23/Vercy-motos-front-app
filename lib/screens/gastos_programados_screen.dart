@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/caja/pagar_desde_caja.dart';
@@ -12,6 +11,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/submit_guard.dart';
+import '../utils/datetime_utils.dart';
 
 class GastosProgramadosScreen extends StatefulWidget {
   const GastosProgramadosScreen({Key? key}) : super(key: key);
@@ -683,7 +683,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                         ).textTheme.bodySmall?.copyWith(color: Colors.green),
                       ),
                       Text(
-                        DateFormat('dd/MM/yyyy').format(gasto.fechaUltimoPago!),
+                        DateTimeUtils.fecha(gasto.fechaUltimoPago!),
                         style: Theme.of(
                           context,
                         ).textTheme.bodySmall?.copyWith(color: Colors.green),
@@ -700,7 +700,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       Text(
-                        DateFormat('dd/MM/yyyy').format(gasto.proximaFecha!),
+                        DateTimeUtils.fecha(gasto.proximaFecha!),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),

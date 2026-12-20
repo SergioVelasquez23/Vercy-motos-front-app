@@ -9,6 +9,7 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/datetime_utils.dart';
 
 /// Rentabilidad por Producto y Cliente: responde "¿qué productos son más
 /// rentables?", "¿cuáles tienen mucha venta pero poco margen?" y "¿qué
@@ -491,7 +492,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
       'clientes': _resultadoClientes,
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateFormat('HH:mm').format(ahora),
+      'hora': DateTimeUtils.hora(ahora),
       'fechaDesde': formatearFechaCorta(_rangoSeleccionado!.start),
       'fechaHasta': formatearFechaCorta(_rangoSeleccionado!.end),
       'generadoPor': userProvider.userName ?? 'Sistema',

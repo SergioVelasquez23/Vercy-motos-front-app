@@ -9,6 +9,7 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/datetime_utils.dart';
 
 /// Comparación de Períodos: mes actual vs. mes anterior, o un rango contra el
 /// mismo rango del año anterior — usando la utilidad real (ventas, costo de
@@ -445,7 +446,7 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
           : 'Rango vs. mismo rango del año anterior',
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateFormat('HH:mm').format(ahora),
+      'hora': DateTimeUtils.hora(ahora),
       'generadoPor': userProvider.userName ?? 'Sistema',
     };
   }

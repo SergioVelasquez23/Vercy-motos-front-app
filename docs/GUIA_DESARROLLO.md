@@ -150,7 +150,19 @@ Hoy quedan **59** `ScaffoldMessenger` a mano en 26 archivos y **120** `AlertDial
 
 ### 4.3 Fechas
 
-Hoy no hay una fuente única: `DateTimeUtils` (zona horaria de Colombia, parseo seguro), `formatDate` / `formatDateOnly` en `format_utils.dart`, y 38 `DateFormat(...)` sueltos. **Decisión pendiente del dueño del proyecto:** elegir uno como oficial. Recomendación: `DateTimeUtils`, porque ya maneja la zona horaria de Colombia, agregándole los formatos de pantalla que hoy se repiten (`dd/MM/yyyy`, `dd/MM/yyyy HH:mm`).
+**Fuente única: `DateTimeUtils`** (`lib/utils/datetime_utils.dart`). Decidido el 20-dic-2026.
+
+| Formato | Usa |
+|---|---|
+| `16/07/2026` | `DateTimeUtils.fecha(d)` |
+| `16/07/2026 14:05` | `DateTimeUtils.fechaHora(d)` |
+| `16/07/2026 02:05 PM` | `DateTimeUtils.fechaHora12h(d)` |
+| `14:05` / `02:05 PM` | `DateTimeUtils.hora(d)` / `hora12h(d)` |
+| `2026-07-16` (API) | `DateTimeUtils.fechaIso(d)` |
+| Hora actual de Colombia | `DateTimeUtils.nowColombia()` |
+| Leer una fecha del backend | `DateTimeUtils.safeParse` / `safeParseFromJson` |
+
+No crees `DateFormat('dd/MM/yyyy')` ni helpers `_formatearFecha` locales. `formatDate` y `formatDateOnly` de `format_utils.dart` delegan en `DateTimeUtils` y se mantienen por compatibilidad. `DateFormat` sigue siendo válido para formatos poco comunes (`'MMMM yyyy'`) y para **leer** texto con `.parse`.
 
 ### 4.4 Otros
 
@@ -202,9 +214,9 @@ Tests de widget: inyecta fakes de servicio (patrón de `caja_y_gastos_secuencias
 Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta parar el desarrollo: se avanza al tocar cada módulo.
 
 ### Fase 0 — Bases (1 semana)
-- Proteger `main` en GitHub: PR obligatorio y "Flutter CI" en verde para mergear.
-- Terminar y mergear el trinquete del analizador en CI (que el número de warnings solo pueda bajar). Hoy `main` corre `flutter analyze --no-fatal-warnings`, que solo falla si el código no compila.
-- Decidir el helper oficial de fechas (§4.3).
+- ✅ `main` protegida con una regla de GitHub: PR obligatorio, check "analyze_and_test" en verde, sin force push ni borrado.
+- ✅ Trinquete del analizador en CI: el número de avisos solo puede bajar (`tool/analyze_ratchet.sh`, `tool/analyze_baseline.txt`).
+- ✅ Helper oficial de fechas: `DateTimeUtils` (§4.3).
 - ✅ Una sola implementación de moneda (`CurrencyUtils` y `formatCurrency` comparten `formatNumberWithDots`).
 - **Meta:** las decisiones tomadas y escritas en esta guía.
 

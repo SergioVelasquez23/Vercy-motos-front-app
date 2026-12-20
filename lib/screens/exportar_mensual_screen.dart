@@ -8,6 +8,7 @@ import '../providers/user_provider.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/datetime_utils.dart';
 
 class ExportarMensualScreen extends StatefulWidget {
   const ExportarMensualScreen({super.key});
@@ -766,7 +767,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     try {
       if (fecha is String) {
         final dateTime = DateTime.parse(fecha);
-        return DateFormat('dd/MM/yyyy HH:mm').format(dateTime);
+        return DateTimeUtils.fechaHora(dateTime);
       }
       return fecha.toString();
     } catch (e) {
