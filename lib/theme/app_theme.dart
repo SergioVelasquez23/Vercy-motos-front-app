@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../config/constants.dart';
 
 /// Paleta y estilos centrales de la aplicación.
 ///

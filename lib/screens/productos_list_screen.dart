@@ -1430,7 +1430,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   Future<void> _confirmarEliminacion(Producto producto) async {
     try {
       final service = ProductoService();
-      await service.deleteProducto(producto.id!);
+      await service.deleteProducto(producto.id);
 
       showSuccessSnackBar(context, 'Producto eliminado correctamente');
 

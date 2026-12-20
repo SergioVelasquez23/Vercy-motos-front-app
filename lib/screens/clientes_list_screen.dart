@@ -813,7 +813,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
       } else {
         await _seleccionarArchivoDesktop();
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
         
         
 

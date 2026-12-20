@@ -3564,7 +3564,7 @@ class _ProductosScreenState extends State<ProductosScreen> with SubmitGuard {
         // En desktop/mobile, usar file_picker
         await _seleccionarArchivoDesktop();
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
         
         
 
