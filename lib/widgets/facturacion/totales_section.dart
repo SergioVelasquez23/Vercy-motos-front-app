@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/item_pedido.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/currency_utils.dart';
+import '../../utils/facturacion_calculos.dart';
 
 class TotalesSection extends StatelessWidget {
   final List<ItemPedido> items;
@@ -23,30 +24,30 @@ class TotalesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtotal = items.fold(0.0, (sum, item) => sum + item.subtotal);
     final totalDctoProductos = items.fold(0.0, (sum, item) => sum + item.valorDescuento);
 
-    // Calcular retenciones
     final retencionPct = double.tryParse(retencionController.text) ?? 0;
     final reteIVAPct = double.tryParse(reteIVAController.text) ?? 0;
     final reteICAPct = double.tryParse(reteICAController.text) ?? 0;
     final aiuPct = double.tryParse(aiuController.text) ?? 0;
-    final dctoGeneral = double.tryParse(dctoGeneralController.text) ?? 0;
+    final dctoGeneral = CurrencyUtils.parseDecimal(dctoGeneralController.text);
 
-    final retencionValor = subtotal * (retencionPct / 100);
-    final reteIVAValor = subtotal * (reteIVAPct / 100);
-    final reteICAValor = subtotal * (reteICAPct / 100);
-    final aiuValor = subtotal * (aiuPct / 100);
-
-    final totalImpuestos = items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-    final total =
-        subtotal +
-        totalImpuestos +
-        aiuValor -
-        totalDctoProductos -
-        dctoGeneral -
-        totalRetenciones;
+    // Misma cuenta que usa facturacion_screen.dart al cobrar.
+    final totales = calcularTotalesFactura(
+      items: items,
+      retencionPct: retencionPct,
+      reteIVAPct: reteIVAPct,
+      reteICAPct: reteICAPct,
+      aiuPct: aiuPct,
+      dctoGeneral: dctoGeneral,
+    );
+    final subtotal = totales.subtotal;
+    final totalImpuestos = totales.totalImpuestos;
+    final retencionValor = totales.retencionValor;
+    final reteIVAValor = totales.reteIVAValor;
+    final reteICAValor = totales.reteICAValor;
+    final aiuValor = totales.aiuValor;
+    final total = totales.total;
 
     return Container(
       padding: EdgeInsets.all(24),

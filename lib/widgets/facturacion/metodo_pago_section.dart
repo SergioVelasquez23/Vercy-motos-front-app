@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/currency_utils.dart';
+import '../../controllers/facturacion_controller.dart';
 
 /// Selector de método de pago + campos de "Pago Múltiple" de
 /// facturacion_screen.dart, extraído tal cual (mismo layout, mismos
@@ -412,13 +413,13 @@ class MetodoPagoSection extends StatelessWidget {
       CurrencyUtils.parseDecimal(montoBancolombiaController.text);
 
   /// Aviso en vivo de cuánto llevan sumado los montos repartidos frente al
-  /// total a pagar — mismo criterio (tolerancia $10) que la validación al
-  /// guardar en facturacion_screen.dart, para que el usuario vea el problema
+  /// total a pagar — mismo criterio ([FacturacionController.toleranciaPagoMixto])
+  /// que la validación al cobrar, para que el usuario vea el problema
   /// antes de intentar cobrar.
   Widget _buildIndicadorSumaMixta(BuildContext context) {
     final suma = _sumaMontosMixtos;
     final diferencia = suma - totalAPagar;
-    final cuadra = diferencia.abs() <= 10;
+    final cuadra = const FacturacionController().cuadraPagoMixto(suma: suma, total: totalAPagar);
 
     final color = cuadra ? Colors.green : Colors.red;
 

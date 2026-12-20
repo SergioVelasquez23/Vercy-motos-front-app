@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vercy_motos/models/item_pedido.dart';
 import 'package:vercy_motos/utils/facturacion_calculos.dart';
 
 void main() {
@@ -135,6 +136,58 @@ void main() {
       );
 
       expect(r.precioUnitario.isFinite, isTrue);
+    });
+  });
+
+  group('calcularTotalesFactura', () {
+    // 2 × 50.000 con 10% de descuento e IVA 19% sobre la base con descuento,
+    // más 1 × 20.000 sin impuestos.
+    const items = [
+      ItemPedido(
+        productoId: 'a',
+        cantidad: 2,
+        precioUnitario: 50000,
+        valorDescuento: 10000,
+        valorImpuesto: 17100,
+      ),
+      ItemPedido(productoId: 'b', cantidad: 1, precioUnitario: 20000),
+    ];
+
+    test('sin retenciones: subtotal + IVA - descuentos', () {
+      final t = calcularTotalesFactura(items: items);
+      expect(t.subtotal, 120000);
+      expect(t.totalImpuestos, 17100);
+      expect(t.totalDescuentos, 10000);
+      expect(t.totalRetenciones, 0);
+      expect(t.total, 127100);
+    });
+
+    test('el descuento general (en pesos) se suma a los descuentos de línea', () {
+      final t = calcularTotalesFactura(items: items, dctoGeneral: 5000);
+      expect(t.totalDescuentos, 15000);
+      expect(t.total, 122100);
+    });
+
+    test('retenciones y AIU se calculan sobre el subtotal', () {
+      final t = calcularTotalesFactura(
+        items: items,
+        retencionPct: 2.5,
+        reteIVAPct: 1,
+        reteICAPct: 0.5,
+        aiuPct: 10,
+      );
+      expect(t.retencionValor, closeTo(3000, 0.001));
+      expect(t.reteIVAValor, closeTo(1200, 0.001));
+      expect(t.reteICAValor, closeTo(600, 0.001));
+      expect(t.aiuValor, closeTo(12000, 0.001));
+      expect(t.totalRetenciones, closeTo(4800, 0.001));
+      expect(t.total, closeTo(127100 + 12000 - 4800, 0.001));
+    });
+
+    test('sin items todo es 0', () {
+      final t = calcularTotalesFactura(items: const []);
+      expect(t.total, 0);
+      expect(t.subtotal, 0);
     });
   });
 }

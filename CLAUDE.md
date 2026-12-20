@@ -74,8 +74,9 @@ nuevo, revisa la lista de abajo.
   (mixto, cambio, etc.) centralizados.
 - `payment_mapping.dart`, `detalle_pago_options.dart` — mapeo de formas de
   pago entre front y backend.
-- `facturacion_calculos.dart` — cálculos de IVA/descuentos/AIU para
-  facturación.
+- `facturacion_calculos.dart` — cálculos de IVA/descuentos por línea y
+  `calcularTotalesFactura` (retenciones, AIU, descuento general) para la
+  factura completa. No volver a sumar los totales a mano en una pantalla.
 - `validacion_caja_util.dart` — `ValidacionCajaUtil` / `DetallesEfectivo`:
   parseo y validación de montos declarados al cerrar caja.
 - `pagination_mixin.dart` — `PaginacionMixin<T>`: mixin de paginación para
@@ -85,6 +86,13 @@ nuevo, revisa la lista de abajo.
   Usar en cualquier botón que dispare una petición de escritura al backend.
 - `retry_strategy.dart` — `RetryStrategyFactory.forEnvironment(...)`: reintentos
   HTTP con estrategia distinta según el entorno (local/producción/Render).
+
+## Controllers (`lib/controllers/`)
+
+- Lógica de pantallas sin widgets ni `BuildContext`, testeable sin montar el
+  árbol (guía §3.2). `facturacion_controller.dart` — `FacturacionController`:
+  validación del pago mixto (`toleranciaPagoMixto`), reparto del total por
+  forma de pago, desglose para la factura y datos del cliente del pedido.
 
 ## Servicios (`lib/services/`, 48 archivos)
 

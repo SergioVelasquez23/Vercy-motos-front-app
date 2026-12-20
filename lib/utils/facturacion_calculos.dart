@@ -8,6 +8,8 @@
 // redondeo, o cómo se interpreta un descuento en valor vs. porcentaje) tenía
 // que replicarse a mano en cada copia.
 
+import '../models/item_pedido_unified.dart';
+
 /// Resultado de aplicar descuento + IVA sobre cantidad × precio unitario.
 class CalculoItemFactura {
   final double subtotal;
@@ -115,5 +117,78 @@ RecalculoDesdeTotal recalcularBaseDesdeTotal({
     precioUnitario: nuevoPrecioUnitario,
     valorDescuento: nuevoValorDescuento,
     valorImpuesto: nuevoValorImpuesto,
+  );
+}
+
+/// Totales de una factura completa: suma de líneas, retenciones, AIU y
+/// descuento general.
+class TotalesFactura {
+  final double subtotal;
+  final double totalImpuestos;
+  final double totalDescuentos;
+  final double retencionValor;
+  final double reteIVAValor;
+  final double reteICAValor;
+  final double aiuValor;
+  final double total;
+
+  const TotalesFactura({
+    required this.subtotal,
+    required this.totalImpuestos,
+    required this.totalDescuentos,
+    required this.retencionValor,
+    required this.reteIVAValor,
+    required this.reteICAValor,
+    required this.aiuValor,
+    required this.total,
+  });
+
+  double get totalRetenciones => retencionValor + reteIVAValor + reteICAValor;
+}
+
+/// Totales de la factura tal como los muestra la pantalla de facturación.
+///
+/// Antes estaba copiado en `_guardarYPagar`, `_mostrarVistaPreviaFactura`,
+/// `_calcularTotalParaIndicadorMixto` y `TotalesSection`. Las retenciones,
+/// el reteIVA y el AIU se calculan sobre el subtotal sin descuentos; el
+/// [dctoGeneral] es un valor en pesos.
+///
+/// Ojo: el backend (`PedidoCalculosService.calcularPedido`) usa otra fórmula
+/// para las retenciones (sobre la base gravable, y el reteIVA sobre el IVA)
+/// y no suma AIU; solo la aplica al cancelar productos. No cambiar una sin
+/// decidir antes cuál es la correcta.
+TotalesFactura calcularTotalesFactura({
+  required Iterable<ItemPedidoUnified> items,
+  double retencionPct = 0,
+  double reteIVAPct = 0,
+  double reteICAPct = 0,
+  double aiuPct = 0,
+  double dctoGeneral = 0,
+}) {
+  var subtotal = 0.0;
+  var totalImpuestos = 0.0;
+  var totalDctoProductos = 0.0;
+  for (final item in items) {
+    subtotal += item.subtotal;
+    totalImpuestos += item.valorImpuesto;
+    totalDctoProductos += item.valorDescuento;
+  }
+
+  final retencionValor = subtotal * (retencionPct / 100);
+  final reteIVAValor = subtotal * (reteIVAPct / 100);
+  final reteICAValor = subtotal * (reteICAPct / 100);
+  final aiuValor = subtotal * (aiuPct / 100);
+  final totalDescuentos = dctoGeneral + totalDctoProductos;
+  final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
+
+  return TotalesFactura(
+    subtotal: subtotal,
+    totalImpuestos: totalImpuestos,
+    totalDescuentos: totalDescuentos,
+    retencionValor: retencionValor,
+    reteIVAValor: reteIVAValor,
+    reteICAValor: reteICAValor,
+    aiuValor: aiuValor,
+    total: subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones,
   );
 }
