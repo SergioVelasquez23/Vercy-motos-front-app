@@ -147,7 +147,7 @@ Hoy quedan **59** `ScaffoldMessenger` a mano en 26 archivos y **120** `AlertDial
 - **Mostrar:** `CurrencyUtils.format(valor)` → `$55.500`. Sin símbolo: `formatPlain`. Porcentajes: `formatPercentage` / `formatPercentageOf`.
 - **Escribir:** todo `TextFormField` de monto lleva `inputFormatters: [MilesInputFormatter()]`.
 - **Leer lo escrito:** `CurrencyUtils.parse(texto)` (enteros) o `CurrencyUtils.parseDecimal(texto)` (con decimales). Nunca `double.tryParse` directo sobre un campo con puntos de miles: "100.000" se lee como 100.
-- **Cálculos de pago e impuestos:** `PaymentCalculator`, `facturacion_calculos.dart`. No recalcules IVA en una pantalla.
+- **Cálculos de pago e impuestos:** `PaymentCalculator`, `facturacion_calculos.dart` (`calcularTotalesFactura` para el total de la factura), `FacturacionController` (pago mixto y reparto por forma de pago). No recalcules IVA ni totales en una pantalla.
 
 ### 4.3 Fechas
 
@@ -249,6 +249,9 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 - Interfaces `IXxxService` para `producto_service`, `cliente_service`, `pdf_service`, `proveedor_service` (los más usados).
 - Partir las pantallas grandes en el orden de §3.2.
 - **Meta:** ninguna pantalla sobre 1500 líneas; tests de controller para facturación y caja.
+- Avance:
+  - ✅ Corte 1 de facturación: totales en `calcularTotalesFactura` (antes copiados en 4 sitios) y `FacturacionController` con el pago mixto, el reparto por forma de pago y los datos del cliente; descuento general con `MilesInputFormatter`. `facturacion_screen.dart` 5514 → 5395 líneas.
+  - Siguiente corte: la secuencia de red de `_guardarYPagar` (crear, pagar, marcar asesor/cotización) al controller, con servicios por constructor e interfaz `IPedidoService`.
 
 ### Fase 4 — Profesional (cuando lo anterior esté)
 - Activar reglas de lint más estrictas en `analysis_options.yaml` (hoy solo `flutter_lints` sin reglas propias), por ejemplo `prefer_const_constructors`, `unawaited_futures`, `prefer_final_locals`, de a una.

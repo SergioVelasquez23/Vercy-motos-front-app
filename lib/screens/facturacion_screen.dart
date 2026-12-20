@@ -50,6 +50,7 @@ import '../utils/currency_utils.dart';
 import '../utils/borradores_utils.dart';
 import '../utils/payment_mapping.dart' as payment_mapping;
 import '../utils/facturacion_calculos.dart' as calculos;
+import '../controllers/facturacion_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/constants.dart';
 
@@ -129,6 +130,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
   final PDFService _pdfService = PDFService();
   final NegocioInfoService _negocioInfoService = NegocioInfoService();
   final ClienteService _clienteService = ClienteService();
+  final FacturacionController _facturacion = const FacturacionController();
 
   // Controladores de formulario
   final TextEditingController _clienteController = TextEditingController(
@@ -825,7 +827,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         _reteIVAController.text = draftProvider.reteIVA.toString();
         _reteICAController.text = draftProvider.reteICA.toString();
         _aiuController.text = draftProvider.aiu.toString();
-        _dctoGeneralController.text = draftProvider.dctoGeneral.toString();
+        _dctoGeneralController.text =
+            CurrencyUtils.formatForMilesInputAuto(draftProvider.dctoGeneral);
       });
 
       // Mostrar notificación
@@ -904,7 +907,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       draftProvider.setReteICA(double.tryParse(_reteICAController.text) ?? 0);
       draftProvider.setAiu(double.tryParse(_aiuController.text) ?? 0);
       draftProvider.setDctoGeneral(
-        double.tryParse(_dctoGeneralController.text) ?? 0,
+        CurrencyUtils.parseDecimal(_dctoGeneralController.text),
       );
 
       appLog(
@@ -3047,6 +3050,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     final campo = TextField(
       controller: _dctoGeneralController,
       keyboardType: TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
@@ -3874,7 +3878,9 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       _montoNequiController.text = '${montos['nequi'] ?? 0}';
       _montoDaviplataController.text = '${montos['daviplata'] ?? 0}';
       _montoBancolombiaController.text = '${montos['bancolombia'] ?? 0}';
-      _dctoGeneralController.text = '${b['dctoGeneral'] ?? 0}';
+      _dctoGeneralController.text = CurrencyUtils.formatForMilesInputAuto(
+        CurrencyUtils.parseDecimal('${b['dctoGeneral'] ?? 0}'),
+      );
       _retencionController.text = '${b['retencionPct'] ?? 0}';
       _reteIVAController.text = '${b['reteIVAPct'] ?? 0}';
       _reteICAController.text = '${b['reteICAPct'] ?? 0}';
@@ -3921,7 +3927,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
       final totalImpuestosBorrador = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
       final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
       final totalDescuentos = totalDctoProductos + dctoGeneral;
       final total = subtotal + totalImpuestosBorrador - totalDescuentos;
 
@@ -4171,26 +4177,31 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
   /// usa _guardarYPagar (y, por separado, TotalesSection para mostrarlo en
   /// pantalla). Se usa para el indicador en vivo de "Pago Múltiple": cuánto
   /// llevan sumado los montos repartidos frente a lo que falta cobrar.
-  double _calcularTotalParaIndicadorMixto() {
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final retencionPct = double.tryParse(_retencionController.text) ?? 0;
-    final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
-    final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
-    final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-    final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
+  double _calcularTotalParaIndicadorMixto() => _totalesActuales().total;
 
-    final retencionValor = subtotal * (retencionPct / 100);
-    final reteIVAValor = subtotal * (reteIVAPct / 100);
-    final reteICAValor = subtotal * (reteICAPct / 100);
-    final aiuValor = subtotal * (aiuPct / 100);
+  /// Totales de la factura con lo que hay ahora en el formulario.
+  calculos.TotalesFactura _totalesActuales() => calculos.calcularTotalesFactura(
+        items: _items,
+        retencionPct: double.tryParse(_retencionController.text) ?? 0,
+        reteIVAPct: double.tryParse(_reteIVAController.text) ?? 0,
+        reteICAPct: double.tryParse(_reteICAController.text) ?? 0,
+        aiuPct: double.tryParse(_aiuController.text) ?? 0,
+        dctoGeneral: CurrencyUtils.parseDecimal(_dctoGeneralController.text),
+      );
 
-    final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final totalDescuentos = dctoGeneral + totalDctoProductos;
-    final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-
-    return subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones;
-  }
+  /// Lo que el cajero escribió en cada campo de "Pago Múltiple".
+  Map<String, double> _montosMixtosIngresados() => {
+        'efectivo': CurrencyUtils.parseDecimal(_montoEfectivoController.text),
+        'transferencia': CurrencyUtils.parseDecimal(_montoTransferenciaController.text),
+        'tarjeta': CurrencyUtils.parseDecimal(_montoTarjetaController.text),
+        'sistecredito': CurrencyUtils.parseDecimal(_montoSistereditoController.text),
+        'bold': CurrencyUtils.parseDecimal(_montoBoldController.text),
+        'addi': CurrencyUtils.parseDecimal(_montoAddiController.text),
+        'credilondon': CurrencyUtils.parseDecimal(_montoCredilondonController.text),
+        'nequi': CurrencyUtils.parseDecimal(_montoNequiController.text),
+        'daviplata': CurrencyUtils.parseDecimal(_montoDaviplataController.text),
+        'bancolombia': CurrencyUtils.parseDecimal(_montoBancolombiaController.text),
+      };
 
   // Guardar y pagar - abre el diálogo de pago
   Future<void> _guardarYPagar() async {
@@ -4210,56 +4221,33 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
     try {
       // 🚀 GUARDAR TODOS LOS DATOS NECESARIOS ANTES DE LIMPIAR
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-      
-      // Calcular retenciones, descuentos e IVA
       final retencionPct = double.tryParse(_retencionController.text) ?? 0;
       final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
       final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
       final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
-
-      final retencionValor = subtotal * (retencionPct / 100);
-      final reteIVAValor = subtotal * (reteIVAPct / 100);
-      final reteICAValor = subtotal * (reteICAPct / 100);
-      final aiuValor = subtotal * (aiuPct / 100);
-
-      final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final totalDescuentos = dctoGeneral + totalDctoProductos;
-      final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-      final total =
-          subtotal +
-          totalImpuestos +
-          aiuValor -
-          totalDescuentos -
-          totalRetenciones;
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+      final totales = _totalesActuales();
+      final subtotal = totales.subtotal;
+      final retencionValor = totales.retencionValor;
+      final reteIVAValor = totales.reteIVAValor;
+      final reteICAValor = totales.reteICAValor;
+      final aiuValor = totales.aiuValor;
+      final totalImpuestos = totales.totalImpuestos;
+      final totalDescuentos = totales.totalDescuentos;
+      final totalRetenciones = totales.totalRetenciones;
+      final total = totales.total;
 
       // ✅ Pago mixto (ej. transferencia + efectivo): la suma de los montos
       // distribuidos no debe superar (ni quedar corta de) el total a pagar.
-      // Tolerancia de $10 por redondeos, igual criterio que en DialogoPago.
+      final montosMixtos = _montosMixtosIngresados();
       if (_metodoPago == 'multiple') {
-        final sumaMontosMixtos =
-            (CurrencyUtils.parseDecimal(_montoEfectivoController.text)) +
-            (CurrencyUtils.parseDecimal(_montoTransferenciaController.text)) +
-            (CurrencyUtils.parseDecimal(_montoTarjetaController.text)) +
-            (CurrencyUtils.parseDecimal(_montoSistereditoController.text)) +
-            (CurrencyUtils.parseDecimal(_montoBoldController.text)) +
-            (CurrencyUtils.parseDecimal(_montoAddiController.text)) +
-            (CurrencyUtils.parseDecimal(_montoCredilondonController.text)) +
-            (CurrencyUtils.parseDecimal(_montoNequiController.text)) +
-            (CurrencyUtils.parseDecimal(_montoDaviplataController.text)) +
-            (CurrencyUtils.parseDecimal(_montoBancolombiaController.text));
-        final diferenciaMontosMixtos = sumaMontosMixtos - total;
-
-        if (diferenciaMontosMixtos.abs() > 10) {
+        final aviso = _facturacion.validarPagoMixto(
+          suma: montosMixtos.values.fold(0.0, (a, b) => a + b),
+          total: total,
+        );
+        if (aviso != null) {
           setState(() => _isLoading = false);
-          showWarningSnackBar(
-            context,
-            diferenciaMontosMixtos < 0
-                ? 'El pago mixto no alcanza el total a pagar. Faltan ${CurrencyUtils.format(diferenciaMontosMixtos.abs())}.'
-                : 'El pago mixto supera el total a pagar. Sobran ${CurrencyUtils.format(diferenciaMontosMixtos)}.',
-          );
+          showWarningSnackBar(context, aviso);
           return;
         }
       }
@@ -4280,57 +4268,11 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       final tipoFacturaCapturado = _tipoFactura;
       final fechaFacturaCapturada = _fechaFactura;
       final fechaVencimientoCapturada = _fechaVencimiento;
-      final montoEfectivo = _metodoPago == 'efectivo'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoEfectivoController.text)
-                : 0.0);
-      final montoTransferencia = _metodoPago == 'transferencia'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoTransferenciaController.text)
-                : 0.0);
-      final montoTarjeta = _metodoPago == 'tarjeta'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoTarjetaController.text)
-                : 0.0);
-      final montoSistecredito = _metodoPago == 'sistecredito'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoSistereditoController.text)
-                : 0.0);
-      final montoDatafono = _metodoPago == 'datafono' ? total : 0.0;
-      final montoBold = _metodoPago == 'bold'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoBoldController.text)
-                : 0.0);
-      final montoAddi = _metodoPago == 'addi'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoAddiController.text)
-                : 0.0);
-      final montoCredilondon = _metodoPago == 'credilondon'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoCredilondonController.text)
-                : 0.0);
-      final montoNequi = _metodoPago == 'nequi'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoNequiController.text)
-                : 0.0);
-      final montoDaviplata = _metodoPago == 'daviplata'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoDaviplataController.text)
-                : 0.0);
-      final montoBancolombia = _metodoPago == 'bancolombia'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoBancolombiaController.text)
-                : 0.0);
+      final montosPago = _facturacion.montosPorMetodo(
+        metodo: _metodoPago,
+        total: total,
+        montosMixtos: montosMixtos,
+      );
       final esPedidoAsesor = widget.pedidoAsesor != null;
       final pedidoAsesorId = widget.pedidoAsesor?.id;
       final cotizacionId = widget.cotizacion?.id;
@@ -4409,17 +4351,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           // Preparar datos completos del cliente para guardar
           Map<String, dynamic>? datosAdicionales;
           if (clienteCapturado != null) {
-            datosAdicionales = {
-              'clienteNombreCompleto': clienteCapturado.nombreCompleto,
-              'clienteNit':
-                  '${clienteCapturado.tipoIdentificacion} ${clienteCapturado.numeroIdentificacion}${clienteCapturado.digitoVerificacion != null ? "-${clienteCapturado.digitoVerificacion}" : ""}',
-              'clienteDireccion': clienteCapturado.direccion,
-              'clienteTelefono': clienteCapturado.telefono,
-              'clienteCorreo': clienteCapturado.correo,
-              'clienteDepartamento': clienteCapturado.departamento,
-              'clienteCiudad': clienteCapturado.ciudad,
-              'clienteTipoId': clienteCapturado.tipoIdentificacion,
-            };
+            datosAdicionales = _facturacion.datosAdicionalesCliente(clienteCapturado);
           }
 
           // Crear el pedido
@@ -4472,17 +4404,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             pagoMultiple: metodoPagoUsado == 'multiple',
             medioPago: medioPagoUsado,
             detallePago: detallePagoUsado,
-            montoEfectivo: montoEfectivo,
-            montoTarjeta: montoTarjeta,
-            montoTransferencia: montoTransferencia,
-            montoSistecredito: montoSistecredito,
-            montoDatafono: montoDatafono,
-            montoBold: montoBold,
-            montoAddi: montoAddi,
-            montoCredilondon: montoCredilondon,
-            montoNequi: montoNequi,
-            montoDaviplata: montoDaviplata,
-            montoBancolombia: montoBancolombia,
+            montoEfectivo: montosPago['efectivo']!,
+            montoTarjeta: montosPago['tarjeta']!,
+            montoTransferencia: montosPago['transferencia']!,
+            montoSistecredito: montosPago['sistecredito']!,
+            montoDatafono: montosPago['datafono']!,
+            montoBold: montosPago['bold']!,
+            montoAddi: montosPago['addi']!,
+            montoCredilondon: montosPago['credilondon']!,
+            montoNequi: montosPago['nequi']!,
+            montoDaviplata: montosPago['daviplata']!,
+            montoBancolombia: montosPago['bancolombia']!,
             tipoCaja: pedidoCreado.tipoCaja ?? widget.tipoCaja,
           );
 
@@ -4607,41 +4539,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             // Agregar desglose de pagos mixtos si no vino del pedido
             if (metodoPagoUsado == 'multiple' &&
                 resumen['pagosParciales'] == null) {
-              final desglose = <Map<String, dynamic>>[];
-              if (montoEfectivo > 0)
-                desglose.add({'formaPago': 'Efectivo', 'monto': montoEfectivo});
-              if (montoTarjeta > 0)
-                desglose.add({'formaPago': 'Tarjeta', 'monto': montoTarjeta});
-              if (montoTransferencia > 0)
-                desglose.add({
-                  'formaPago': 'Transferencia',
-                  'monto': montoTransferencia,
-                });
-              if (montoSistecredito > 0)
-                desglose.add({
-                  'formaPago': 'Sistecredito',
-                  'monto': montoSistecredito,
-                });
-              if (montoDatafono > 0)
-                desglose.add({'formaPago': 'Datafono', 'monto': montoDatafono});
-              if (montoNequi > 0)
-                desglose.add({'formaPago': 'Nequi', 'monto': montoNequi});
-              if (montoDaviplata > 0)
-                desglose.add({'formaPago': 'DaviPlata', 'monto': montoDaviplata});
-              if (montoBancolombia > 0)
-                desglose.add({
-                  'formaPago': 'Bancolombia',
-                  'monto': montoBancolombia,
-                });
-              if (montoBold > 0)
-                desglose.add({'formaPago': 'Bold', 'monto': montoBold});
-              if (montoAddi > 0)
-                desglose.add({'formaPago': 'Addi', 'monto': montoAddi});
-              if (montoCredilondon > 0)
-                desglose.add({
-                  'formaPago': 'Credilondon',
-                  'monto': montoCredilondon,
-                });
+              final desglose = _facturacion.desglosePagosParciales(montosPago);
               if (desglose.isNotEmpty) resumen['pagosParciales'] = desglose;
             }
 
@@ -4827,19 +4725,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             fechaFactura: fechaFacturaCapturada,
             fechaVencimiento: fechaVencimientoCapturada,
             metodoPago: metodoPagoOriginal,
-            montosPago: {
-              'efectivo': montoEfectivo,
-              'transferencia': montoTransferencia,
-              'tarjeta': montoTarjeta,
-              'sistecredito': montoSistecredito,
-              'datafono': montoDatafono,
-              'bold': montoBold,
-              'addi': montoAddi,
-              'credilondon': montoCredilondon,
-              'nequi': montoNequi,
-              'daviplata': montoDaviplata,
-              'bancolombia': montoBancolombia,
-            },
+            montosPago: montosPago,
             dctoGeneral: dctoGeneral,
             retencionPct: retencionPct,
             reteIVAPct: reteIVAPct,
@@ -5079,23 +4965,18 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       );
 
       // Mismos cálculos que _guardarYPagar, pero sin persistir nada.
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
       final retencionPct = double.tryParse(_retencionController.text) ?? 0;
       final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
       final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
       final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
-
-      final retencionValor = subtotal * (retencionPct / 100);
-      final reteIVAValor = subtotal * (reteIVAPct / 100);
-      final reteICAValor = subtotal * (reteICAPct / 100);
-      final aiuValor = subtotal * (aiuPct / 100);
-
-      final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final totalDescuentos = dctoGeneral + totalDctoProductos;
-      final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-      final total = subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones;
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+      final totales = _totalesActuales();
+      final retencionValor = totales.retencionValor;
+      final reteIVAValor = totales.reteIVAValor;
+      final reteICAValor = totales.reteICAValor;
+      final aiuValor = totales.aiuValor;
+      final totalDescuentos = totales.totalDescuentos;
+      final total = totales.total;
 
       final userName = Provider.of<UserProvider>(context, listen: false).userName ?? 'Sistema';
 
