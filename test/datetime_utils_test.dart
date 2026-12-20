@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vercy_motos/utils/datetime_utils.dart';
+import 'package:vercy_motos/utils/format_utils.dart';
 
 void main() {
   group('DateTimeUtils.nowColombia', () {
@@ -170,6 +171,42 @@ void main() {
         DateTimeUtils.isValidDate(DateTime(2018, 1, 1), minYear: 2015, maxYear: 2020),
         isTrue,
       );
+    });
+  });
+
+  group('DateTimeUtils: formatos de pantalla (fuente única)', () {
+    final tarde = DateTime(2026, 7, 6, 14, 5);
+    final madrugada = DateTime(2026, 1, 9, 0, 7);
+    final mediodia = DateTime(2026, 12, 31, 12, 0);
+
+    test('fecha: dd/MM/yyyy con ceros', () {
+      expect(DateTimeUtils.fecha(tarde), '06/07/2026');
+    });
+
+    test('hora: 24 horas con ceros', () {
+      expect(DateTimeUtils.hora(tarde), '14:05');
+      expect(DateTimeUtils.hora(madrugada), '00:07');
+    });
+
+    test('hora12h: medianoche es 12 AM y mediodía 12 PM', () {
+      expect(DateTimeUtils.hora12h(tarde), '02:05 PM');
+      expect(DateTimeUtils.hora12h(madrugada), '12:07 AM');
+      expect(DateTimeUtils.hora12h(mediodia), '12:00 PM');
+    });
+
+    test('fechaHora y fechaHora12h', () {
+      expect(DateTimeUtils.fechaHora(tarde), '06/07/2026 14:05');
+      expect(DateTimeUtils.fechaHora12h(tarde), '06/07/2026 02:05 PM');
+    });
+
+    test('fechaIso: yyyy-MM-dd para la API', () {
+      expect(DateTimeUtils.fechaIso(tarde), '2026-07-06');
+    });
+
+    test('formatDate / formatDateOnly / formatTime12h delegan con la misma salida', () {
+      expect(formatDate(tarde), DateTimeUtils.fechaHora12h(tarde));
+      expect(formatDateOnly(tarde), DateTimeUtils.fecha(tarde));
+      expect(formatTime12h(madrugada), DateTimeUtils.hora12h(madrugada));
     });
   });
 }

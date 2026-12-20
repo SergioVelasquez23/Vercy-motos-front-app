@@ -12,6 +12,7 @@ Este proyecto ha duplicado varias veces la misma pieza (diálogos, snackbars, fo
 1. **Identifica qué vas a construir** y busca en la tabla §4 de `docs/GUIA_DESARROLLO.md` si ya existe. Casos más frecuentes:
    - Mensaje al usuario → `lib/utils/snackbar_helper.dart`, `lib/utils/dialogs_helper.dart`.
    - Dinero → `CurrencyUtils` y `MilesInputFormatter` (`lib/utils/currency_utils.dart`).
+   - Fechas → `DateTimeUtils.fecha / fechaHora / fechaHora12h / hora / fechaIso` (`lib/utils/datetime_utils.dart`).
    - HTTP → `BaseApiService` (`lib/services/base_api_service.dart`) y `api_error.dart`.
    - Encabezado, paginación, carga, error → `lib/widgets/common/`.
    - Doble clic → `SubmitGuard` (`lib/utils/submit_guard.dart`).

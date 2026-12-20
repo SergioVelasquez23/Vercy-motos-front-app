@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../models/cuenta_por_cobrar.dart';
 import '../models/pedido.dart';
@@ -13,6 +12,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/submit_guard.dart';
+import '../utils/datetime_utils.dart';
 
 class CuentasPorCobrarScreen extends StatefulWidget {
   const CuentasPorCobrarScreen({Key? key}) : super(key: key);
@@ -644,7 +644,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with Su
                 Icon(Icons.calendar_today, size: 16, color: estadoColor),
                 const SizedBox(width: 4),
                 Text(
-                  'Vence: ${DateFormat('dd/MM/yyyy').format(cuenta.fechaVencimiento)}',
+                  'Vence: ${DateTimeUtils.fecha(cuenta.fechaVencimiento)}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(width: 8),
@@ -822,7 +822,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with Su
                 Icon(Icons.calendar_today, size: 14, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 const SizedBox(width: 4),
                 Text(
-                  DateFormat('dd/MM/yyyy HH:mm').format(deuda.fecha),
+                  DateTimeUtils.fechaHora(deuda.fecha),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(width: 12),
@@ -973,7 +973,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with Su
               _buildDetalleRow('Cliente:', deuda.cliente ?? 'Sin cliente'),
               _buildDetalleRow(
                 'Fecha:',
-                DateFormat('dd/MM/yyyy HH:mm').format(deuda.fecha),
+                DateTimeUtils.fechaHora(deuda.fecha),
               ),
               _buildDetalleRow(
                 'Pedido:',
