@@ -1,5 +1,3 @@
-import '../utils/json_parse.dart';
-
 /// Modelo ItemPedido unificado para Flutter
 ///
 /// Versión 2.0 - Completamente compatible con backend Java
@@ -19,6 +17,8 @@ import '../utils/json_parse.dart';
 /// AUTOR: Sistema de Mejoras Arquitectónicas
 /// FECHA: Agosto 2025
 library;
+
+import '../utils/json_parse.dart';
 
 class ItemPedidoUnified {
   // 🏷️ IDENTIFICACIÓN
