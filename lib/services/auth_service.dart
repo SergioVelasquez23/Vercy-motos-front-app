@@ -14,6 +14,7 @@ import '../utils/jwt_utils.dart';
 import '../utils/connectivity_utils.dart';
 import '../config/api_config.dart';
 import '../utils/api_error.dart';
+import '../utils/snackbar_helper.dart';
 
 class AuthService {
   // Registro de usuario - Por defecto se registra como ASESOR
@@ -125,13 +126,7 @@ class AuthService {
         errorMsg = errorMessage(e);
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg),
-          backgroundColor: Colors.red,
-          duration: Duration(seconds: 5),
-        ),
-      );
+      showErrorSnackBar(context, errorMsg);
     }
   }
 

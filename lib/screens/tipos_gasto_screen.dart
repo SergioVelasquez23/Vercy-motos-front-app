@@ -4,6 +4,7 @@ import '../services/gasto_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
+import '../utils/snackbar_helper.dart';
 
 class TiposGastoScreen extends StatefulWidget {
   const TiposGastoScreen({super.key});
@@ -290,20 +291,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(message)),
-          ],
-        ),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 3),
-      ),
-    );
+    showSuccessSnackBar(context, message);
   }
 
   @override

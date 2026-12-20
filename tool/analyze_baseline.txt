@@ -1,2 +1,2 @@
 warnings=93
-issues=771
+issues=767

@@ -1000,26 +1000,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
   void _editarProducto(Producto producto) {
     // Cargar el producto completo del servidor antes de editar
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
-            SizedBox(width: 12),
-            Text('Cargando producto...'),
-          ],
-        ),
-        backgroundColor: Colors.blue,
-        duration: Duration(seconds: 10),
-      ),
-    );
+    showLoadingSnackBar(context, 'Cargando producto...', duration: const Duration(seconds: 10));
 
     // Guardar los valores locales que ya tenemos (productoOServicio puede venir correcto de la lista)
     final productoOServicioLocal = producto.productoOServicio;
@@ -1268,14 +1249,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                     if (nombreController.text.trim().isEmpty ||
                         precioController.text.trim().isEmpty ||
                         costoController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Por favor completa todos los campos obligatorios (Nombre, Precio, Costo)',
-                          ),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
+                      showWarningSnackBar(context, 'Por favor completa todos los campos obligatorios (Nombre, Precio, Costo)');
                       return;
                     }
 

@@ -122,16 +122,12 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
       _selectedIds.clear();
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          errores == 0
-              ? '$eliminados pedido(s) eliminado(s) exitosamente'
-              : '$eliminados eliminado(s), $errores con error',
-        ),
-        backgroundColor: errores == 0 ? Colors.green : Colors.orange,
-      ),
-    );
+    if (!mounted) return;
+    if (errores == 0) {
+      showSuccessSnackBar(context, '$eliminados pedido(s) eliminado(s) exitosamente');
+    } else {
+      showWarningSnackBar(context, '$eliminados eliminado(s), $errores con error');
+    }
 
     _cargarPedidosHoy();
   }

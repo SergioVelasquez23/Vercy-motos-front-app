@@ -352,12 +352,7 @@ class _RolesScreenState extends State<RolesScreen> {
     required bool activo,
   }) async {
     if (nombre.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('El nombre del rol es obligatorio'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showWarningSnackBar(context, 'El nombre del rol es obligatorio');
       return;
     }
 

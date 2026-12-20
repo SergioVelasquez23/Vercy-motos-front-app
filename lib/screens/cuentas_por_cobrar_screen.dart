@@ -166,12 +166,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with Su
               if (monto > 0 && monto <= cuenta.saldoPendiente) {
                 Navigator.pop(context, monto);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ingrese un monto válido'),
-                    backgroundColor: AppTheme.error,
-                  ),
-                );
+                showWarningSnackBar(context, 'Ingrese un monto válido');
               }
             },
             child: const Text('Registrar'),
@@ -1151,18 +1146,7 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> with Su
 
       setState(() => isLoading = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: AppTheme.white),
-              const SizedBox(width: 8),
-              Expanded(child: Text('Deuda pagada exitosamente')),
-            ],
-          ),
-          backgroundColor: AppTheme.primary,
-        ),
-      );
+      showSuccessSnackBar(context, 'Deuda pagada exitosamente');
 
       // Recargar las listas
       await _cargarCuentas();

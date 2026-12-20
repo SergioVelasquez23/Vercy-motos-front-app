@@ -1642,15 +1642,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                   size: 20,
                                 ),
                                 onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Total de ingresos de efectivo registrados en el sistema.',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                      backgroundColor: Colors.blue,
-                                    ),
-                                  );
+                                  showInfoSnackBar(context, 'Total de ingresos de efectivo registrados en el sistema.');
                                 },
                                 tooltip: 'Información sobre ingresos',
                                 style: IconButton.styleFrom(

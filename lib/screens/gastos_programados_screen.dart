@@ -174,12 +174,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
               if (monto > 0) {
                 Navigator.pop(context, monto);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ingrese un monto válido'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
+                showWarningSnackBar(context, 'Ingrese un monto válido');
               }
             },
             child: const Text('Marcar Pagado'),

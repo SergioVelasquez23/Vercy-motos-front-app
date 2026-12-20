@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/common/gradient_action_button.dart';
+import '../utils/snackbar_helper.dart';
 
 class TrasladosScreen extends StatefulWidget {
   const TrasladosScreen({super.key});
@@ -870,20 +871,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
   }
 
   void _mostrarExito(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(mensaje)),
-          ],
-        ),
-        backgroundColor: AppTheme.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    showSuccessSnackBar(context, mensaje);
   }
 
 }
@@ -2208,20 +2196,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
   }
 
   void _mostrarExito(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(mensaje)),
-          ],
-        ),
-        backgroundColor: AppTheme.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    showSuccessSnackBar(context, mensaje);
   }
 
 }

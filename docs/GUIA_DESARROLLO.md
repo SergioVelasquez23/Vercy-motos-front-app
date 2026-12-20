@@ -130,13 +130,14 @@ Orden sugerido por riesgo e impacto (pasa dinero o stock): `facturacion_screen.d
 
 | Necesitas | Usa | Archivo |
 |---|---|---|
-| Aviso de éxito / advertencia / info | `showSuccessSnackBar`, `showWarningSnackBar`, `showInfoSnackBar` | `utils/snackbar_helper.dart` |
+| Aviso de éxito / advertencia / info | `showSuccessSnackBar`, `showWarningSnackBar`, `showInfoSnackBar` (validaciones del formulario: advertencia) | `utils/snackbar_helper.dart` |
 | Mostrar un error | `showErrorSnackBar` (abre diálogo a propósito) | `utils/snackbar_helper.dart` |
 | Confirmar una acción | `showConfirmDialog` (soporta `isDangerous`) | `utils/dialogs_helper.dart` |
 | Pedir un motivo antes de eliminar | `showMotivoEliminacionDialog` | `utils/dialogs_helper.dart` |
 | Elegir caja LOCAL / ENVÍOS | `showEleccionCajaDialog` | `utils/dialogs_helper.dart` |
 | Elegir cámara o galería | `showImageSourceDialog` | `utils/dialogs_helper.dart` |
 | Informar algo | `showInfoDialog` / `showErrorDialog` | `utils/dialogs_helper.dart` |
+| Aviso mientras algo carga (con indicador) | `showLoadingSnackBar` | `utils/snackbar_helper.dart` |
 | Texto de error a partir de una excepción | `errorMessage(e)` | `utils/api_error.dart` |
 
 Hoy quedan **59** `ScaffoldMessenger` a mano en 26 archivos y **120** `AlertDialog` en 45 archivos. Muchos `AlertDialog` son formularios genuinos y deben quedarse; los que solo confirman o informan, migrarlos. `showConfirmDialog` solo se usa en 7 archivos: la mayoría de confirmaciones son copias a mano.
@@ -223,7 +224,7 @@ Cada fase tiene una meta medible con `tool/medir_redundancias.sh`. No hace falta
 ### Fase 1 — Limpieza mecánica (2–4 semanas, bajo riesgo)
 - ✅ `withOpacity` → `withValues` (1310 → 0, PR #16).
 - ✅ Helpers locales de formato duplicados → compartidos (56 → 27). Los 27 restantes no son copias: traducen nombres, fechas relativas ("Hoy", "Ayer"), formato ISO del backend o texto de reportes. Nuevos compartidos: `formatPorcentaje`, `DateTimeUtils.fechaCortaHora12h`, `jsonDouble` / `jsonInt` / `jsonCantidad` (`utils/json_parse.dart`).
-- `ScaffoldMessenger` a mano → `snackbar_helper` (59 → 0).
+- ✅ `ScaffoldMessenger` a mano → `snackbar_helper` (59 → 14). Los 14 restantes son legítimos: avisos con botón (Compartir, Reintentar), `messenger` guardado antes de una espera asíncrona, y ocultar/limpiar avisos. Nuevo: `showLoadingSnackBar`.
 - **Meta:** `flutter analyze` sin warnings de deprecación.
 
 ### Fase 2 — Errores y red (1–2 meses)

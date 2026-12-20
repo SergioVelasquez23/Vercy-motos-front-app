@@ -456,19 +456,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 8),
-                Expanded(child: Text('Vista previa cargada exitosamente')),
-              ],
-            ),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-          ),
-        );
+        showSuccessSnackBar(context, 'Vista previa cargada exitosamente', duration: const Duration(seconds: 2));
       }
     } catch (e) {
         

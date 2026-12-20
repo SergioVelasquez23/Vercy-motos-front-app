@@ -384,14 +384,7 @@ class _CategoriasScreenState extends State<CategoriasScreen>
                       : () => runGuarded(() async {
                           // Validar campos
                           if (nombreController.text.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Ingrese un nombre para la categoría',
-                                ),
-                                backgroundColor: Colors.redAccent,
-                              ),
-                            );
+                            showWarningSnackBar(context, 'Ingrese un nombre para la categoría');
                             return;
                           }
 
