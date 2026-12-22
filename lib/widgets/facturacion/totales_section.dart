@@ -24,29 +24,26 @@ class TotalesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalDctoProductos = items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-
     final retencionPct = double.tryParse(retencionController.text) ?? 0;
     final reteIVAPct = double.tryParse(reteIVAController.text) ?? 0;
     final reteICAPct = double.tryParse(reteICAController.text) ?? 0;
-    final aiuPct = double.tryParse(aiuController.text) ?? 0;
-    final dctoGeneral = CurrencyUtils.parseDecimal(dctoGeneralController.text);
 
-    // Misma cuenta que usa facturacion_screen.dart al cobrar.
+    // Misma cuenta que usa facturacion_screen.dart al cobrar. El AIU no suma
+    // al total, por eso no aparece aquí.
     final totales = calcularTotalesFactura(
       items: items,
       retencionPct: retencionPct,
       reteIVAPct: reteIVAPct,
       reteICAPct: reteICAPct,
-      aiuPct: aiuPct,
-      dctoGeneral: dctoGeneral,
+      dctoGeneral: CurrencyUtils.parseDecimal(dctoGeneralController.text),
     );
     final subtotal = totales.subtotal;
+    final totalDctoProductos = totales.descuentoProductos;
+    final dctoGeneral = totales.descuentoGeneral;
     final totalImpuestos = totales.totalImpuestos;
     final retencionValor = totales.retencionValor;
     final reteIVAValor = totales.reteIVAValor;
     final reteICAValor = totales.reteICAValor;
-    final aiuValor = totales.aiuValor;
     final total = totales.total;
 
     return Container(
@@ -84,8 +81,6 @@ class TotalesSection extends StatelessWidget {
               'ReteICA (${reteICAPct.toStringAsFixed(1)}%)',
               -reteICAValor,
             ),
-          if (aiuValor > 0)
-            _buildTotalRow(context, 'AIU (${aiuPct.toStringAsFixed(1)}%)', aiuValor),
           Divider(thickness: 2, color: Colors.grey.shade700),
           _buildTotalRow(context, 'TOTAL', total, isTotal: true),
         ],

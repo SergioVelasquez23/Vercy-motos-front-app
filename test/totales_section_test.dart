@@ -53,7 +53,7 @@ void main() {
     expect(find.textContaining('AIU'), findsNothing);
   });
 
-  testWidgets('con descuento de producto, dcto general, retenciones y AIU, calcula el TOTAL correcto', (tester) async {
+  testWidgets('retenciones sobre la base gravable, reteIVA sobre el IVA y el AIU fuera del total', (tester) async {
     final items = [
       const ItemPedido(
         productoId: 'p1',
@@ -65,11 +65,11 @@ void main() {
     ];
     await tester.pumpWidget(_wrap(
       items: items,
-      retencion: '2', // 100000 * 2% = 2000
-      reteIVA: '1', // 100000 * 1% = 1000
-      reteICA: '0.5', // 100000 * 0.5% = 500
-      aiu: '10', // 100000 * 10% = 10000
-      dctoGeneral: '3000',
+      retencion: '2', // base 92000 * 2% = 1840
+      reteIVA: '15', // IVA 19000 * 15% = 2850
+      reteICA: '0.5', // base 92000 * 0.5% = 460
+      aiu: '10', // informativo: no aparece ni suma
+      dctoGeneral: '3.000',
     ));
 
     expect(find.text('Dcto Producto'), findsOneWidget);
@@ -79,23 +79,20 @@ void main() {
     expect(find.text(CurrencyUtils.format(-3000)), findsOneWidget);
 
     expect(find.text('Retención (2.0%)'), findsOneWidget);
-    expect(find.text(CurrencyUtils.format(-2000)), findsOneWidget);
+    expect(find.text(CurrencyUtils.format(-1840)), findsOneWidget);
 
-    expect(find.text('ReteIVA (1.0%)'), findsOneWidget);
-    expect(find.text(CurrencyUtils.format(-1000)), findsOneWidget);
+    expect(find.text('ReteIVA (15.0%)'), findsOneWidget);
+    expect(find.text(CurrencyUtils.format(-2850)), findsOneWidget);
 
     expect(find.text('ReteICA (0.5%)'), findsOneWidget);
-    expect(find.text(CurrencyUtils.format(-500)), findsOneWidget);
+    expect(find.text(CurrencyUtils.format(-460)), findsOneWidget);
 
-    expect(find.text('AIU (10.0%)'), findsOneWidget);
-    expect(find.text(CurrencyUtils.format(10000)), findsOneWidget);
+    expect(find.textContaining('AIU'), findsNothing);
 
-    // 100000 (subtotal) + 19000 (impuesto) + 10000 (aiu)
-    //   - 5000 (dcto producto) - 3000 (dcto general)
-    //   - (2000 + 1000 + 500) (retenciones)
-    // = 117500
+    // base 92000 (100000 - 5000 - 3000) + IVA 19000
+    //   - (1840 + 2850 + 460) = 105850
     expect(find.text('TOTAL'), findsOneWidget);
-    expect(find.text(CurrencyUtils.format(117500)), findsOneWidget);
+    expect(find.text(CurrencyUtils.format(105850)), findsOneWidget);
   });
 
   testWidgets('con varios items, el subtotal e impuesto se suman entre todos', (tester) async {

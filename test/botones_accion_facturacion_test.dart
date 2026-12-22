@@ -22,7 +22,7 @@ Widget _wrap({
   VoidCallback? onGuardarYPagar,
   VoidCallback? onGuardarComoDeuda,
   VoidCallback? onVistaPrevia,
-  TextEditingController? dctoGeneralController,
+  double totalAPagar = 114000,
 }) {
   return MaterialApp(
     home: Scaffold(
@@ -33,27 +33,17 @@ Widget _wrap({
         onGuardarYPagar: onGuardarYPagar ?? () {},
         onGuardarComoDeuda: onGuardarComoDeuda ?? () {},
         onVistaPrevia: onVistaPrevia,
-        dctoGeneralController: dctoGeneralController,
+        totalAPagar: totalAPagar,
       ),
     ),
   );
 }
 
 void main() {
-  testWidgets('el total mostrado es subtotal + impuestos - descuentos de los items', (tester) async {
-    await tester.pumpWidget(_wrap());
+  testWidgets('muestra el total que calcula la pantalla, sin recalcularlo', (tester) async {
+    await tester.pumpWidget(_wrap(totalAPagar: 98765));
 
-    // subtotal(100000) + impuesto(19000) - descuento(5000) = 114000
-    expect(find.text(CurrencyUtils.format(114000)), findsOneWidget);
-  });
-
-  testWidgets('el descuento general del controller se resta del total', (tester) async {
-    await tester.pumpWidget(_wrap(
-      dctoGeneralController: TextEditingController(text: '4000'),
-    ));
-
-    // 114000 - 4000 = 110000
-    expect(find.text(CurrencyUtils.format(110000)), findsOneWidget);
+    expect(find.text(CurrencyUtils.format(98765)), findsOneWidget);
   });
 
   testWidgets('tocar "Guardar y Pagar" dispara onGuardarYPagar', (tester) async {

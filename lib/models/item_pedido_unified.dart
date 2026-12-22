@@ -19,8 +19,9 @@
 library;
 
 import '../utils/json_parse.dart';
+import 'linea_venta.dart';
 
-class ItemPedidoUnified {
+class ItemPedidoUnified implements LineaVenta {
   // 🏷️ IDENTIFICACIÓN
   final String? id; // Opcional, generado por backend
 
@@ -43,8 +44,10 @@ class ItemPedidoUnified {
 
   // 💰 IMPUESTOS Y DESCUENTOS POR ÍTEM
   final double porcentajeImpuesto; // % IVA del ítem (0, 5, 19...)
+  @override
   final double valorImpuesto; // Valor calculado del IVA
   final double porcentajeDescuento; // % descuento del ítem
+  @override
   final double valorDescuento; // Valor calculado del descuento
 
   // 🏗️ CONSTRUCTOR PRINCIPAL
@@ -91,6 +94,7 @@ class ItemPedidoUnified {
   // 🧮 CÁLCULOS AUTOMÁTICOS
   /// Subtotal calculado automáticamente
   /// No se almacena - siempre se calcula en tiempo real
+  @override
   double get subtotal => precioUnitario * cantidad;
 
   // 🔄 MÉTODOS DE COPIA INMUTABLE

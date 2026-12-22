@@ -75,8 +75,9 @@ nuevo, revisa la lista de abajo.
 - `payment_mapping.dart`, `detalle_pago_options.dart` — mapeo de formas de
   pago entre front y backend.
 - `facturacion_calculos.dart` — cálculos de IVA/descuentos por línea y
-  `calcularTotalesFactura` (retenciones, AIU, descuento general) para la
-  factura completa. No volver a sumar los totales a mano en una pantalla.
+  `calcularTotalesVenta` / `calcularTotalesFactura`: **la única fórmula de
+  totales de venta** (factura, POS, deuda, borrador, cotización, PDF). Ver
+  «Totales de venta» abajo.
 - `validacion_caja_util.dart` — `ValidacionCajaUtil` / `DetallesEfectivo`:
   parseo y validación de montos declarados al cerrar caja.
 - `pagination_mixin.dart` — `PaginacionMixin<T>`: mixin de paginación para
@@ -156,4 +157,16 @@ flutter test --concurrency=1       # 280+ tests, correr con concurrency=1 por me
   que edite productos, pasa `original:`. Test: `test/stock_solo_si_cambia_test.dart`.
 - Un producto nuevo se crea con `controlInventario: 'SI'` (los de "mano de obra" los fuerza el backend a no controlar).
 - Los snackbars y avisos van por `utils/snackbar_helper.dart`; los errores de venta/compra/caja se muestran, no se tragan.
+
+## Totales de venta: una sola fórmula, igual en front y backend
+
+- Front: `calcularTotalesVenta` (`utils/facturacion_calculos.dart`). Backend:
+  `CalculadoraTotalesVenta`. Retención y reteICA sobre la base gravable
+  (subtotal − descuentos), reteIVA sobre el IVA, total = base + IVA −
+  retenciones, redondeado a centavos. El AIU no suma al total.
+- Ninguna pantalla, widget o modelo suma retenciones o totales por su cuenta:
+  recibe el total calculado o llama a esa función. Las líneas de cotización y
+  de pedido cumplen `LineaVenta` para usar la misma función.
+- Los casos `[PARIDAD]` de `test/facturacion_calculos_test.dart` están
+  repetidos en el backend. Si cambias la fórmula, cambia los dos lados.
 

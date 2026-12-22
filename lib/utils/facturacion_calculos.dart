@@ -8,7 +8,7 @@
 // redondeo, o cómo se interpreta un descuento en valor vs. porcentaje) tenía
 // que replicarse a mano en cada copia.
 
-import '../models/item_pedido_unified.dart';
+import '../models/linea_venta.dart';
 
 /// Resultado de aplicar descuento + IVA sobre cantidad × precio unitario.
 class CalculoItemFactura {
@@ -120,75 +120,119 @@ RecalculoDesdeTotal recalcularBaseDesdeTotal({
   );
 }
 
-/// Totales de una factura completa: suma de líneas, retenciones, AIU y
-/// descuento general.
+/// Totales de un documento de venta (factura, POS, deuda, cotización).
 class TotalesFactura {
+  /// Suma de cantidad × precio, sin impuestos ni descuentos.
   final double subtotal;
-  final double totalImpuestos;
+  final double descuentoProductos;
+  final double descuentoGeneral;
   final double totalDescuentos;
+
+  /// Subtotal menos descuentos: base de la retención en la fuente y del
+  /// reteICA.
+  final double baseGravable;
+  final double totalImpuestos;
   final double retencionValor;
   final double reteIVAValor;
   final double reteICAValor;
-  final double aiuValor;
+
+  /// Base gravable + IVA - retenciones: lo que se cobra.
   final double total;
 
   const TotalesFactura({
     required this.subtotal,
-    required this.totalImpuestos,
+    required this.descuentoProductos,
+    required this.descuentoGeneral,
     required this.totalDescuentos,
+    required this.baseGravable,
+    required this.totalImpuestos,
     required this.retencionValor,
     required this.reteIVAValor,
     required this.reteICAValor,
-    required this.aiuValor,
     required this.total,
   });
 
   double get totalRetenciones => retencionValor + reteIVAValor + reteICAValor;
 }
 
-/// Totales de la factura tal como los muestra la pantalla de facturación.
+/// Redondea a centavos para quitar la basura de punto flotante
+/// (220000.00050000002). Igual que el backend.
+double redondearCentavos(double valor) => (valor * 100).roundToDouble() / 100;
+
+/// La única fórmula de totales de venta del front. Es la misma de
+/// `CalculadoraTotalesVenta` en el backend; si cambias una, cambia la otra y
+/// los casos de `test/facturacion_calculos_test.dart`, que repiten los del
+/// backend (`CalculadoraTotalesVentaTest`).
 ///
-/// Antes estaba copiado en `_guardarYPagar`, `_mostrarVistaPreviaFactura`,
-/// `_calcularTotalParaIndicadorMixto` y `TotalesSection`. Las retenciones,
-/// el reteIVA y el AIU se calculan sobre el subtotal sin descuentos; el
-/// [dctoGeneral] es un valor en pesos.
+/// - Descuentos = descuentos de línea + descuento general (en pesos).
+/// - Base gravable = subtotal - descuentos (nunca negativa).
+/// - Retención en la fuente y reteICA: % sobre la base gravable.
+/// - ReteIVA: % sobre el IVA.
+/// - Total = base gravable + IVA - retenciones (nunca negativo).
 ///
-/// Ojo: el backend (`PedidoCalculosService.calcularPedido`) usa otra fórmula
-/// para las retenciones (sobre la base gravable, y el reteIVA sobre el IVA)
-/// y no suma AIU; solo la aplica al cancelar productos. No cambiar una sin
-/// decidir antes cuál es la correcta.
-TotalesFactura calcularTotalesFactura({
-  required Iterable<ItemPedidoUnified> items,
+/// [totalImpuestos] es la suma del IVA de las líneas, que ya se calcula sobre
+/// el precio con el descuento de línea (ver [calcularItemFactura]). El AIU no
+/// forma parte del total: ni el backend ni la DIAN lo usan.
+TotalesFactura calcularTotalesVenta({
+  required double subtotal,
+  required double totalImpuestos,
+  double descuentoProductos = 0,
+  double descuentoGeneral = 0,
   double retencionPct = 0,
   double reteIVAPct = 0,
   double reteICAPct = 0,
-  double aiuPct = 0,
+}) {
+  final totalDescuentos = descuentoProductos + descuentoGeneral;
+  final baseGravable = subtotal - totalDescuentos > 0 ? subtotal - totalDescuentos : 0.0;
+  // Cada retención se redondea antes de restarla, para que el total cuadre
+  // al centavo con las filas que se imprimen.
+  final retencionValor = redondearCentavos(baseGravable * retencionPct / 100);
+  final reteIVAValor = redondearCentavos(totalImpuestos * reteIVAPct / 100);
+  final reteICAValor = redondearCentavos(baseGravable * reteICAPct / 100);
+  final total = baseGravable + totalImpuestos - retencionValor - reteIVAValor - reteICAValor;
+
+  return TotalesFactura(
+    subtotal: subtotal,
+    descuentoProductos: descuentoProductos,
+    descuentoGeneral: descuentoGeneral,
+    totalDescuentos: totalDescuentos,
+    baseGravable: baseGravable,
+    totalImpuestos: totalImpuestos,
+    retencionValor: retencionValor,
+    reteIVAValor: reteIVAValor,
+    reteICAValor: reteICAValor,
+    total: total > 0 ? redondearCentavos(total) : 0.0,
+  );
+}
+
+/// [calcularTotalesVenta] a partir de las líneas de un pedido, factura o
+/// cotización.
+TotalesFactura calcularTotalesFactura({
+  required Iterable<LineaVenta> items,
+  double retencionPct = 0,
+  double reteIVAPct = 0,
+  double reteICAPct = 0,
   double dctoGeneral = 0,
 }) {
   var subtotal = 0.0;
   var totalImpuestos = 0.0;
-  var totalDctoProductos = 0.0;
+  var descuentoProductos = 0.0;
   for (final item in items) {
     subtotal += item.subtotal;
     totalImpuestos += item.valorImpuesto;
-    totalDctoProductos += item.valorDescuento;
+    descuentoProductos += item.valorDescuento;
   }
-
-  final retencionValor = subtotal * (retencionPct / 100);
-  final reteIVAValor = subtotal * (reteIVAPct / 100);
-  final reteICAValor = subtotal * (reteICAPct / 100);
-  final aiuValor = subtotal * (aiuPct / 100);
-  final totalDescuentos = dctoGeneral + totalDctoProductos;
-  final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-
-  return TotalesFactura(
+  return calcularTotalesVenta(
     subtotal: subtotal,
     totalImpuestos: totalImpuestos,
-    totalDescuentos: totalDescuentos,
-    retencionValor: retencionValor,
-    reteIVAValor: reteIVAValor,
-    reteICAValor: reteICAValor,
-    aiuValor: aiuValor,
-    total: subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones,
+    descuentoProductos: descuentoProductos,
+    descuentoGeneral: dctoGeneral,
+    retencionPct: retencionPct,
+    reteIVAPct: reteIVAPct,
+    reteICAPct: reteICAPct,
   );
 }
+
+/// Valor del AIU que se guarda con el pedido. Es informativo: no suma al
+/// total (ver [calcularTotalesVenta]).
+double valorAiuInformativo(double subtotal, double aiuPct) => subtotal * aiuPct / 100;

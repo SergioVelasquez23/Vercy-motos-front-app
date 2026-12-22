@@ -11,7 +11,9 @@ class BotonesAccionFacturacion extends StatelessWidget {
   final VoidCallback onGuardarYPagar;
   final VoidCallback onGuardarComoDeuda;
   final VoidCallback? onVistaPrevia;
-  final TextEditingController? dctoGeneralController;
+  /// Total a cobrar, calculado por la pantalla con `calcularTotalesFactura`
+  /// (el mismo que muestra `TotalesSection`). Este widget no recalcula.
+  final double totalAPagar;
 
   const BotonesAccionFacturacion({
     super.key,
@@ -21,17 +23,11 @@ class BotonesAccionFacturacion extends StatelessWidget {
     required this.onGuardarYPagar,
     required this.onGuardarComoDeuda,
     this.onVistaPrevia,
-    this.dctoGeneralController,
+    required this.totalAPagar,
   });
 
   @override
   Widget build(BuildContext context) {
-    final baseSubtotal = items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestos = items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoProductos = items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final dctoGeneral = double.tryParse(dctoGeneralController?.text ?? '') ?? 0;
-    final subtotal = baseSubtotal + totalImpuestos - totalDctoProductos - dctoGeneral;
-
     return Container(
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -62,7 +58,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  CurrencyUtils.format(subtotal),
+                  CurrencyUtils.format(totalAPagar),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
