@@ -84,6 +84,11 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
     if (_esEdicion) {
       _cargarDatosCliente();
     }
+
+    // El desplegable muestra 'CC' por defecto: guardar ese mismo valor
+    if (_tipoIdentificacionController.text.isEmpty) {
+      _tipoIdentificacionController.text = 'CC';
+    }
   }
 
   Future<void> _cargarDepartamentos() async {
