@@ -552,7 +552,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
       extra: cliente,
     );
 
-    if (resultado == true) {
+    if (resultado != null) {
       _cargarClientes();
     }
   }
