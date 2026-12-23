@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/gasto.dart';
 import '../services/gasto_service.dart';
+import '../services/pagina_servidor.dart';
 import '../services/cuadre_caja_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
@@ -45,6 +47,27 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
   Map<String, String> _tipoCajaPorCuadreId = {};
   bool _isLoading = false;
 
+  /// El servidor filtra y pagina (`GET /api/gastos/pagina`): antes se bajaban
+  /// todos los gastos y todas las cajas de la historia. Sin ese endpoint se
+  /// vuelve a lo de antes ([_aplicarFiltrosLocal]).
+  bool _paginadoServidor = true;
+  int _total = 0;
+  /// Suma de todos los gastos filtrados (del servidor, no solo de la página).
+  double _totalMonto = 0;
+  Timer? _debounceFiltros;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  /// Con paginación del servidor ya llega solo la página.
+  List<Gasto> get _visibles =>
+      _paginadoServidor ? _gastosFiltrados : paginarLista(_gastosFiltrados);
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarPagina();
+  }
+
   // Barra visible para el scroll vertical de toda la pantalla (filtros +
   // tabla + paginación): sin esto, la única forma de scrollear era la rueda
   // del mouse, que avanza mucho por cada "click" y no deja leer la lista con
@@ -61,6 +84,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
   @override
   void dispose() {
     _filtroNumeroController.dispose();
+    _debounceFiltros?.cancel();
     _filtroProveedorController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -69,43 +93,123 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
   Future<void> _cargarDatos() async {
     setState(() => _isLoading = true);
     try {
-      final gastosFuture = _gastoService.getAllGastos();
-      // Todos los cuadres (no solo los abiertos): un gasto puede pertenecer
-      // a una caja ya cerrada y aun así hay que poder identificar si era
-      // Local o Envíos.
-      final cuadresFuture = _cuadreCajaService.getAllCuadres();
-      final gastos = await gastosFuture;
-      final cuadres = await cuadresFuture;
-
-      // Extraer tipos de gasto únicos
-      final tiposGastoSet = <String>{'TODOS'};
-      for (var gasto in gastos) {
-        if (gasto.tipoGastoNombre.isNotEmpty) {
-          tiposGastoSet.add(gasto.tipoGastoNombre);
-        }
+      final pagina = await _pedirPagina();
+      if (pagina.esPaginado) {
+        if (!mounted) return;
+        _mostrarPagina(pagina);
+        return;
       }
-
-      final tipoCajaPorCuadreId = <String, String>{};
-      for (final cuadre in cuadres) {
-        if (cuadre.id != null) {
-          tipoCajaPorCuadreId[cuadre.id!] = cuadre.tipoCaja;
-        }
-      }
-
-      setState(() {
-        _gastos = gastos;
-        _tiposGastoFiltro = tiposGastoSet.toList()..sort();
-        _tipoCajaPorCuadreId = tipoCajaPorCuadreId;
-        _aplicarFiltros();
-      });
+      await _cargarTodosLocal(pagina.items);
     } catch (e) {
-      showErrorDialog(context, 'Error al cargar datos: ${errorMessage(e)}');
+      if (mounted) showErrorDialog(context, 'Error al cargar datos: ${errorMessage(e)}');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
+  Future<PaginaServidor<Gasto>> _pedirPagina() {
+    final fin = _fechaFin;
+    return _gastoService.obtenerGastosPagina(
+      page: paginaActual,
+      size: itemsPorPagina,
+      numero: _filtroNumeroController.text,
+      proveedor: _filtroProveedorController.text,
+      desde: _fechaInicio,
+      // Todo el día de la fecha fin.
+      hasta: fin == null ? null : DateTime(fin.year, fin.month, fin.day, 23, 59, 59, 999),
+      soloPorPagar: _soloCuentasPorPagar,
+      tipoGasto: _tipoGastoSeleccionado,
+      tipoCaja: _cajaSeleccionada,
+    );
+  }
+
+  void _mostrarPagina(PaginaServidor<Gasto> pagina) {
+    final extra = pagina.extra;
+    setState(() {
+      _paginadoServidor = true;
+      _gastos = pagina.items;
+      _gastosFiltrados = pagina.items;
+      _total = pagina.total;
+      _totalMonto = (extra['totalMonto'] as num? ?? 0).toDouble();
+      _tipoCajaPorCuadreId = {
+        ..._tipoCajaPorCuadreId,
+        ...Map<String, String>.from(extra['tipoCajaPorCuadre'] ?? const {}),
+      };
+      final tipos = List<String>.from(extra['tiposGasto'] ?? const []);
+      _tiposGastoFiltro = ['TODOS', ...tipos];
+      if (!_tiposGastoFiltro.contains(_tipoGastoSeleccionado)) {
+        _tiposGastoFiltro.add(_tipoGastoSeleccionado);
+      }
+    });
+  }
+
+  /// Recarga solo la página (cambio de página o de filtro).
+  Future<void> _cargarPagina() async {
+    try {
+      final pagina = await _pedirPagina();
+      if (!mounted) return;
+      if (pagina.esPaginado) {
+        _mostrarPagina(pagina);
+      } else {
+        await _cargarTodosLocal(pagina.items);
+      }
+    } catch (e) {
+      if (mounted) showErrorDialog(context, 'Error al cargar gastos: ${errorMessage(e)}');
+    }
+  }
+
+  /// Backend sin paginación: todos los gastos y todas las cajas, como antes.
+  Future<void> _cargarTodosLocal(List<Gasto> todos) async {
+    _paginadoServidor = false;
+    // Todos los cuadres (no solo los abiertos): un gasto puede pertenecer
+    // a una caja ya cerrada y aun así hay que poder identificar si era
+    // Local o Envíos.
+    final cuadres = await _cuadreCajaService.getAllCuadres();
+    final gastos = todos;
+
+    // Extraer tipos de gasto únicos
+    final tiposGastoSet = <String>{'TODOS'};
+    for (var gasto in gastos) {
+      if (gasto.tipoGastoNombre.isNotEmpty) {
+        tiposGastoSet.add(gasto.tipoGastoNombre);
+      }
+    }
+
+    final tipoCajaPorCuadreId = <String, String>{};
+    for (final cuadre in cuadres) {
+      if (cuadre.id != null) {
+        tipoCajaPorCuadreId[cuadre.id!] = cuadre.tipoCaja;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _gastos = gastos;
+      _tiposGastoFiltro = tiposGastoSet.toList()..sort();
+      _tipoCajaPorCuadreId = tipoCajaPorCuadreId;
+    });
+    _aplicarFiltrosLocal();
+  }
+
+  /// Un filtro cambió: primera página (con una pausa corta para no pedir una
+  /// por tecla), o el filtro local con un backend sin paginación.
   void _aplicarFiltros() {
+    if (!_paginadoServidor) {
+      _aplicarFiltrosLocal();
+      return;
+    }
+    _debounceFiltros?.cancel();
+    _debounceFiltros = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      if (paginaActual != 0) {
+        resetPagina(); // recarga por onCambioPagina
+      } else {
+        _cargarPagina();
+      }
+    });
+  }
+
+  void _aplicarFiltrosLocal() {
     setState(() {
       _gastosFiltrados = _gastos.where((gasto) {
         // Filtro por número
@@ -164,6 +268,8 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
 
       // Ordenar por fecha más reciente
       _gastosFiltrados.sort((a, b) => b.fechaGasto.compareTo(a.fechaGasto));
+      _total = _gastosFiltrados.length;
+      _totalMonto = _gastosFiltrados.fold<double>(0, (suma, g) => suma + g.monto);
     });
   }
 
@@ -175,7 +281,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
         ScreenHeader(
           icon: Icons.receipt_long,
           title: 'Lista de Gastos',
-          badge: '${_gastosFiltrados.length}',
+          badge: '$_total',
         ),
         // 📱 Antes los buscadores (número, proveedor, fechas) quedaban fijos
         // arriba y solo la tabla scrolleaba dentro de su propio Expanded —
@@ -199,7 +305,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
                   const SizedBox(height: 16),
                   _buildTabla(),
                   if (_gastosFiltrados.isNotEmpty)
-                    buildPaginacion(totalItems: _gastosFiltrados.length),
+                    buildPaginacion(totalItems: _total),
                 ],
               ),
             ),
@@ -451,7 +557,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
   }
 
   Widget _buildTotalFiltrado() {
-    final total = _gastosFiltrados.fold<double>(0, (suma, g) => suma + g.monto);
+    final total = _totalMonto;
     final hayFiltroFecha = _fechaInicio != null || _fechaFin != null;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -466,8 +572,8 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
           SizedBox(width: 10),
           Text(
             hayFiltroFecha
-                ? 'Total del período filtrado (${_gastosFiltrados.length} gastos):'
-                : 'Total (${_gastosFiltrados.length} gastos):',
+                ? 'Total del período filtrado ($_total gastos):'
+                : 'Total ($_total gastos):',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
               fontSize: 13,
@@ -670,9 +776,9 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
                   : ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: paginarLista(_gastosFiltrados).length,
+                      itemCount: _visibles.length,
                       itemBuilder: (context, index) {
-                        final gasto = paginarLista(_gastosFiltrados)[index];
+                        final gasto = _visibles[index];
                         return _buildFilaTabla(gasto, index);
                       },
                     ),
