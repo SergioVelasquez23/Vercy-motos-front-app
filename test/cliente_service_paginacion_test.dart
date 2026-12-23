@@ -97,6 +97,97 @@ void main() {
     });
   });
 
+  group('buscador de clientes (sugerirClientes)', () {
+    bool porDocumento(Cliente c, String q) =>
+        c.numeroIdentificacion.toLowerCase().contains(q);
+
+    test('si la lista local tiene al cliente no va al servidor', () async {
+      var llamadas = 0;
+      final cliente = MockClient((req) async {
+        llamadas++;
+        return http.Response('[]', 200);
+      });
+      final locales = [Cliente.fromJson(_cliente('1053'))];
+
+      final r = await http.runWithClient(
+        () => ClienteService().sugerirClientes('105', locales, porDocumento),
+        () => cliente,
+      );
+
+      expect(r.map((c) => c.id), ['1053']);
+      expect(llamadas, 0);
+    });
+
+    test('lista vacía (no cargó): busca la cédula en /pagina con límite',
+        () async {
+      late Uri pedida;
+      final cliente = MockClient((req) async {
+        pedida = req.url;
+        return http.Response(
+            json.encode({'content': [_cliente('1053')], 'totalElements': 1}),
+            200);
+      });
+
+      final r = await http.runWithClient(
+        () => ClienteService().sugerirClientes(' 1053 ', const [], porDocumento),
+        () => cliente,
+      );
+
+      expect(pedida.path, endsWith('/api/clientes/pagina'));
+      expect(pedida.queryParameters, {'page': '0', 'size': '15', 'q': '1053'});
+      expect(r.map((c) => c.id), ['1053']);
+    });
+
+    test('backend viejo (404 en /pagina): usa /buscar y recorta al límite',
+        () async {
+      final rutas = <String>[];
+      final cliente = MockClient((req) async {
+        rutas.add(req.url.path);
+        if (req.url.path.endsWith('/pagina')) {
+          return http.Response('{"message":"Cliente no encontrado"}', 404);
+        }
+        return http.Response(
+            json.encode(List.generate(40, (i) => _cliente('105$i'))), 200);
+      });
+
+      final r = await http.runWithClient(
+        () => ClienteService().sugerirClientes('105', const [], porDocumento),
+        () => cliente,
+      );
+
+      expect(rutas.last, endsWith('/api/clientes/buscar'));
+      expect(r, hasLength(15));
+    });
+
+    test('con menos de 3 letras no va al servidor', () async {
+      var llamadas = 0;
+      final cliente = MockClient((req) async {
+        llamadas++;
+        return http.Response('[]', 200);
+      });
+
+      final r = await http.runWithClient(
+        () => ClienteService().sugerirClientes('10', const [], porDocumento),
+        () => cliente,
+      );
+
+      expect(r, isEmpty);
+      expect(llamadas, 0);
+    });
+
+    test('un error del servidor da lista vacía en vez de romper el campo',
+        () async {
+      final cliente = MockClient((req) async => http.Response('boom', 500));
+
+      final r = await http.runWithClient(
+        () => ClienteService().sugerirClientes('1053', const [], porDocumento),
+        () => cliente,
+      );
+
+      expect(r, isEmpty);
+    });
+  });
+
   group('caché de obtenerClientes', () {
     late int llamadas;
     late MockClient cliente;

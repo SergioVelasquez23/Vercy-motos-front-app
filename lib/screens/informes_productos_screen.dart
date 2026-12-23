@@ -745,9 +745,11 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           displayStringForOption: (c) => c.nombreCompleto,
           optionsBuilder: (TextEditingValue textEditingValue) {
             if (textEditingValue.text.isEmpty) return _clientes;
-            final query = textEditingValue.text.toLowerCase();
-            return _clientes.where(
-              (c) =>
+            // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+            return _clienteService.sugerirClientes(
+              textEditingValue.text,
+              _clientes,
+              (c, query) =>
                   c.nombreCompleto.toLowerCase().contains(query) ||
                   c.numeroIdentificacion.toLowerCase().contains(query),
             );
