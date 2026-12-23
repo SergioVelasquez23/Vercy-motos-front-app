@@ -45,6 +45,10 @@ class FakeCuadreCajaService implements ICuadreCajaService {
   Future<List<CuadreCaja>> getAllCuadres() async => List.from(cajasAbiertas);
 
   @override
+  Future<List<CuadreCaja>> getCajasAbiertas() async =>
+      cajasAbiertas.where((c) => !c.cerrada).toList();
+
+  @override
   Future<CuadreCaja> createCuadre({
     required String nombre,
     required String responsable,

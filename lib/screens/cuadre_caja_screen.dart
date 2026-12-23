@@ -66,7 +66,11 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
   String? _errorMessage;
 
   // Datos reales del backend
+  /// Historial que se pinta: la página del servidor o, con un backend sin
+  /// `/api/cuadres-caja/pagina`, todas las cajas filtradas aquí.
   List<CuadreCaja> _cuadresCaja = [];
+  bool _paginadoServidor = true;
+  int _totalCuadres = 0;
   List<String> _usuariosDisponibles = [];
   CuadreCaja? _cuadreActual;
   // Todas las cajas abiertas ahora mismo (puede haber una LOCAL y una ENVIOS
@@ -115,40 +119,33 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
     });
 
     try {
-      // Usar el nuevo servicio en lugar de llamadas HTTP directas
-      final cuadres = await _cuadreCajaService.getAllCuadres();
-
-      // Ordenar cuadres por fecha descendente (más recientes primero)
-      cuadres.sort((a, b) => b.fechaApertura.compareTo(a.fechaApertura));
+      // Las cajas abiertas salen de /abiertas; el historial va por páginas
+      // (_buscarCuadres). Antes se bajaban todas las cajas de la historia.
+      final abiertas = (await _cuadreCajaService.getCajasAbiertas())
+          .where((c) => !c.cerrada)
+          .toList();
 
       if (!mounted) return;
       setState(() {
-        _cuadresCaja = cuadres;
-
-        _cajasAbiertas = cuadres
-            .where(
-              (cuadre) => (cuadre.estado == 'ABIERTA' || cuadre.estado == 'pendiente') && !cuadre.cerrada,
-            )
-            .toList();
-
-        // 🔧 CORRECCIÓN: Asignar el cuadre actual (el que está abierto/pendiente)
+        _cajasAbiertas = abiertas;
         // Si el cuadre que se estaba viendo sigue abierto, mantenerlo
         // seleccionado en vez de saltar de vuelta al primero de la lista.
         final actualSigueAbierto = _cuadreActual != null &&
             _cajasAbiertas.any((c) => c.id == _cuadreActual!.id);
-        if (!actualSigueAbierto) {
-          _cuadreActual = _cajasAbiertas.firstOrNull ??
-              (cuadres.isNotEmpty ? cuadres.first : null);
-        }
-
-        _isLoading = false;
+        if (!actualSigueAbierto) _cuadreActual = _cajasAbiertas.firstOrNull;
       });
+      await _buscarCuadres();
+      // Sin caja abierta se muestra la más reciente del historial, como antes.
+      if (mounted && _cuadreActual == null && _cuadresCaja.isNotEmpty) {
+        setState(() => _cuadreActual = _cuadresCaja.first);
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _errorMessage = 'Error al cargar cuadres: ${errorMessage(e)}';
-        _isLoading = false;
       });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -200,47 +197,68 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
     });
   }
 
+  /// Un filtro cambió: volver a la primera página (y recargar).
+  void _filtrarCuadres() {
+    if (_paginadoServidor && paginaActual != 0) {
+      resetPagina(); // recarga por onCambioPagina
+    } else {
+      if (paginaActual != 0) resetPagina();
+      _buscarCuadres();
+    }
+  }
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _buscarCuadres();
+  }
+
+  DateTime? _fechaDelCampo(TextEditingController controller) {
+    final texto = controller.text.trim();
+    if (texto.isEmpty) return null;
+    try {
+      final parts = texto.split('/');
+      return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Historial de cajas con los filtros del formulario: una página filtrada
+  /// por el servidor o, con un backend sin `/pagina`, todas filtradas aquí.
   Future<void> _buscarCuadres() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // Obtener todos los cuadres y luego aplicar filtros en el cliente
-      final cuadres = await _cuadreCajaService.getAllCuadres();
+      final desde = _fechaDelCampo(_desdeController);
+      final hastaDia = _fechaDelCampo(_hastaController);
+      // incluir todo el día
+      final hasta = hastaDia == null
+          ? null
+          : DateTime(hastaDia.year, hastaDia.month, hastaDia.day, 23, 59, 59);
 
-      // Aplicar filtros locales basados en los controles del formulario
-      DateTime? desde;
-      DateTime? hasta;
+      final pagina = await _cuadreCajaService.obtenerCuadresPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        estado: _selectedEstado,
+        tipoCaja: _selectedCaja,
+        responsable: _selectedResponsable,
+        desde: desde,
+        hasta: hasta,
+      );
+      if (!mounted) return;
 
-      if ((_desdeController.text).trim().isNotEmpty) {
-        try {
-          final parts = _desdeController.text.split('/');
-          desde = DateTime(
-            int.parse(parts[2]),
-            int.parse(parts[1]),
-            int.parse(parts[0]),
-          );
-        } catch (e) {
-          desde = null;
-        }
+      if (pagina.esPaginado) {
+        setState(() {
+          _paginadoServidor = true;
+          _cuadresCaja = pagina.items;
+          _totalCuadres = pagina.total;
+        });
+        return;
       }
 
-      if ((_hastaController.text).trim().isNotEmpty) {
-        try {
-          final parts = _hastaController.text.split('/');
-          hasta = DateTime(
-            int.parse(parts[2]),
-            int.parse(parts[1]),
-            int.parse(parts[0]),
-          );
-          // incluir todo el día
-          hasta = DateTime(hasta.year, hasta.month, hasta.day, 23, 59, 59);
-        } catch (e) {
-          hasta = null;
-        }
-      }
-
+      final cuadres = pagina.items;
       List<CuadreCaja> filtered = cuadres.where((c) {
         // Filtrar por fecha de apertura si aplica
         // fechaApertura nunca es null (el modelo la exige), así que no hace falta try/catch.
@@ -274,16 +292,21 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
       filtered.sort((a, b) => b.fechaApertura.compareTo(a.fechaApertura));
 
       setState(() {
+        _paginadoServidor = false;
         _cuadresCaja = filtered;
+        _totalCuadres = filtered.length;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = 'Error en búsqueda: ${errorMessage(e)}';
       });
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -702,7 +725,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 _desdeController.text =
                                     "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
                                 // Aplicar filtros inmediatamente cuando se selecciona una fecha
-                                _buscarCuadres();
+                                _filtrarCuadres();
                               });
                             }
                           },
@@ -747,7 +770,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 _hastaController.text =
                                     "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
                                 // Aplicar filtros inmediatamente cuando se selecciona una fecha
-                                _buscarCuadres();
+                                _filtrarCuadres();
                               });
                             }
                           },
@@ -873,7 +896,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                         elevation: 4,
                       ),
                       onPressed: () {
-                        _buscarCuadres();
+                        _filtrarCuadres();
                       },
                       child: Text('Buscar'),
                     ),
@@ -945,7 +968,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                     // (20/pág por defecto), así que se listan directo sin un
                     // ListView propio: todo el panel scrollea junto, incluida
                     // la franja de cajas abiertas y los filtros de arriba.
-                    ...paginarLista(_cuadresCaja).asMap().entries.map((entry) {
+                    ...(_paginadoServidor ? _cuadresCaja : paginarLista(_cuadresCaja)).asMap().entries.map((entry) {
                       final index = entry.key;
                       final cuadre = entry.value;
                       return Container(
@@ -1016,7 +1039,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                       );
                     }),
                     buildPaginacion(
-                      totalItems: _cuadresCaja.length,
+                      totalItems: _totalCuadres,
                       accentColor: primary,
                     ),
                   ],

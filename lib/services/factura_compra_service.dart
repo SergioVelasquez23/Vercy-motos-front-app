@@ -8,6 +8,7 @@ import '../models/ingrediente.dart';
 import '../utils/logger.dart';
 import '../utils/api_error.dart';
 import 'base_api_service.dart';
+import 'pagina_servidor.dart';
 
 class FacturaCompraService {
   static const _timeout = Duration(seconds: 30);
@@ -18,6 +19,40 @@ class FacturaCompraService {
 
   /// Headers con Authorization (Bearer) desde BaseApiService
   Future<Map<String, String>> get headers => BaseApiService().getHeaders();
+
+  /// Una página de compras filtrada y ordenada por el servidor
+  /// (`GET /api/facturas-compras/pagina`). Con un backend sin ese endpoint
+  /// devuelve todas con `esPaginado: false` y la pantalla filtra como antes.
+  ///
+  /// [orden]: reciente, antiguo, mayor o menor (por total). [desde] y [hasta]
+  /// van sobre la fecha de la compra, incluidas.
+  Future<PaginaServidor<FacturaCompra>> obtenerComprasPagina({
+    required int page,
+    required int size,
+    String? proveedor,
+    String? producto,
+    DateTime? desde,
+    DateTime? hasta,
+    bool soloCredito = false,
+    String orden = 'reciente',
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {
+          'proveedor': proveedor,
+          'producto': producto,
+          'desde': desde?.toIso8601String(),
+          'hasta': hasta?.toIso8601String(),
+          'soloCredito': soloCredito ? 'true' : null,
+          'orden': orden,
+        }),
+      ),
+      FacturaCompra.fromJson,
+      contextoError: 'Error al obtener compras',
+      timeout: _timeout,
+    );
+    return pagina ?? PaginaServidor.completa(await getFacturasCompras());
+  }
 
   Future<List<FacturaCompra>> getFacturasCompras() async {
     try {

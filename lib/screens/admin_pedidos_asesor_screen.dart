@@ -10,6 +10,7 @@ import '../utils/currency_utils.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/pagination_mixin.dart';
 
 class AdminPedidosAsesorScreen extends StatefulWidget {
   const AdminPedidosAsesorScreen({super.key});
@@ -19,13 +20,29 @@ class AdminPedidosAsesorScreen extends StatefulWidget {
       _AdminPedidosAsesorScreenState();
 }
 
-class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
+class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen>
+    with PaginacionMixin<AdminPedidosAsesorScreen> {
   final PedidoAsesorService _pedidoService = PedidoAsesorService();
 
+  /// Sin paginación del servidor (backend viejo): todos los pedidos, para
+  /// filtrar aquí.
   List<PedidoAsesor> _pedidos = [];
+  /// Lo que se pinta: la página del servidor o, sin ella, el filtro local.
   List<PedidoAsesor> _pedidosFiltrados = [];
   bool _isLoading = false;
   String _filtroEstado = 'TODOS';
+  /// El servidor filtra y pagina (`GET /api/pedidos-asesor/pagina`); sin ese
+  /// endpoint se vuelve a la lista completa y al filtro de [_aplicarFiltros].
+  bool _paginadoServidor = true;
+  int _total = 0;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarPedidos();
+  }
 
   // Selección múltiple (solo SUPERADMIN): se activa con pulsación larga sobre un pedido.
   final Set<String> _seleccionados = {};
@@ -97,10 +114,27 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
   Future<void> _cargarPedidos() async {
     setState(() => _isLoading = true);
     try {
-      final pedidos = await _pedidoService.listarPedidos();
+      final pagina = await _pedidoService.obtenerPedidosPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        estado: _filtroEstado,
+      );
+      if (!mounted) return;
       setState(() {
-        _pedidos = pedidos;
-        _aplicarFiltros();
+        _paginadoServidor = pagina.esPaginado;
+        if (pagina.esPaginado) {
+          _pedidosFiltrados = pagina.items;
+          _total = pagina.total;
+          // Se borraron los últimos de esta página: ir a la última que existe.
+          if (pagina.items.isEmpty && pagina.total > 0 && paginaActual > 0) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => irPagina(totalPaginas(pagina.total) - 1),
+            );
+          }
+        } else {
+          _pedidos = pagina.items;
+          _aplicarFiltros();
+        }
       });
     } catch (e) {
       _mostrarError('Error al cargar pedidos: ${errorMessage(e)}');
@@ -122,6 +156,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
       _pedidosFiltrados.sort(
         (a, b) => b.fechaCreacion.compareTo(a.fechaCreacion),
       );
+      _total = _pedidosFiltrados.length;
     });
   }
 
@@ -301,10 +336,17 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
         label: Text(estado),
         selected: isSelected,
         onSelected: (selected) {
-          setState(() {
-            _filtroEstado = estado;
+          if (_filtroEstado == estado) return;
+          setState(() => _filtroEstado = estado);
+          if (!_paginadoServidor) {
             _aplicarFiltros();
-          });
+            resetPagina();
+          } else if (paginaActual == 0) {
+            _cargarPedidos();
+          } else {
+            // resetPagina recarga por onCambioPagina.
+            resetPagina();
+          }
         },
         selectedColor: AppTheme.primary,
         backgroundColor: Theme.of(context).colorScheme.surface,
@@ -333,13 +375,20 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
   }
 
   Widget _buildPedidosList() {
-    return ListView.builder(
-      padding: EdgeInsets.all(16),
-      itemCount: _pedidosFiltrados.length,
-      itemBuilder: (context, index) {
-        final pedido = _pedidosFiltrados[index];
-        return _buildPedidoCard(pedido);
-      },
+    // Con paginación del servidor ya llega solo la página actual.
+    final visibles =
+        _paginadoServidor ? _pedidosFiltrados : paginarLista(_pedidosFiltrados);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            padding: EdgeInsets.all(16),
+            itemCount: visibles.length,
+            itemBuilder: (context, index) => _buildPedidoCard(visibles[index]),
+          ),
+        ),
+        buildPaginacion(totalItems: _total),
+      ],
     );
   }
 

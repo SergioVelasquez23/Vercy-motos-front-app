@@ -63,7 +63,7 @@ class IngresoCajaService {
     try {
       // OBTENER CUADRE ACTIVO AUTOMÁTICAMENTE
       final cuadreService = CuadreCajaService();
-      final cuadres = await cuadreService.getAllCuadres();
+      final cuadres = await cuadreService.getCajasAbiertas();
       final cuadreActivo = cuadres.where((c) => c.estaAbierta).firstOrNull;
 
       // Crear una copia del ingreso con el cuadreCajaId asignado

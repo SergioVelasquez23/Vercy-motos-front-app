@@ -5,6 +5,7 @@ import '../models/tipo_gasto.dart';
 import '../config/api_config.dart';
 import '../utils/api_error.dart';
 import '../utils/token_storage.dart';
+import 'pagina_servidor.dart';
 
 /// Interfaz minima usada por GastosScreen para poder inyectar un fake en
 /// tests - necesaria porque GastoService es un singleton (factory
@@ -71,6 +72,42 @@ class GastoService implements IGastoService {
       'Accept': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
     };
+  }
+
+  /// Una página de gastos filtrada por el servidor (`GET /api/gastos/pagina`),
+  /// los más recientes primero. En [PaginaServidor.extra] llegan
+  /// `totalMonto` (de todo lo filtrado), `tipoCajaPorCuadre` (LOCAL/ENVIOS de
+  /// las cajas de esta página) y `tiposGasto`. Con un backend sin ese
+  /// endpoint devuelve todos con `esPaginado: false`.
+  ///
+  /// [desde] y [hasta] van sobre la fecha del gasto, incluidas.
+  Future<PaginaServidor<Gasto>> obtenerGastosPagina({
+    required int page,
+    required int size,
+    String? numero,
+    String? proveedor,
+    DateTime? desde,
+    DateTime? hasta,
+    bool soloPorPagar = false,
+    String? tipoGasto,
+    String? tipoCaja,
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/api/gastos/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {
+          'numero': numero,
+          'proveedor': proveedor,
+          'desde': desde?.toIso8601String(),
+          'hasta': hasta?.toIso8601String(),
+          'soloPorPagar': soloPorPagar ? 'true' : null,
+          'tipoGasto': tipoGasto == 'TODOS' ? null : tipoGasto,
+          'tipoCaja': tipoCaja == 'TODAS' ? null : tipoCaja,
+        }),
+      ),
+      Gasto.fromJson,
+      contextoError: 'Error al obtener gastos',
+    );
+    return pagina ?? PaginaServidor.completa(await getAllGastos());
   }
 
   // Obtener todos los gastos

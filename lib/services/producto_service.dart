@@ -13,6 +13,7 @@ import '../utils/retry_strategy.dart';
 import '../providers/datos_cache_provider.dart';
 import '../utils/logger.dart';
 import '../utils/token_storage.dart';
+import 'pagina_servidor.dart';
 
 /// Flag para habilitar/deshabilitar logs detallados de productos
 /// En producción web esto debe ser false para evitar spam en consola
@@ -2583,6 +2584,35 @@ class ProductoService {
 
   /// ⚡ OPTIMIZADO PARA TRASLADOS: Carga solo productos necesarios sin imágenes
   /// Usado por TrasladosScreen para carga ultra-rápida
+  /// Una página de productos activos, sin imágenes, filtrada y ordenada por
+  /// nombre en el servidor (`GET /api/productos/pagina`). Con un backend sin
+  /// ese endpoint devuelve el catálogo de [obtenerProductosParaTraslados] con
+  /// `esPaginado: false` y la pantalla filtra como antes.
+  ///
+  /// [tipo]: 'SERVICIO' para solo servicios; 'PRODUCTO' no filtra.
+  Future<PaginaServidor<Producto>> obtenerProductosPagina({
+    required int page,
+    required int size,
+    String? codigo,
+    String? nombre,
+    String? categoriaId,
+    String? tipo,
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/api/productos/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {
+          'codigo': codigo,
+          'nombre': nombre,
+          'categoriaId': categoriaId,
+          'tipo': tipo,
+        }),
+      ),
+      Producto.fromJsonLigero,
+      contextoError: 'Error al obtener productos',
+    );
+    return pagina ?? PaginaServidor.completa(await obtenerProductosParaTraslados());
+  }
+
   Future<List<Producto>> obtenerProductosParaTraslados() async {
     final headers = await _getHeaders();
     // 🚀 Endpoint ligero sin imágenes - ideal para listas

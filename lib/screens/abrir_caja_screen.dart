@@ -62,8 +62,10 @@ class _AbrirCajaScreenState extends State<AbrirCajaScreen> with SubmitGuard {
     });
 
     try {
-      final cuadres = await _cuadreCajaService.getAllCuadres();
-      final cajasAbiertas = cuadres.where((c) => !c.cerrada).toList();
+      // Solo las abiertas: no hace falta bajar el historial de cajas.
+      final cajasAbiertas = (await _cuadreCajaService.getCajasAbiertas())
+          .where((c) => !c.cerrada)
+          .toList();
 
       setState(() {
         _cajasAbiertas = cajasAbiertas;

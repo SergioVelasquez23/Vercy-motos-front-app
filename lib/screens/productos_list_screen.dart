@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:typed_data';
@@ -63,10 +64,26 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   String _tipoFiltro = 'PRODUCTO';
   String _categoriaSeleccionada = 'TODAS';
 
+  /// Sin paginación del servidor (backend viejo): el catálogo completo, para
+  /// filtrar aquí. Con ella, la página actual.
   List<Producto> _productos = [];
+  /// Lo que se pinta: la página del servidor o, sin ella, el filtro local.
   List<Producto> _productosFiltrados = [];
   List<Categoria> _categorias = [];
   bool _isLoading = false;
+  /// El servidor filtra y pagina (`GET /api/productos/pagina`): antes cada
+  /// visita bajaba el catálogo completo.
+  bool _paginadoServidor = true;
+  int _total = 0;
+  Timer? _debounceFiltros;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarPagina();
+  }
 
   DatosCacheProvider? _cacheProvider;
 
@@ -90,6 +107,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   @override
   void dispose() {
     _cacheProvider?.removeListener(_onCacheActualizado);
+    _debounceFiltros?.cancel();
     _filtroCodigoController.dispose();
     _filtroNombreController.dispose();
     super.dispose();
@@ -97,6 +115,12 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
   void _onCacheActualizado() {
     if (!mounted) return;
+    if (_paginadoServidor) {
+      // El catálogo en memoria cambió (stock, producto nuevo…): volver a
+      // pedir la página que se ve, sin mover la paginación.
+      _aplicarFiltros(conservarPagina: true);
+      return;
+    }
     final productosCache = _cacheProvider?.productos;
     if (productosCache != null && productosCache.isNotEmpty) {
       setState(() {
@@ -107,39 +131,73 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   }
 
   Future<void> _cargarDatos() async {
-    setState(() => _isLoading = true);
+    // Las categorías primero: el filtro por categoría las necesita para
+    // pasar del nombre elegido a su id.
     try {
-      // ⚡ OPTIMIZACIÓN: Cargar en paralelo + sin imágenes
-      final results = await Future.wait([
-        _productoService.obtenerProductosParaTraslados(), // ⚡ Sin imágenes
-        _productoService.getCategorias(),
-      ], eagerError: true);
-
-      final productos = results[0] as List<Producto>;
-      final categorias = results[1] as List<Categoria>;
-
-      // 🔍 LOG: Verificar valores de inventario recibidos del endpoint /ligero
-      appLog('📦 Productos cargados: ${productos.length}');
-      for (var i = 0; i < productos.length && i < 5; i++) {
-        final p = productos[i];
-        appLog('   - ${p.nombre}: Almacén=${p.almacen}, Bodega=${p.bodega}');
-      }
-
-      setState(() {
-        _productos = productos;
-        _categorias = categorias;
-        _aplicarFiltros(conservarPagina: true);
-      });
+      final categorias = await _productoService.getCategorias();
+      if (mounted) setState(() => _categorias = categorias);
     } catch (e) {
-      showErrorSnackBar(context, 'Error al cargar datos: ${errorMessage(e)}');
+      appLog('Productos: no se pudieron cargar las categorías', level: LogLevel.warning, error: e);
+    }
+    await _cargarPagina(conSpinner: true);
+  }
+
+  /// La página actual con los filtros (o, con un backend sin paginación, el
+  /// catálogo completo filtrado aquí). [conSpinner] en falso para recargas
+  /// de fondo (al editar o cuando cambia el catálogo en memoria).
+  Future<void> _cargarPagina({bool conSpinner = false}) async {
+    if (conSpinner) setState(() => _isLoading = true);
+    try {
+      final categoriaId = _categoriaSeleccionada == 'TODAS'
+          ? null
+          : _categorias.where((c) => c.nombre == _categoriaSeleccionada).firstOrNull?.id;
+      final pagina = await _productoService.obtenerProductosPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        codigo: _filtroCodigoController.text,
+        nombre: _filtroNombreController.text,
+        categoriaId: categoriaId,
+        tipo: _tipoFiltro,
+      );
+      if (!mounted) return;
+      setState(() {
+        _paginadoServidor = pagina.esPaginado;
+        _productos = pagina.items;
+        if (pagina.esPaginado) {
+          _productosFiltrados = pagina.items;
+          _total = pagina.total;
+        }
+      });
+      if (!pagina.esPaginado) _filtrarLocal(conservarPagina: true);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, 'Error al cargar datos: ${errorMessage(e)}');
     } finally {
-      setState(() => _isLoading = false);
+      if (conSpinner && mounted) setState(() => _isLoading = false);
     }
   }
 
   // [conservarPagina]: true al editar, eliminar o refrescar datos (se queda en la página en la que estaba);
   // false (por defecto) cuando cambia un filtro o se crea un producto (vuelve a la primera).
   void _aplicarFiltros({bool conservarPagina = false}) {
+    if (!_paginadoServidor) {
+      _filtrarLocal(conservarPagina: conservarPagina);
+      return;
+    }
+    // Con paginación del servidor: pedir de nuevo la página, con una pausa
+    // corta para no hacer una petición por tecla.
+    _debounceFiltros?.cancel();
+    _debounceFiltros = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      if (!conservarPagina && paginaActual != 0) {
+        resetPagina(); // recarga por onCambioPagina
+      } else {
+        _cargarPagina();
+      }
+    });
+  }
+
+  /// Filtro en el navegador, solo sin paginación del servidor.
+  void _filtrarLocal({bool conservarPagina = false}) {
     setState(() {
       _productosFiltrados = _productos.where((producto) {
         // Filtro por código
@@ -176,6 +234,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
       // Ordenar por nombre
       _productosFiltrados.sort((a, b) => a.nombre.compareTo(b.nombre));
+      _total = _productosFiltrados.length;
       if (!conservarPagina) resetPagina();
     });
   }
@@ -223,7 +282,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
         ScreenHeader(
           icon: Icons.inventory_2,
           title: 'Lista productos',
-          badge: '${_productosFiltrados.length}',
+          badge: '$_total',
           actions: [
             PopupMenuButton<String>(
               tooltip: 'Excel',
@@ -549,20 +608,24 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                               ],
                             ),
                           )
-                        : ListView.builder(
-                            itemCount: paginarLista(_productosFiltrados).length,
-                            itemBuilder: (context, index) {
-                              final producto = paginarLista(_productosFiltrados)[index];
-                              return _buildFilaTabla(producto, index);
-                            },
-                          ),
+                        : Builder(builder: (context) {
+                            // Con paginación del servidor ya llega solo la página.
+                            final visibles = _paginadoServidor
+                                ? _productosFiltrados
+                                : paginarLista(_productosFiltrados);
+                            return ListView.builder(
+                              itemCount: visibles.length,
+                              itemBuilder: (context, index) =>
+                                  _buildFilaTabla(visibles[index], index),
+                            );
+                          }),
                   ),
                 ],
               ),
             ),
           ),
           buildPaginacion(
-            totalItems: _productosFiltrados.length,
+            totalItems: _total,
             accentColor: AppTheme.primary,
           ),
         ],

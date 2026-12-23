@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/common/skeleton_list.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/facturizacion/documento_soporte_dialog.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/logger.dart';
 
 class ComprasListScreen extends StatefulWidget {
   const ComprasListScreen({super.key});
@@ -39,10 +41,25 @@ class _ComprasListScreenState extends State<ComprasListScreen>
   String _ordenamiento = 'reciente';
   String _ubicacion = 'TODAS';
 
+  /// Sin paginación del servidor (backend viejo): todas las compras, para
+  /// filtrar aquí.
   List<FacturaCompra> _compras = [];
+  /// Lo que se pinta: la página del servidor o, sin ella, el filtro local.
   List<FacturaCompra> _comprasFiltradas = [];
   List<Proveedor> _proveedores = [];
   bool _isLoading = false;
+  /// El servidor filtra, ordena y pagina (`/api/facturas-compras/pagina`).
+  bool _paginadoServidor = true;
+  int _total = 0;
+  Timer? _debounceFiltros;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarCompras();
+  }
 
   @override
   void initState() {
@@ -52,29 +69,83 @@ class _ComprasListScreenState extends State<ComprasListScreen>
 
   @override
   void dispose() {
+    _debounceFiltros?.cancel();
     _filtroProveedorController.dispose();
     _filtroProductoController.dispose();
     super.dispose();
   }
 
   Future<void> _cargarDatos() async {
-    setState(() => _isLoading = true);
+    await Future.wait([_cargarProveedores(), _cargarCompras()]);
+  }
+
+  Future<void> _cargarProveedores() async {
     try {
-      final compras = await _facturaCompraService.getFacturasCompras();
       final proveedores = await _proveedorService.getProveedores();
-      setState(() {
-        _compras = compras;
-        _proveedores = proveedores;
-      });
-      _aplicarFiltros();
+      if (mounted) setState(() => _proveedores = proveedores);
     } catch (e) {
-      showErrorDialog(context, 'Error al cargar datos: ${errorMessage(e)}');
-    } finally {
-      setState(() => _isLoading = false);
+      appLog('Compras: no se pudieron cargar los proveedores', level: LogLevel.warning, error: e);
     }
   }
 
+  /// La página actual con los filtros del formulario (o, con un backend sin
+  /// paginación, todas las compras filtradas aquí).
+  Future<void> _cargarCompras() async {
+    setState(() => _isLoading = true);
+    try {
+      final fin = _fechaFin;
+      final pagina = await _facturaCompraService.obtenerComprasPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        proveedor: _filtroProveedorController.text,
+        producto: _filtroProductoController.text,
+        desde: _fechaInicio,
+        // Todo el día de la fecha fin.
+        hasta: fin == null
+            ? null
+            : DateTime(fin.year, fin.month, fin.day, 23, 59, 59, 999),
+        soloCredito: _soloCuentasPorPagar,
+        orden: _ordenamiento,
+      );
+      if (!mounted) return;
+      setState(() {
+        _paginadoServidor = pagina.esPaginado;
+        if (pagina.esPaginado) {
+          _comprasFiltradas = pagina.items;
+          _total = pagina.total;
+        } else {
+          _compras = pagina.items;
+        }
+      });
+      if (!pagina.esPaginado) _filtrarLocal();
+    } catch (e) {
+      if (mounted) showErrorDialog(context, 'Error al cargar datos: ${errorMessage(e)}');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  /// Un filtro cambió: con paginación del servidor, se vuelve a pedir la
+  /// primera página (con una pausa corta para no pedir una por tecla).
   void _aplicarFiltros() {
+    if (!_paginadoServidor) {
+      _filtrarLocal();
+      resetPagina();
+      return;
+    }
+    _debounceFiltros?.cancel();
+    _debounceFiltros = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      if (paginaActual != 0) {
+        resetPagina(); // recarga por onCambioPagina
+      } else {
+        _cargarCompras();
+      }
+    });
+  }
+
+  /// Filtro y orden en el navegador, solo sin paginación del servidor.
+  void _filtrarLocal() {
     setState(() {
       _comprasFiltradas = _compras.where((compra) {
         // Filtro por proveedor
@@ -129,6 +200,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
       } else if (_ordenamiento == 'menor') {
         _comprasFiltradas.sort((a, b) => a.total.compareTo(b.total));
       }
+      _total = _comprasFiltradas.length;
     });
   }
 
@@ -140,7 +212,7 @@ class _ComprasListScreenState extends State<ComprasListScreen>
         ScreenHeader(
           icon: Icons.shopping_cart,
           title: 'Lista Compras',
-          badge: '${_comprasFiltradas.length}',
+          badge: '$_total',
           actions: [
             ScreenHeaderAction.secondary(
               icon: Icons.picture_as_pdf,
@@ -550,12 +622,20 @@ class _ComprasListScreenState extends State<ComprasListScreen>
                   // no es la que scrollea (ahora lo hace el SingleChildScrollView
                   // exterior que también incluye los buscadores), solo se
                   // dimensiona a su contenido.
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _comprasFiltradas.length,
-                      itemBuilder: (context, index) => _buildFilaTabla(_comprasFiltradas[index], index),
-                    ),
+                  : Builder(builder: (context) {
+                      // Con paginación del servidor ya llega solo la página.
+                      final visibles = _paginadoServidor
+                          ? _comprasFiltradas
+                          : paginarLista(_comprasFiltradas);
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: visibles.length,
+                        itemBuilder: (context, index) =>
+                            _buildFilaTabla(visibles[index], index),
+                      );
+                    }),
+              buildPaginacion(totalItems: _total),
             ],
           ),
         );

@@ -188,7 +188,7 @@ class _GastosScreenState extends State<GastosScreen> with SubmitGuard {
   Future<void> _loadCuadresDisponibles() async {
     try {
       // Obtener solo cuadres abiertos (no cerrados)
-      final allCuadres = await _cuadreCajaService.getAllCuadres();
+      final allCuadres = await _cuadreCajaService.getCajasAbiertas();
       if (mounted) {
         setState(() {
           _cuadresDisponibles = allCuadres.where((c) => !c.cerrada).toList();

@@ -7,6 +7,7 @@ import '../models/pedido_asesor.dart';
 import '../models/item_pedido.dart';
 import '../utils/logger.dart';
 import '../utils/token_storage.dart';
+import 'pagina_servidor.dart';
 
 class PedidoAsesorService {
   final ApiConfig _apiConfig = ApiConfig();
@@ -105,6 +106,33 @@ class PedidoAsesorService {
     }
   }
 
+  /// Una página de pedidos, filtrada y ordenada (más recientes primero) por el
+  /// servidor. Con un backend sin `/pagina` usa [listarPedidos] y devuelve la
+  /// lista completa con `esPaginado: false` (la pantalla filtra como antes).
+  Future<PaginaServidor<PedidoAsesor>> obtenerPedidosPagina({
+    required int page,
+    required int size,
+    String? estado,
+    String? asesorId,
+  }) async {
+    final filtroEstado = (estado == null || estado == 'TODOS') ? null : estado;
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {
+          'estado': filtroEstado,
+          'asesorId': asesorId,
+        }),
+      ),
+      PedidoAsesor.fromJson,
+      contextoError: 'Error al cargar pedidos',
+      timeout: _timeout,
+    );
+    if (pagina != null) return pagina;
+    return PaginaServidor.completa(
+      await listarPedidos(estado: filtroEstado, asesorId: asesorId),
+    );
+  }
+
   // Listar pedidos (con filtros opcionales)
   Future<List<PedidoAsesor>> listarPedidos({
     String? estado,
@@ -192,8 +220,9 @@ class PedidoAsesorService {
         throw Exception(errorMsg);
       }
     } catch (e) {
-        
-      return []; // Retornar lista vacía para no romper la UI
+      // Antes devolvía una lista vacía: con la red lenta la pantalla decía
+      // "no hay pedidos" en vez de avisar que no cargaron.
+      wrapOrThrow(e, context: 'Error al cargar pedidos');
     }
   }
 

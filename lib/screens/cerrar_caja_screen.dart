@@ -93,7 +93,8 @@ class _CerrarCajaScreenState extends State<CerrarCajaScreen> with SubmitGuard {
     });
 
     try {
-      final cuadres = await _cuadreCajaService.getAllCuadres();
+      // Solo las abiertas: no hace falta bajar el historial de cajas.
+      final cuadres = await _cuadreCajaService.getCajasAbiertas();
       final cajaAbierta = cuadres.where((c) => !c.cerrada).toList()
         // "Local" primero: tanto en el selector como en la caja que se ve
         // (y cuyo resumen se muestra) por defecto al entrar a Cerrar Caja.
