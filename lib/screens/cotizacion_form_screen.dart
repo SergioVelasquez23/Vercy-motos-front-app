@@ -407,10 +407,13 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                   if (textEditingValue.text.isEmpty) {
                     return _clientesDisponibles;
                   }
-                  return _clientesDisponibles.where(
-                    (Cliente cliente) => cliente.nombreCompleto
-                        .toLowerCase()
-                        .contains(textEditingValue.text.toLowerCase()),
+                  // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+                  return _clienteService.sugerirClientes(
+                    textEditingValue.text,
+                    _clientesDisponibles,
+                    (cliente, query) =>
+                        cliente.nombreCompleto.toLowerCase().contains(query) ||
+                        cliente.numeroIdentificacion.toLowerCase().contains(query),
                   );
                 },
                 displayStringForOption: (Cliente cliente) =>

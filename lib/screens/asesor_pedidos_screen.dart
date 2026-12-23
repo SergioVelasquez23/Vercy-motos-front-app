@@ -58,6 +58,14 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
   List<Producto> _productosFiltrados = [];
   List<Categoria> _categorias = [];
   List<Cliente> _clientes = [];
+
+  static bool _coincideCliente(Cliente cliente, String query) {
+    final nombre = (cliente.razonSocial ??
+            '${cliente.nombres ?? ''} ${cliente.apellidos ?? ''}'.trim())
+        .toLowerCase();
+    return nombre.contains(query) ||
+        cliente.numeroIdentificacion.toLowerCase().contains(query);
+  }
   String? _categoriaSeleccionada;
   Producto? _productoSeleccionado;
   Cliente? _clienteSeleccionado;
@@ -1639,20 +1647,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         if (textEditingValue.text.isEmpty) {
                           return _clientes.take(10);
                         }
-                        return _clientes
-                            .where((Cliente cliente) {
-                              final nombre =
-                                  (cliente.razonSocial ??
-                                          '${cliente.nombres ?? ''} ${cliente.apellidos ?? ''}'
-                                              .trim())
-                                      .toLowerCase();
-                              final documento = cliente.numeroIdentificacion
-                                  .toLowerCase();
-                              final query = textEditingValue.text.toLowerCase();
-                              return nombre.contains(query) ||
-                                  documento.contains(query);
-                            })
-                            .take(15);
+                        // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+                        return _clienteService.sugerirClientes(
+                          textEditingValue.text,
+                          _clientes,
+                          _coincideCliente,
+                        );
                       },
                       displayStringForOption: (Cliente cliente) {
                         return cliente.razonSocial ??
@@ -2718,20 +2718,12 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
                         if (textEditingValue.text.isEmpty) {
                           return _clientes.take(10);
                         }
-                        return _clientes
-                            .where((Cliente cliente) {
-                              final nombre =
-                                  (cliente.razonSocial ??
-                                          '${cliente.nombres ?? ''} ${cliente.apellidos ?? ''}'
-                                              .trim())
-                                      .toLowerCase();
-                              final documento = cliente.numeroIdentificacion
-                                  .toLowerCase();
-                              final query = textEditingValue.text.toLowerCase();
-                              return nombre.contains(query) ||
-                                  documento.contains(query);
-                            })
-                            .take(15);
+                        // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+                        return _clienteService.sugerirClientes(
+                          textEditingValue.text,
+                          _clientes,
+                          _coincideCliente,
+                        );
                       },
                       displayStringForOption: (Cliente cliente) {
                         return cliente.razonSocial ??

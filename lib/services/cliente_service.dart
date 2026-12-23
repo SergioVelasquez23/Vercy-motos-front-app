@@ -4,6 +4,7 @@ import 'package:http_parser/http_parser.dart';
 import '../models/cliente.dart';
 import '../config/endpoints_config.dart';
 import '../utils/api_error.dart';
+import '../utils/logger.dart';
 import 'base_api_service.dart';
 
 /// Una página de clientes del servidor.
@@ -93,6 +94,59 @@ class ClienteService {
     String? estado,
     bool forzar = false,
   }) async {
+    final pagina = await _pedirPagina(page: page, size: size, q: q, estado: estado);
+    if (pagina != null) return pagina;
+    // Backend sin el endpoint nuevo (desplegado antes que este front):
+    // se cae a la lista completa para que la pantalla siga funcionando.
+    final todos = await obtenerClientes(forzar: forzar);
+    return PaginaClientes(todos, todos.length, false);
+  }
+
+  /// Clientes que coinciden con [texto] (documento, nombre, razón social,
+  /// correo o teléfono), buscados en el servidor: como mucho [limite].
+  ///
+  /// Para los buscadores de cliente (facturación, cotización, pedidos,
+  /// reportes), que dependían de bajar los ~3000 clientes primero: si esa
+  /// descarga fallaba, una cédula escrita no encontraba a nadie. Con el backend
+  /// viejo (sin `/pagina`) usa `GET /api/clientes/buscar`, que no limita.
+  Future<List<Cliente>> buscarClientesEnServidor(String texto,
+      {int limite = 15}) async {
+    final q = texto.trim();
+    if (q.isEmpty) return [];
+    final pagina = await _pedirPagina(page: 0, size: limite, q: q);
+    if (pagina != null) return pagina.items;
+    return (await buscarClientes(q)).take(limite).toList();
+  }
+
+  /// Sugerencias para un campo de autocompletar: las de [locales] que pasan
+  /// [coincide] y, si no hay ninguna (lista sin cargar o cliente recién
+  /// creado en otro equipo) y se escribieron al menos 3 letras, las del
+  /// servidor. Un fallo de red da una lista vacía: no se abre un diálogo por
+  /// cada tecla.
+  Future<Iterable<Cliente>> sugerirClientes(
+    String texto,
+    List<Cliente> locales,
+    bool Function(Cliente cliente, String textoMinusculas) coincide, {
+    int limite = 15,
+  }) async {
+    final q = texto.trim().toLowerCase();
+    final enLocal = locales.where((c) => coincide(c, q)).take(limite).toList();
+    if (enLocal.isNotEmpty || q.length < 3) return enLocal;
+    try {
+      return await buscarClientesEnServidor(texto, limite: limite);
+    } catch (e) {
+      appLog('No se pudo buscar clientes en el servidor', level: LogLevel.warning, error: e);
+      return const [];
+    }
+  }
+
+  /// `null` si el backend no tiene `GET /api/clientes/pagina` (404).
+  Future<PaginaClientes?> _pedirPagina({
+    required int page,
+    required int size,
+    String? q,
+    String? estado,
+  }) async {
     final params = <String, String>{
       'page': '$page',
       'size': '$size',
@@ -117,13 +171,7 @@ class ClienteService {
       }
       throw Exception('Estructura de respuesta inesperada');
     }
-
-    // Backend sin el endpoint nuevo (desplegado antes que este front):
-    // se cae a la lista completa para que la pantalla siga funcionando.
-    if (response.statusCode == 404) {
-      final todos = await obtenerClientes(forzar: forzar);
-      return PaginaClientes(todos, todos.length, false);
-    }
+    if (response.statusCode == 404) return null;
 
     throwBackendError(response.body, response.statusCode,
         prefix: 'Error al obtener clientes');

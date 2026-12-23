@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import '../utils/html_stub.dart' if (dart.library.html) 'dart:html' as html;
 import 'package:flutter/material.dart';
@@ -429,7 +430,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
   // Inicializar con pedido asesor - cargar clientes primero
   Future<void> _inicializarConPedidoAsesor() async {
-    await _cargarClientes(); // Esperar a que se carguen los clientes
+    // La lista completa no se espera: son ~3000 clientes y con el servidor
+    // lento tardaba hasta 30 s en rellenar el pedido. El cliente del pedido se
+    // busca por ID si la lista aún no llegó.
+    unawaited(_cargarClientes());
     if (mounted) {
       await _precargarDatosPedidoAsesor(); // Luego precargar datos del pedido
       // Asignar cliente por defecto si después de precargar no hay cliente válido
@@ -488,7 +492,9 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
   // Inicializar con cotización - cargar clientes primero
   Future<void> _inicializarConCotizacion() async {
-    await _cargarClientes(); // Esperar a que se carguen los clientes
+    // Igual que en el pedido del asesor: no esperar la lista completa; el
+    // cliente de la cotización se busca por ID si aún no llegó.
+    unawaited(_cargarClientes());
     if (mounted) {
       await _precargarDatosCotizacion(); // Luego precargar datos de la cotización
       // Asignar cliente por defecto si después de precargar no hay cliente válido
@@ -1214,16 +1220,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               if (textEditingValue.text.isEmpty) {
                 return _clientesDisponibles.take(10);
               }
-              return _clientesDisponibles
-                  .where((Cliente cliente) {
-                    final nombreCompleto = cliente.nombreCompleto.toLowerCase();
-                    final documento = cliente.numeroIdentificacion
-                        .toLowerCase();
-                    final query = textEditingValue.text.toLowerCase();
-                    return nombreCompleto.contains(query) ||
-                        documento.contains(query);
-                  })
-                  .take(15);
+              // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+              return _clienteService.sugerirClientes(
+                textEditingValue.text,
+                _clientesDisponibles,
+                (cliente, query) =>
+                    cliente.nombreCompleto.toLowerCase().contains(query) ||
+                    cliente.numeroIdentificacion.toLowerCase().contains(query),
+              );
             },
             displayStringForOption: (Cliente cliente) => cliente.nombreCompleto,
             onSelected: (Cliente cliente) {

@@ -722,11 +722,14 @@ class _ReportesScreenState extends State<ReportesScreen>
                       if (textEditingValue.text.isEmpty) {
                         return _clientes;
                       }
-                      return _clientes.where((Cliente c) {
-                        return c.nombreCompleto
-                            .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase());
-                      });
+                      // Si la lista no cargó (o no tiene al cliente), busca en el servidor.
+                      return _clienteService.sugerirClientes(
+                        textEditingValue.text,
+                        _clientes,
+                        (c, query) =>
+                            c.nombreCompleto.toLowerCase().contains(query) ||
+                            c.numeroIdentificacion.toLowerCase().contains(query),
+                      );
                     },
                     onSelected: (Cliente seleccionado) {
                       setState(() {
