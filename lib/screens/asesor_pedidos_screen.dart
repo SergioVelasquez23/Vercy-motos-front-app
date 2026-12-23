@@ -82,6 +82,11 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
   late TabController _tabController;
   List<PedidoAsesor> _misPedidos = [];
   bool _isLoadingPedidos = false;
+  // "Mis pedidos" llega por páginas del servidor (los más recientes primero);
+  // "Ver más" pide la siguiente. Con un backend sin /pagina llegan todos.
+  static const _pedidosPorPagina = 30;
+  int _totalMisPedidos = 0;
+  bool _cargandoMasPedidos = false;
 
   DatosCacheProvider? _cacheProvider;
 
@@ -183,19 +188,51 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
     setState(() => _isLoadingPedidos = true);
     try {
       final userProvider = Provider.of<UserProvider>(context, listen: false);
-      final pedidos = await _pedidoService.listarPedidos(
+      final pagina = await _pedidoService.obtenerPedidosPagina(
+        page: 0,
+        size: _pedidosPorPagina,
         asesorId: userProvider.userId,
       );
+      final pedidos = pagina.items;
       // Más recientes arriba, más antiguos abajo.
       pedidos.sort((a, b) => b.fechaCreacion.compareTo(a.fechaCreacion));
       if (!mounted) return;
       setState(() {
         _misPedidos = pedidos;
+        _totalMisPedidos = pagina.total;
         _isLoadingPedidos = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoadingPedidos = false);
+      _mostrarError('Error al cargar tus pedidos: ${errorMessage(e)}');
+    }
+  }
+
+  /// Siguiente página de "Mis pedidos", agregada al final de la lista.
+  Future<void> _cargarMasPedidos() async {
+    if (_cargandoMasPedidos) return;
+    setState(() => _cargandoMasPedidos = true);
+    try {
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
+      final pagina = await _pedidoService.obtenerPedidosPagina(
+        page: _misPedidos.length ~/ _pedidosPorPagina,
+        size: _pedidosPorPagina,
+        asesorId: userProvider.userId,
+      );
+      if (!mounted) return;
+      final yaEstan = _misPedidos.map((p) => p.id).toSet();
+      setState(() {
+        _misPedidos = [
+          ..._misPedidos,
+          ...pagina.items.where((p) => !yaEstan.contains(p.id)),
+        ];
+        _totalMisPedidos = pagina.total;
+      });
+    } catch (e) {
+      if (mounted) _mostrarError('Error al cargar más pedidos: ${errorMessage(e)}');
+    } finally {
+      if (mounted) setState(() => _cargandoMasPedidos = false);
     }
   }
 
@@ -812,8 +849,30 @@ class _AsesorPedidosScreenState extends State<AsesorPedidosScreen>
       onRefresh: _cargarMisPedidos,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
-        itemCount: _misPedidos.length,
-        itemBuilder: (context, index) => _buildPedidoCard(_misPedidos[index]),
+        itemCount: _misPedidos.length + (_hayMasPedidos ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == _misPedidos.length) return _buildVerMasPedidos();
+          return _buildPedidoCard(_misPedidos[index]);
+        },
+      ),
+    );
+  }
+
+  bool get _hayMasPedidos => _misPedidos.length < _totalMisPedidos;
+
+  Widget _buildVerMasPedidos() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Center(
+        child: _cargandoMasPedidos
+            ? CircularProgressIndicator(color: AppTheme.primary)
+            : TextButton.icon(
+                onPressed: _cargarMasPedidos,
+                icon: const Icon(Icons.expand_more),
+                label: Text(
+                  'Ver más (${_misPedidos.length} de $_totalMisPedidos)',
+                ),
+              ),
       ),
     );
   }
