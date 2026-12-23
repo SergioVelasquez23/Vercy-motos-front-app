@@ -94,31 +94,46 @@ class BaseApiService {
   }
 
   // Método GET genérico
+  //
+  // Lo usan los reportes (dashboard, reportes, informes, panel admin), que son
+  // las consultas más pesadas del backend y se lanzan varias a la vez. Por eso:
+  // - timeout de 30 s, igual que el resto de servicios (antes 10 s: con el
+  //   servidor ocupado las cifras se cortaban y la pantalla quedaba vacía);
+  // - un reintento si falló la red o venció el tiempo (un GET se puede
+  //   repetir sin efectos). Una respuesta HTTP de error no se reintenta.
   Future<ApiResponse<T>> get<T>(
     String endpoint,
     T Function(dynamic)? fromJson, {
-    Duration timeout = const Duration(seconds: 10),
+    Duration timeout = const Duration(seconds: 30),
+    int intentos = 2,
   }) async {
-    try {
-      final headers = await getHeaders();
-      final url = buildUrl(endpoint);
-      
-      appLog('GET $url');
+    final url = buildUrl(endpoint);
+    Object? ultimoError;
 
-      // Usar cliente seguro
-      final response = await _httpClient
-          .get(Uri.parse(url), headers: headers)
-          .timeout(timeout);
+    for (var intento = 1; intento <= intentos; intento++) {
+      try {
+        final headers = await getHeaders();
+        appLog('GET $url${intento > 1 ? ' (intento $intento)' : ''}');
 
-      return _handleResponse<T>(response, fromJson);
-    } catch (e) {
-      appLog('Error en request', level: LogLevel.error, error: e);
-      return ApiResponse<T>(
-        success: false,
-        message: errorMessage(e),
-        timestamp: DateTime.now().toIso8601String(),
-      );
+        final response = await _httpClient
+            .get(Uri.parse(url), headers: headers)
+            .timeout(timeout);
+
+        return _handleResponse<T>(response, fromJson);
+      } catch (e) {
+        ultimoError = e;
+        appLog('Error en request', level: LogLevel.error, error: e);
+        if (intento < intentos) {
+          await Future.delayed(Duration(seconds: 2 * intento));
+        }
+      }
     }
+
+    return ApiResponse<T>(
+      success: false,
+      message: errorMessage(ultimoError!),
+      timestamp: DateTime.now().toIso8601String(),
+    );
   }
 
   // Método GET para listas

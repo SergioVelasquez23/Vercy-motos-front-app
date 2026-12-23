@@ -213,6 +213,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     _pedidoPagadoSubscription?.cancel();
     _autoRefreshTimer?.cancel();
     _dayChangeDetectorTimer?.cancel();
+    _reintentoTimer?.cancel();
 
     super.dispose();
   }
@@ -314,6 +315,27 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     }
   }
 
+  int _reintentosDashboard = 0;
+  Timer? _reintentoTimer;
+
+  void _programarReintentoDashboard() {
+    if (_reintentosDashboard >= 2) {
+      showWarningSnackBar(
+        context,
+        'No se pudieron cargar las cifras del dashboard. Recarga la página para intentarlo de nuevo.',
+      );
+      return;
+    }
+    _reintentosDashboard++;
+    showInfoSnackBar(context, 'El servidor tarda en responder. Reintentando…');
+    _reintentoTimer?.cancel();
+    _reintentoTimer = Timer(Duration(seconds: 5 * _reintentosDashboard), () {
+      // Solo las cifras principales: relanzar las 9 consultas cargaría más
+      // al servidor que ya está lento.
+      if (mounted) _cargarEstadisticas(forceRefresh: true);
+    });
+  }
+
   int _calcularNumeroDeSemana(DateTime fecha) {
     final enero4 = DateTime(fecha.year, 1, 4);
     final primerLunes = enero4.subtract(Duration(days: enero4.weekday - 1));
@@ -362,11 +384,17 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       );
 
       if (mounted && dashboardData != null) {
+        _reintentosDashboard = 0;
         setState(() {
           _dashboardData = dashboardData;
           if (_objetivosTemporales.isNotEmpty) _objetivosTemporales.clear();
         });
         await _calcularTotalesCorregidos();
+      } else if (mounted) {
+        // No llegaron las cifras (servidor lento o sin red). Antes la pantalla
+        // quedaba vacía hasta el refresco de 15 minutos; ahora avisa y
+        // reintenta sola un par de veces.
+        _programarReintentoDashboard();
       }
     } catch (e) {
       if (mounted) {
