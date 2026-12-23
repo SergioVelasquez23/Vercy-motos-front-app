@@ -188,6 +188,87 @@ void main() {
     });
   });
 
+  group('cliente escrito a mano (resolverClienteEscrito)', () {
+    test('soloDocumento reconoce cédulas y NIT, no nombres', () {
+      expect(ClienteService.soloDocumento('1104700225'), '1104700225');
+      expect(ClienteService.soloDocumento(' 1.104.700.225 '), '1104700225');
+      expect(ClienteService.soloDocumento('CC 1104700225'), '1104700225');
+      expect(ClienteService.soloDocumento('NIT 900123456-7'), '900123456');
+      expect(ClienteService.soloDocumento('Juan Pérez'), isNull);
+      expect(ClienteService.soloDocumento('1234'), isNull);
+      expect(ClienteService.soloDocumento('CONSUMIDOR FINAL'), isNull);
+    });
+
+    test('una cédula se busca exacta por documento', () async {
+      final rutas = <String>[];
+      final cliente = MockClient((req) async {
+        rutas.add(req.url.path);
+        return http.Response(
+            json.encode({..._cliente('1104700225'), 'nombres': 'Juan'}), 200);
+      });
+
+      final c = await http.runWithClient(
+        () => ClienteService().resolverClienteEscrito('1.104.700.225'),
+        () => cliente,
+      );
+
+      expect(rutas, [endsWith('/api/clientes/documento/1104700225')]);
+      expect(c?.nombres, 'Juan');
+    });
+
+    test('cédula sin cliente: no acepta el primero que contenga los dígitos',
+        () async {
+      final cliente = MockClient((req) async {
+        if (req.url.path.contains('/documento/')) {
+          return http.Response('{"message":"no"}', 404);
+        }
+        // /buscar devuelve a alguien cuyo teléfono contiene esos dígitos.
+        return http.Response(
+            json.encode([
+              {..._cliente('555'), 'telefono': '3001104700225'}
+            ]),
+            200);
+      });
+
+      final c = await http.runWithClient(
+        () => ClienteService().resolverClienteEscrito('1104700225'),
+        () => cliente,
+      );
+
+      expect(c, isNull);
+    });
+
+    test('un nombre usa la coincidencia exacta', () async {
+      final cliente = MockClient((req) async => http.Response(
+          json.encode([
+            {..._cliente('1'), 'nombres': 'Ana María'},
+            {..._cliente('2'), 'nombres': 'Ana'},
+          ]),
+          200));
+
+      final c = await http.runWithClient(
+        () => ClienteService().resolverClienteEscrito('ana'),
+        () => cliente,
+      );
+
+      expect(c?.id, '2');
+    });
+
+    test('CONSUMIDOR FINAL o vacío no busca', () async {
+      var llamadas = 0;
+      final cliente = MockClient((req) async {
+        llamadas++;
+        return http.Response('[]', 200);
+      });
+      await http.runWithClient(() async {
+        expect(await ClienteService().resolverClienteEscrito('CONSUMIDOR FINAL'),
+            isNull);
+        expect(await ClienteService().resolverClienteEscrito('  '), isNull);
+      }, () => cliente);
+      expect(llamadas, 0);
+    });
+  });
+
   group('caché de obtenerClientes', () {
     late int llamadas;
     late MockClient cliente;

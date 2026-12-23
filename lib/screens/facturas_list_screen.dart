@@ -1184,6 +1184,7 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
     try {
       appLog('🔍 Buscando cliente: "$nombreCliente" | NIT: "$nit"');
 
+
       // 1) Intentar buscar por NIT/documento si está disponible
       if (nit != null && nit.isNotEmpty && nit != '222222222-2') {
         String docLimpio = nit
@@ -1203,6 +1204,13 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
           return clientePorDoc;
         }
         appLog('⚠️ No se encontró cliente por documento');
+      }
+
+      // El "nombre" guardado es una cédula (se escribió a mano en facturación
+      // sin elegir al cliente): buscar exacto por ese documento, no por
+      // "contiene" (podría dar el teléfono de otro cliente).
+      if (ClienteService.soloDocumento(nombreCliente) != null) {
+        return await _clienteService.resolverClienteEscrito(nombreCliente);
       }
 
       // 2) Buscar por nombre completo
@@ -1319,11 +1327,22 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
       appLog('📋 DEBUG - Datos guardados en pedido: $datosGuardados');
       appLog('📋 DEBUG - Cliente en pedido: ${documento.cliente}');
 
+      final nombreGuardado =
+          (datosGuardados?['clienteNombreCompleto'] ?? documento.cliente)
+              ?.toString();
+      // Sin nombre real (se guardó la cédula escrita) o sin documento del
+      // cliente: también hay que buscarlo, o el PDF sale "Cliente: 1104700225"
+      // con el ID genérico 222222222-2.
+      final nombreEsDocumento = nombreGuardado != null &&
+          ClienteService.soloDocumento(nombreGuardado) != null;
+      final sinNit = (datosGuardados?['clienteNit']?.toString() ?? '').isEmpty;
       if (datosGuardados == null ||
           datosGuardados['clienteDepartamento'] == null ||
-          datosGuardados['clienteCiudad'] == null) {
+          datosGuardados['clienteCiudad'] == null ||
+          nombreEsDocumento ||
+          sinNit) {
         appLog('⚠️ Datos incompletos, buscando cliente en API...');
-        clienteCompleto = await _buscarClienteCompleto(documento.cliente);
+        clienteCompleto = await _buscarClienteCompleto(nombreGuardado);
       } else {
         appLog('✅ Usando datos guardados del cliente');
       }
@@ -1344,13 +1363,12 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
         'fecha': formatearFecha(fechaDoc),
         'hora': formatearHora(fechaDoc),
         'fechaVencimiento': formatearFecha(fechaDoc),
-        'cliente':
-            datosGuardados?['clienteNombreCompleto'] ??
-            documento.cliente ??
-            'CONSUMIDOR FINAL',
-        'clienteNit':
-            datosGuardados?['clienteNit'] ??
-            (clienteCompleto != null
+        'cliente': nombreEsDocumento && clienteCompleto != null
+            ? clienteCompleto.nombreCompleto
+            : (nombreGuardado ?? 'CONSUMIDOR FINAL'),
+        'clienteNit': !sinNit
+            ? datosGuardados!['clienteNit']
+            : (clienteCompleto != null
                 ? '${clienteCompleto.tipoIdentificacion} ${clienteCompleto.numeroIdentificacion}${clienteCompleto.digitoVerificacion != null ? "-${clienteCompleto.digitoVerificacion}" : ""}'
                 : ''),
         'clienteDireccion':
@@ -1454,7 +1472,8 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
       Cliente? clienteCompleto;
       if (documento.clienteDepartamento == null ||
           documento.clienteCiudad == null ||
-          documento.clienteCorreo == null) {
+          documento.clienteCorreo == null ||
+          ClienteService.soloDocumento(documento.clienteNombre) != null) {
         clienteCompleto = await _buscarClienteCompleto(
           documento.clienteNombre.isNotEmpty ? documento.clienteNombre : null,
           nit: documento.clienteNit,
@@ -1477,9 +1496,12 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
         'fecha': formatearFecha(fechaDoc),
         'hora': formatearHora(fechaDoc),
         'fechaVencimiento': formatearFecha(fechaDoc),
-        'cliente': documento.clienteNombre.isNotEmpty
-            ? documento.clienteNombre
-            : 'CONSUMIDOR FINAL',
+        'cliente': clienteCompleto != null &&
+                ClienteService.soloDocumento(documento.clienteNombre) != null
+            ? clienteCompleto.nombreCompleto
+            : (documento.clienteNombre.isNotEmpty
+                ? documento.clienteNombre
+                : 'CONSUMIDOR FINAL'),
         'clienteNit':
             documento.clienteNit ??
             (clienteCompleto != null

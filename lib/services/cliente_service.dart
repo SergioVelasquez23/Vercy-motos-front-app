@@ -140,6 +140,51 @@ class ClienteService {
     }
   }
 
+  /// El cliente al que se refiere un texto escrito a mano en el campo de
+  /// cliente (sin elegirlo de la lista): una cédula/NIT o un nombre.
+  ///
+  /// Una cédula se busca exacta por documento (`GET /documento/{doc}`, sin
+  /// puntos, espacios ni guiones); de la búsqueda general solo se acepta un
+  /// cliente con ese mismo documento, nunca "el primero que contenga esos
+  /// dígitos" (podría ser el teléfono de otro). Un nombre devuelve la
+  /// coincidencia exacta o, si no hay, el primer resultado, como antes.
+  /// `null` si no hay cliente (o es CONSUMIDOR FINAL).
+  Future<Cliente?> resolverClienteEscrito(String texto) async {
+    final t = texto.trim();
+    if (t.isEmpty || t.toUpperCase() == 'CONSUMIDOR FINAL') return null;
+
+    final documento = soloDocumento(t);
+    if (documento != null) {
+      final exacto = await obtenerClientePorDocumento(documento);
+      if (exacto != null) return exacto;
+      final resultados = await buscarClientes(documento);
+      for (final c in resultados) {
+        if (soloDocumento(c.numeroIdentificacion) == documento) return c;
+      }
+      return null;
+    }
+
+    final resultados = await buscarClientes(t);
+    if (resultados.isEmpty) return null;
+    final nombre = t.toLowerCase();
+    return resultados.firstWhere(
+      (c) => c.nombreCompleto.toLowerCase() == nombre,
+      orElse: () => resultados.first,
+    );
+  }
+
+  /// Los dígitos de [texto] si parece un documento ("1.104.700.225",
+  /// "CC 1104700225", "900123456-7" → sin el dígito de verificación);
+  /// `null` si tiene letras (un nombre).
+  static String? soloDocumento(String texto) {
+    var t = texto.trim().replaceFirst(
+        RegExp(r'^(CC|NIT|CE|TI|PP|Pasaporte)\s*', caseSensitive: false), '');
+    final conDv = RegExp(r'^([\d.\s]+)-\s*\d$').firstMatch(t);
+    if (conDv != null) t = conDv.group(1)!;
+    final digitos = t.replaceAll(RegExp(r'[.\s]'), '');
+    return RegExp(r'^\d{5,}$').hasMatch(digitos) ? digitos : null;
+  }
+
   /// `null` si el backend no tiene `GET /api/clientes/pagina` (404).
   Future<PaginaClientes?> _pedirPagina({
     required int page,
