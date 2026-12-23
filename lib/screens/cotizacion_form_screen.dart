@@ -1,4 +1,6 @@
+import '../utils/logger.dart';
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:provider/provider.dart';
 import '../models/cotizacion.dart';
 import '../utils/submit_guard.dart';
@@ -11,6 +13,7 @@ import '../providers/datos_cache_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/busqueda_productos_utils.dart';
 import '../utils/currency_utils.dart';
+import '../utils/facturacion_calculos.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/disponibilidad_dialog.dart';
@@ -116,7 +119,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
           _productosDisponibles = productos;
         });
       } catch (e) {
-
+        appLog('Cotización: no se pudieron cargar los productos disponibles', level: LogLevel.warning, error: e);
       }
     }
   }
@@ -433,10 +436,10 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                           ),
                           suffixIcon: Icon(
                             Icons.arrow_drop_down,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           hintText: 'Escribe nombre del cliente...',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                         ),
                       );
                     },
@@ -465,7 +468,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 
                                         0.2,
                                       ),
                                       width: 1,
@@ -486,7 +489,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                                       Text(
                                         option.correo!,
                                         style: TextStyle(
-                                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                           fontSize: 12,
                                         ),
                                       ),
@@ -525,7 +528,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                     vertical: 8,
                   ),
                   hintText: 'Notas adicionales...',
-                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 maxLines: 3,
               ),
@@ -611,15 +614,15 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                           decoration: InputDecoration(
                             labelText: 'Nombre producto *',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             border: OutlineInputBorder(),
                             suffixIcon: Icon(
                               Icons.arrow_drop_down,
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             hintText: 'Escribe al menos 2 letras...',
-                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                           ),
                         );
                       },
@@ -657,8 +660,8 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                                       decoration: BoxDecoration(
                                         border: Border(
                                           bottom: BorderSide(
-                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                .withOpacity(0.2),
+                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                .withValues(alpha: 0.2),
                                             width: 1,
                                           ),
                                         ),
@@ -681,7 +684,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
                                               Text(
                                                 'Código: ${option.id}',
                                                 style: TextStyle(
-                                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                                   fontSize: 12,
                                                 ),
                                               ),
@@ -734,7 +737,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
             spacing: 12,
             [
               DropdownButtonFormField<String>(
-                value: _tipoImpuesto,
+                initialValue: _tipoImpuesto,
                 decoration: InputDecoration(
                   labelText: 'Tipo Impuesto',
                   border: OutlineInputBorder(),
@@ -801,7 +804,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
               SizedBox(height: 16),
               Text(
                 'No hay productos agregados',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
               ),
             ],
           ),
@@ -822,7 +825,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.1),
+              color: AppTheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             child: Row(
@@ -964,23 +967,18 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
   }
 
   Widget _buildTotales() {
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestos = _items.fold(
-      0.0,
-      (sum, item) => sum + item.valorImpuesto,
+    // Misma fórmula que la factura y que Cotizacion.calcularTotales().
+    final t = calcularTotalesFactura(
+      items: _items,
+      retencionPct: _retencion,
+      reteIVAPct: _reteIVA,
+      reteICAPct: _reteICA,
     );
-    final totalDescuentos = _items.fold(
-      0.0,
-      (sum, item) => sum + item.valorDescuento,
-    );
-
-    final valorRetencion = subtotal * (_retencion / 100);
-    final valorReteIVA = totalImpuestos * (_reteIVA / 100);
-    final valorReteICA = subtotal * (_reteICA / 100);
-    final totalRetenciones = valorRetencion + valorReteIVA + valorReteICA;
-
-    final total =
-        subtotal + totalImpuestos - totalDescuentos - totalRetenciones;
+    final subtotal = t.subtotal;
+    final totalImpuestos = t.totalImpuestos;
+    final totalDescuentos = t.totalDescuentos;
+    final totalRetenciones = t.totalRetenciones;
+    final total = t.total;
 
     return Container(
       padding: EdgeInsets.all(24),
@@ -1072,18 +1070,12 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
             flex: 2,
             child: ElevatedButton(
               onPressed: _isLoading ? null : () => runGuarded(_guardarCotizacion),
-              child: _isLoading
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      _esEdicion ? 'Actualizar Cotización' : 'Crear Cotización',
-                    ),
+              child: ContenidoCargando(
+                cargando: _isLoading,
+                child: Text(
+                  _esEdicion ? 'Actualizar Cotización' : 'Crear Cotización',
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 foregroundColor: Colors.white,
@@ -1129,7 +1121,7 @@ class _CotizacionFormScreenState extends State<CotizacionFormScreen> with Submit
           double.tryParse(_porcentajeImpuestoController.text) ?? 0,
       porcentajeDescuento:
           double.tryParse(_porcentajeDescuentoController.text) ?? 0,
-    );
+    )..recalcularMontos(); // sin esto el panel de totales mostraba IVA $0
 
     setState(() {
       _items.add(item);

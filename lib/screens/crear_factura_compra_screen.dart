@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/gradient_action_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../utils/submit_guard.dart';
@@ -288,7 +289,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Nombre del producto *',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -308,7 +309,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Código (opcional)',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -327,7 +328,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Código barras',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -353,7 +354,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Costo *',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             prefixText: '\$ ',
                             filled: true,
@@ -375,7 +376,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Precio venta *',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             prefixText: '\$ ',
                             filled: true,
@@ -397,7 +398,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Cantidad inicial',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -418,7 +419,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Cantidad',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -438,7 +439,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: '% Impuesto',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -462,7 +463,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Categoría',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -481,7 +482,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           decoration: InputDecoration(
                             labelText: 'Marca',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
@@ -501,7 +502,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Ubicación/Localización',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -518,7 +519,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       labelText: 'Descripción (opcional)',
-                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -536,7 +537,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
               onPressed: guardando ? null : () => Navigator.pop(dialogContext),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
             ElevatedButton(
@@ -856,7 +857,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   Text(
                     'Proveedor',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 14,
                     ),
                   ),
@@ -929,7 +930,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   Text(
                     'Factura',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 14,
                     ),
                   ),
@@ -944,7 +945,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
@@ -967,13 +968,13 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: _pagadoDesdeCaja
-                ? Colors.green.withOpacity(0.15)
-                : Colors.orange.withOpacity(0.1),
+                ? Colors.green.withValues(alpha: 0.15)
+                : Colors.orange.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: _pagadoDesdeCaja
-                  ? Colors.green.withOpacity(0.5)
-                  : Colors.orange.withOpacity(0.3),
+                  ? Colors.green.withValues(alpha: 0.5)
+                  : Colors.orange.withValues(alpha: 0.3),
               width: 2,
             ),
           ),
@@ -1021,10 +1022,10 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     if (value && _esCredito) _origenCompra = 'Contado';
                   });
                 },
-                activeColor: Colors.green,
-                activeTrackColor: Colors.green.withOpacity(0.3),
+                activeThumbColor: Colors.green,
+                activeTrackColor: Colors.green.withValues(alpha: 0.3),
                 inactiveThumbColor: Colors.orange,
-                inactiveTrackColor: Colors.orange.withOpacity(0.3),
+                inactiveTrackColor: Colors.orange.withValues(alpha: 0.3),
               ),
             ],
           ),
@@ -1060,13 +1061,13 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: _esCredito
-                  ? Colors.orange.withOpacity(0.12)
-                  : Colors.blue.withOpacity(0.1),
+                  ? Colors.orange.withValues(alpha: 0.12)
+                  : Colors.blue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: _esCredito
-                    ? Colors.orange.withOpacity(0.4)
-                    : Colors.blue.withOpacity(0.3),
+                    ? Colors.orange.withValues(alpha: 0.4)
+                    : Colors.blue.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
@@ -1085,7 +1086,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 ),
                 SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: _origenCompra,
+                  initialValue: _origenCompra,
                   isExpanded: true,
                   dropdownColor: Theme.of(context).colorScheme.surface,
                   style: TextStyle(
@@ -1127,7 +1128,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                       Expanded(
                         child: Text(
                           'Se creará una cuenta por pagar en Cartera. '
-                          'Vence el ${_formatearFechaISO(_fechaVencimiento)} '
+                          'Vence el ${DateTimeUtils.fechaIso(_fechaVencimiento)} '
                           '(edita el campo "Vencimiento" de arriba).',
                           style: TextStyle(
                             color: Colors.orange.shade200,
@@ -1147,7 +1148,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.orange.shade200,
-                      side: BorderSide(color: Colors.orange.withOpacity(0.5)),
+                      side: BorderSide(color: Colors.orange.withValues(alpha: 0.5)),
                     ),
                   ),
                 ],
@@ -1167,7 +1168,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 14,
           ),
         ),
@@ -1181,14 +1182,14 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    _formatearFechaISO(valor),
+                    DateTimeUtils.fechaIso(valor),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 14,
@@ -1196,7 +1197,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   ),
                   Icon(
                     Icons.calendar_today,
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     size: 18,
                   ),
                 ],
@@ -1231,7 +1232,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.2),
+            color: AppTheme.primary.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Row(
@@ -1252,7 +1253,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     ),
                     hintText: 'Escanear o ingresar código',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 13,
                     ),
                     filled: true,
@@ -1323,7 +1324,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           Text(
                             'Cargando...',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontSize: 11,
                             ),
                           ),
@@ -1385,7 +1386,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                                 ),
                                 hintText: 'Código...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 13,
                                 ),
                                 filled: true,
@@ -1471,7 +1472,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                           Text(
                             'Cargando productos...',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontSize: 13,
                             ),
                           ),
@@ -1532,7 +1533,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                                     ? 'No hay productos disponibles'
                                     : 'Escribe al menos 2 letras...',
                                 hintStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   fontSize: 13,
                                 ),
                                 filled: true,
@@ -1543,7 +1544,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                                 ),
                                 suffixIcon: Icon(
                                   Icons.arrow_drop_down,
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   size: 20,
                                 ),
                               ),
@@ -1581,8 +1582,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                                           decoration: BoxDecoration(
                                             border: Border(
                                               bottom: BorderSide(
-                                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                    .withOpacity(0.2),
+                                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                    .withValues(alpha: 0.2),
                                                 width: 1,
                                               ),
                                             ),
@@ -1640,10 +1641,10 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
               height: 36,
               width: 36,
               decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: AppTheme.primary.withOpacity(0.3),
+                  color: AppTheme.primary.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -1670,7 +1671,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   ),
                   hintText: '0',
                   hintStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 13,
                   ),
                   filled: true,
@@ -1700,7 +1701,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   ),
                   hintText: '\$0',
                   hintStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     fontSize: 13,
                   ),
                   filled: true,
@@ -1726,7 +1727,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               decoration: BoxDecoration(
-                color: cs.surface.withOpacity(0.5),
+                color: cs.surface.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -1741,7 +1742,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _tipoImpuesto,
+                initialValue: _tipoImpuesto,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none),
@@ -1762,7 +1763,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 hintText: '0',
-                hintStyle: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 13),
+                hintStyle: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 13),
                 filled: true, fillColor: cs.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
               ),
@@ -1774,7 +1775,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _tipoDescuento,
+                initialValue: _tipoDescuento,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none),
@@ -1795,7 +1796,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 hintText: '0',
-                hintStyle: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 13),
+                hintStyle: TextStyle(color: cs.onSurface.withValues(alpha: 0.7), fontSize: 13),
                 filled: true, fillColor: cs.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
               ),
@@ -1807,7 +1808,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
             child: Container(
               decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(4)),
               child: DropdownButtonFormField<String>(
-                value: _destinoSeleccionado,
+                initialValue: _destinoSeleccionado,
                 isExpanded: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 13),
                 decoration: InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8), border: InputBorder.none, hintText: 'Destino'),
@@ -1843,9 +1844,9 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
               ? Container(
                   padding: EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withOpacity(0.15),
+                    color: AppTheme.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1946,7 +1947,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                       border: InputBorder.none,
                       hintText: 'Cant. Almacén',
                       hintStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                       prefixIcon: Icon(
@@ -1991,7 +1992,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                       border: InputBorder.none,
                       hintText: 'Cant. Bodega',
                       hintStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                       prefixIcon: Icon(
@@ -2023,7 +2024,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
           Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
               ),
               borderRadius: BorderRadius.circular(4),
             ),
@@ -2046,7 +2047,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         child: Text(
                           'Producto',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2056,7 +2057,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         child: Text(
                           'Cant.',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2066,7 +2067,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         child: Text(
                           'P. Unit',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2076,7 +2077,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         child: Text(
                           'Subtotal',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2095,7 +2096,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                     decoration: BoxDecoration(
                       border: Border(
                         top: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.2),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.2),
                         ),
                       ),
                     ),
@@ -2152,10 +2153,10 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                             ),
                             decoration: BoxDecoration(
                               color: item.destino == 'BODEGA'
-                                  ? Colors.blue.withOpacity(0.2)
+                                  ? Colors.blue.withValues(alpha: 0.2)
                                   : item.destino == 'ALMACÉN'
-                                  ? Colors.orange.withOpacity(0.2)
-                                  : Colors.purple.withOpacity(0.2),
+                                  ? Colors.orange.withValues(alpha: 0.2)
+                                  : Colors.purple.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Column(
@@ -2211,10 +2212,6 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
     );
   }
 
-  String _formatearFechaISO(DateTime fecha) {
-    return '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
-  }
-
   Widget _buildBotones() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -2252,23 +2249,17 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: _guardandoFactura
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : Text(
-                  'Comprar',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+          child: ContenidoCargando(
+            cargando: _guardandoFactura,
+            child: Text(
+              'Comprar',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -2485,7 +2476,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                   title: Text(proveedor, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
                   subtitle: Text(
                     '$fechaStr · ${b.cantidadItems} ítem(s)',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -2495,7 +2486,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
                         onPressed: () => Navigator.pop(ctx, b),
                       ),
                       IconButton(
-                        icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), size: 20),
+                        icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
                         tooltip: 'Eliminar borrador',
                         onPressed: () async {
                           try {
@@ -2517,7 +2508,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
             ),
           ],
         ),
@@ -2536,6 +2527,7 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
 
   /// Carga un borrador en el formulario
   void _cargarBorrador(Map<String, dynamic> b) {
+    int itemsNoRecuperados = 0;
     setState(() {
       _numeroFactura = b['numeroFactura'];
       if (b['fechaFactura'] != null) {
@@ -2551,11 +2543,22 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
         for (final item in b['items'] as List) {
           try {
             _items.add(ItemFacturaCompra.fromJson(item as Map<String, dynamic>));
-          } catch (_) {}
+          } catch (e) {
+            itemsNoRecuperados++;
+            appLog('⚠️ Borrador de compra: ítem no recuperable: $e');
+          }
         }
       }
     });
-    showSuccessSnackBar(context, 'Borrador cargado correctamente');
+    if (itemsNoRecuperados > 0) {
+      showWarningSnackBar(
+        context,
+        'Borrador cargado, pero $itemsNoRecuperados producto(s) no se pudieron recuperar. Revisa los ítems antes de guardar.',
+        duration: const Duration(seconds: 8),
+      );
+    } else {
+      showSuccessSnackBar(context, 'Borrador cargado correctamente');
+    }
   }
 
   Future<void> _guardarFactura() async {
@@ -2777,14 +2780,8 @@ class _CrearFacturaCompraScreenState extends State<CrearFacturaCompraScreen> wit
       // Verificar si la factura creada tiene el total correcto
       if (facturaCreada.total <= 0 && total > 0) {
           
-        showWarningSnackBar(context, 'Advertencia: La factura se creó pero el total puede estar incorrecto. Se intentará corregir.', duration: Duration(seconds: 5));
-
-        // Intentar actualizar la factura con el total correcto
-        try {
-          // Aquí podrías llamar a un método para actualizar la factura si existe
-        } catch (e) {
-            
-        }
+        // No hay corrección automática: se avisa para que lo revisen a mano.
+        showWarningSnackBar(context, 'Advertencia: La factura se creó pero el total puede estar incorrecto. Revísala en la lista de compras.', duration: Duration(seconds: 5));
       } else if (facturaCreada.advertencias.isNotEmpty) {
         await showInfoDialog(
           context,
@@ -2896,7 +2893,7 @@ class _TipoCajaCompraButton extends StatelessWidget {
           border: Border.all(
             color: seleccionado
                 ? Colors.transparent
-                : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
         child: Row(
@@ -2905,7 +2902,7 @@ class _TipoCajaCompraButton extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             SizedBox(width: 6),
             Text(

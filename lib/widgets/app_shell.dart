@@ -7,6 +7,7 @@ import '../providers/theme_provider.dart';
 import '../providers/notificaciones_provider.dart';
 import '../providers/datos_cache_provider.dart';
 import '../utils/api_error.dart';
+import '../utils/currency_utils.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/notification_sound.dart';
 import '../utils/snackbar_helper.dart';
@@ -133,14 +134,14 @@ class _AppShellState extends State<AppShell> {
         color: Theme.of(context).colorScheme.surface,
         border: Border(
           right: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
           ),
         ),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.04),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
                   blurRadius: 10,
                   offset: const Offset(2, 0),
                 ),
@@ -182,7 +183,7 @@ class _AppShellState extends State<AppShell> {
         color: Theme.of(context).colorScheme.surface,
         border: Border(
           bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
           ),
         ),
       ),
@@ -395,7 +396,7 @@ class _AppShellState extends State<AppShell> {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
           ),
         ),
       ),
@@ -427,7 +428,7 @@ class _AppShellState extends State<AppShell> {
                 Text(
                   Provider.of<UserProvider>(context).isAdmin ? 'Admin' : 'Usuario',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: 11,
                   ),
                 ),
@@ -436,7 +437,7 @@ class _AppShellState extends State<AppShell> {
           ),
           IconButton(
             icon: const Icon(Icons.gavel_outlined, size: 20),
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
             tooltip: 'Legal y Privacidad',
             onPressed: () => context.go('/legal'),
           ),
@@ -477,12 +478,12 @@ class _MenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Material(
-        color: isSelected ? color.primary.withOpacity(0.12) : Colors.transparent,
+        color: isSelected ? color.primary.withValues(alpha: 0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         child: ListTile(
           leading: Icon(
             icon,
-            color: isSelected ? color.primary : color.onSurface.withOpacity(0.7),
+            color: isSelected ? color.primary : color.onSurface.withValues(alpha: 0.7),
             size: 22,
           ),
           title: Text(
@@ -537,12 +538,12 @@ class _ExpandableMenuItem extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: highlight ? color.secondary.withOpacity(0.10) : Colors.transparent,
+              color: highlight ? color.secondary.withValues(alpha: 0.10) : Colors.transparent,
               borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             ),
             child: Row(
               children: [
-                Icon(icon, color: color.onSurface.withOpacity(0.7), size: 20),
+                Icon(icon, color: color.onSurface.withValues(alpha: 0.7), size: 20),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
@@ -556,7 +557,7 @@ class _ExpandableMenuItem extends StatelessWidget {
                 ),
                 Icon(
                   expanded ? Icons.expand_less : Icons.expand_more,
-                  color: color.onSurface.withOpacity(0.6),
+                  color: color.onSurface.withValues(alpha: 0.6),
                   size: 20,
                 ),
               ],
@@ -593,21 +594,21 @@ class _SubMenuTile extends StatelessWidget {
         margin: const EdgeInsets.only(left: 20, right: 8, top: 1, bottom: 1),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? color.primary.withOpacity(0.12) : Colors.transparent,
+          color: isSelected ? color.primary.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         ),
         child: Row(
           children: [
             Icon(
               item.icon,
-              color: isSelected ? color.primary : color.onSurface.withOpacity(0.65),
+              color: isSelected ? color.primary : color.onSurface.withValues(alpha: 0.65),
               size: 18,
             ),
             const SizedBox(width: 10),
             Text(
               item.label,
               style: TextStyle(
-                color: isSelected ? color.primary : color.onSurface.withOpacity(0.85),
+                color: isSelected ? color.primary : color.onSurface.withValues(alpha: 0.85),
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               ),
@@ -698,7 +699,7 @@ class _NotificacionesBell extends StatelessWidget {
     final notif = context.read<NotificacionesProvider>();
     await showDialog<void>(
       context: context,
-      barrierColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.15),
+      barrierColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
       builder: (dialogContext) {
         return Align(
           alignment: Alignment.topRight,
@@ -736,7 +737,7 @@ class _NotificacionesPanel extends StatelessWidget {
         color: color.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         boxShadow: AppTheme.elevatedShadow,
-        border: Border.all(color: color.onSurface.withOpacity(0.08)),
+        border: Border.all(color: color.onSurface.withValues(alpha: 0.08)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -769,7 +770,7 @@ class _NotificacionesPanel extends StatelessWidget {
               ],
             ),
           ),
-          Divider(height: 1, color: color.onSurface.withOpacity(0.08)),
+          Divider(height: 1, color: color.onSurface.withValues(alpha: 0.08)),
           Flexible(
             child: _buildBody(context, notif, items),
           ),
@@ -803,7 +804,7 @@ class _NotificacionesPanel extends StatelessWidget {
             Text(
               notif.error!,
               textAlign: TextAlign.center,
-              style: TextStyle(color: color.onSurface.withOpacity(0.7), fontSize: 12),
+              style: TextStyle(color: color.onSurface.withValues(alpha: 0.7), fontSize: 12),
             ),
           ],
         ),
@@ -820,7 +821,7 @@ class _NotificacionesPanel extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Sin notificaciones pendientes',
-              style: TextStyle(color: color.onSurface.withOpacity(0.7), fontSize: 13),
+              style: TextStyle(color: color.onSurface.withValues(alpha: 0.7), fontSize: 13),
             ),
           ],
         ),
@@ -833,7 +834,7 @@ class _NotificacionesPanel extends StatelessWidget {
       itemCount: items.length,
       separatorBuilder: (_, __) => Divider(
         height: 1,
-        color: color.onSurface.withOpacity(0.06),
+        color: color.onSurface.withValues(alpha: 0.06),
       ),
       itemBuilder: (_, i) => _NotificacionTile(
         item: items[i],
@@ -936,7 +937,7 @@ void _mostrarItemsTraslado(BuildContext context, NotificacionItem item) {
               children: [
                 Text(
                   item.descripcion,
-                  style: TextStyle(color: color.onSurface.withOpacity(0.7), fontSize: 12),
+                  style: TextStyle(color: color.onSurface.withValues(alpha: 0.7), fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 if (itemsTraslado.isEmpty)
@@ -959,18 +960,43 @@ void _mostrarItemsTraslado(BuildContext context, NotificacionItem item) {
                                 if ((producto.referencia ?? '').isNotEmpty)
                                   Text(
                                     'Ref: ${producto.referencia}',
-                                    style: TextStyle(color: color.onSurface.withOpacity(0.6), fontSize: 11),
+                                    style: TextStyle(color: color.onSurface.withValues(alpha: 0.6), fontSize: 11),
                                   ),
                               ],
                             ),
                           ),
-                          Text(
-                            'x${producto.cantidad}',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'x${producto.cantidad}',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              if (producto.precioUnitario > 0)
+                                Text(
+                                  CurrencyUtils.format(producto.subtotal),
+                                  style: TextStyle(color: color.onSurface.withValues(alpha: 0.6), fontSize: 11),
+                                ),
+                            ],
                           ),
                         ],
                       ),
                     ),
+                if (itemsTraslado.any((p) => p.precioUnitario > 0)) ...[
+                  const Divider(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total', style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(
+                        CurrencyUtils.format(
+                          itemsTraslado.fold<double>(0, (s, p) => s + p.subtotal),
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -1016,7 +1042,7 @@ class _NotificacionTile extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: tone.withOpacity(0.15),
+                color: tone.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: tone, size: 18),
@@ -1037,7 +1063,7 @@ class _NotificacionTile extends StatelessWidget {
                   Text(
                     item.descripcion,
                     style: TextStyle(
-                      color: color.onSurface.withOpacity(0.7),
+                      color: color.onSurface.withValues(alpha: 0.7),
                       fontSize: 12,
                     ),
                     maxLines: 1,
@@ -1046,7 +1072,7 @@ class _NotificacionTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: color.onSurface.withOpacity(0.4), size: 18),
+            Icon(Icons.chevron_right, color: color.onSurface.withValues(alpha: 0.4), size: 18),
           ],
         ),
       ),

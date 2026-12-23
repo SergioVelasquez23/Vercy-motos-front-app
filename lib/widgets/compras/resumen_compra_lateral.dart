@@ -69,7 +69,7 @@ class ResumenCompraLateral extends StatelessWidget {
           children: [
             Text(
               'Dcto General',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
             ),
             const SizedBox(height: 4),
             Row(
@@ -115,8 +115,8 @@ class ResumenCompraLateral extends StatelessWidget {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                         prefixText: tipoDescuentoGeneral == 'Porcentaje' ? null : '\$',
                         suffixText: tipoDescuentoGeneral == 'Porcentaje' ? '%' : null,
-                        prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
-                        suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                        suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.surface,
                         border: OutlineInputBorder(
@@ -138,7 +138,7 @@ class ResumenCompraLateral extends StatelessWidget {
         _row(context, 'Reteiva', valorReteIva, isNegative: true),
         _row(context, 'Reteica', valorReteIca, isNegative: true),
         const SizedBox(height: 8),
-        Divider(color: AppTheme.primary.withOpacity(0.3)),
+        Divider(color: AppTheme.primary.withValues(alpha: 0.3)),
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -180,7 +180,7 @@ class ResumenCompraLateral extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
           ),
           Container(
             width: 120,

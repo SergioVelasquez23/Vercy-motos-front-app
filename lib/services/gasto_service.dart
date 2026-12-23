@@ -4,7 +4,6 @@ import '../models/gasto.dart';
 import '../models/tipo_gasto.dart';
 import '../config/api_config.dart';
 import '../utils/api_error.dart';
-import 'alertas_service.dart';
 import '../utils/token_storage.dart';
 
 /// Interfaz minima usada por GastosScreen para poder inyectar un fake en
@@ -63,7 +62,6 @@ class GastoService implements IGastoService {
   GastoService._internal();
 
   String get baseUrl => ApiConfig.instance.baseUrl;
-  final AlertasService _alertasService = AlertasService();
 
   // Headers con autenticación
   Future<Map<String, String>> _getHeaders() async {

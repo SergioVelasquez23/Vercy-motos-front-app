@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../services/libro_contable_service.dart';
 import '../services/pdf_service.dart';
@@ -9,6 +8,7 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/datetime_utils.dart';
 
 /// Alertas y Anomalías: gastos que subieron anormalmente por categoría,
 /// caída de ventas, clientes que compran menos, facturas inusualmente
@@ -152,7 +152,7 @@ class _AnomaliasScreenState extends State<AnomaliasScreen> {
       return [
         Card(
           elevation: 2,
-          color: Colors.green.withOpacity(0.08),
+          color: Colors.green.withValues(alpha: 0.08),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
@@ -186,7 +186,7 @@ class _AnomaliasScreenState extends State<AnomaliasScreen> {
     return [
       Card(
         elevation: 2,
-        color: Colors.red.withOpacity(0.06),
+        color: Colors.red.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Row(
@@ -352,7 +352,7 @@ class _AnomaliasScreenState extends State<AnomaliasScreen> {
       ..._resultado!,
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateFormat('HH:mm').format(ahora),
+      'hora': DateTimeUtils.hora(ahora),
       'fechaDesde': formatearFechaCorta(_rangoSeleccionado!.start),
       'fechaHasta': formatearFechaCorta(_rangoSeleccionado!.end),
       'generadoPor': userProvider.userName ?? 'Sistema',

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/api_response.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../utils/html_stub.dart' if (dart.library.html) 'dart:html' as html;
 import '../config/api_config.dart';
 import '../utils/logger.dart';
@@ -18,7 +18,6 @@ class BaseApiService {
   // Cliente HTTP reutilizable
   http.Client _httpClient = http.Client();
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  static const Duration _defaultTimeout = Duration(seconds: 15);
 
   /// Getter para acceso al cliente HTTP
   http.Client get httpClient => _httpClient;

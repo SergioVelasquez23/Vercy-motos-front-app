@@ -4,6 +4,7 @@ import '../services/gasto_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
+import '../utils/snackbar_helper.dart';
 
 class TiposGastoScreen extends StatefulWidget {
   const TiposGastoScreen({super.key});
@@ -17,7 +18,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
 
   // Services
   final GastoService _gastoService = GastoService();
@@ -100,7 +101,8 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
 
       _showSuccess('Tipos de gasto predeterminados creados exitosamente');
     } catch (e) {
-        
+      // Antes este error se ignoraba y el usuario no sabía que no se crearon.
+      _showError('No se pudieron crear los tipos de gasto predeterminados: ${errorMessage(e)}');
     }
   }
 
@@ -201,7 +203,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
           children: [
             Text(
               '¿Está seguro de eliminar este tipo de gasto?',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
             SizedBox(height: 12),
             Text(
@@ -216,7 +218,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                 padding: EdgeInsets.only(top: 4),
                 child: Text(
                   'Descripción: ${tipo.descripcion}',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
                 ),
               ),
           ],
@@ -226,7 +228,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           TextButton(
@@ -253,10 +255,8 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
           _showError('No se pudo eliminar el tipo de gasto');
         }
       } catch (e) {
-        // Verificar si hay error por referencia (gastos asociados)
-        if (e.toString().contains('referencias') ||
-            e.toString().contains('constraint') ||
-            e.toString().contains('reference')) {
+        // Si el backend llega a rechazarlo por tener gastos asociados, responde 409 (conflicto).
+        if (isConflictError(e)) {
           _showError(
             'No se puede eliminar este tipo porque existen gastos asociados. ' +
                 'Considere desactivarlo en su lugar.',
@@ -290,20 +290,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(message)),
-          ],
-        ),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 3),
-      ),
-    );
+    showSuccessSnackBar(context, message);
   }
 
   @override
@@ -374,7 +361,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                 controller: _nombreController,
                 decoration: InputDecoration(
                   labelText: 'Nombre del Tipo de Gasto',
-                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   border: OutlineInputBorder(),
                 ),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -384,7 +371,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                 controller: _descripcionController,
                 decoration: InputDecoration(
                   labelText: 'Descripción (Opcional)',
-                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   border: OutlineInputBorder(),
                 ),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -433,7 +420,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                 SizedBox(height: 16),
                 Text(
                   'No hay tipos de gasto registrados',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
                 ),
                 SizedBox(height: 16),
                 Row(
@@ -476,7 +463,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                     style: TextStyle(
                       color: tipo.activo
                           ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -484,7 +471,7 @@ class _TiposGastoScreenState extends State<TiposGastoScreen> {
                       tipo.descripcion != null && tipo.descripcion!.isNotEmpty
                       ? Text(
                           tipo.descripcion!,
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         )
                       : null,
                   trailing: Row(

@@ -50,6 +50,7 @@ import '../utils/currency_utils.dart';
 import '../utils/borradores_utils.dart';
 import '../utils/payment_mapping.dart' as payment_mapping;
 import '../utils/facturacion_calculos.dart' as calculos;
+import '../controllers/facturacion_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/constants.dart';
 
@@ -129,6 +130,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
   final PDFService _pdfService = PDFService();
   final NegocioInfoService _negocioInfoService = NegocioInfoService();
   final ClienteService _clienteService = ClienteService();
+  final FacturacionController _facturacion = const FacturacionController();
 
   // Controladores de formulario
   final TextEditingController _clienteController = TextEditingController(
@@ -420,7 +422,9 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     try {
       // Esto pre-cachea el cuadreId en PedidoService (evita llamada extra al crear pedido)
       _pedidoService.preCachearCuadreId(tipoCaja: widget.tipoCaja);
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudo pre-cachear el cuadre: $e');
+    }
   }
 
   // Inicializar con pedido asesor - cargar clientes primero
@@ -823,7 +827,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         _reteIVAController.text = draftProvider.reteIVA.toString();
         _reteICAController.text = draftProvider.reteICA.toString();
         _aiuController.text = draftProvider.aiu.toString();
-        _dctoGeneralController.text = draftProvider.dctoGeneral.toString();
+        _dctoGeneralController.text =
+            CurrencyUtils.formatForMilesInputAuto(draftProvider.dctoGeneral);
       });
 
       // Mostrar notificación
@@ -902,7 +907,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       draftProvider.setReteICA(double.tryParse(_reteICAController.text) ?? 0);
       draftProvider.setAiu(double.tryParse(_aiuController.text) ?? 0);
       draftProvider.setDctoGeneral(
-        double.tryParse(_dctoGeneralController.text) ?? 0,
+        CurrencyUtils.parseDecimal(_dctoGeneralController.text),
       );
 
       appLog(
@@ -995,7 +1000,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         MetodoPagoSection(
                           metodoPago: _metodoPago,
                           metodosPago: _metodosPago,
-                          totalAPagar: _calcularTotalParaIndicadorMixto(),
+                          totalAPagar: _totalesActuales().total,
                           onMetodoPagoChanged: (value) {
                             setState(() {
                               _metodoPago = value;
@@ -1032,7 +1037,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           onGuardarYPagar: _guardarYPagar,
                           onGuardarComoDeuda: _guardarComoDeuda,
                           onVistaPrevia: _mostrarVistaPreviaFactura,
-                          dctoGeneralController: _dctoGeneralController,
+                          totalAPagar: _totalesActuales().total,
                         ),
                         SizedBox(height: 80),
                       ],
@@ -1178,7 +1183,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         ? 'Cargando...'
         : (_facturadoresEnvios.isEmpty ? 'No hay usuarios disponibles' : 'Selecciona quién factura');
     return DropdownButtonFormField<String>(
-      value: _facturadorSeleccionado,
+      initialValue: _facturadorSeleccionado,
       isExpanded: true,
       decoration: InputDecoration(
         hintText: hint,
@@ -1283,15 +1288,15 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       hintText: 'Buscar cliente...',
-                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       prefixIcon: Icon(
                         Icons.search,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                       suffixIcon: Icon(
                         Icons.arrow_drop_down,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   );
@@ -1327,7 +1332,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
-                                      color: onSurface.withOpacity(0.12),
+                                      color: onSurface.withValues(alpha: 0.12),
                                       width: 1,
                                     ),
                                   ),
@@ -1336,7 +1341,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                   children: [
                                     CircleAvatar(
                                       backgroundColor: AppTheme.primary
-                                          .withOpacity(0.2),
+                                          .withValues(alpha: 0.2),
                                       radius: 18,
                                       child: Text(
                                         cliente.nombreCompleto.isNotEmpty
@@ -1369,7 +1374,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                             Text(
                                               'Doc: ${cliente.numeroIdentificacion}',
                                               style: TextStyle(
-                                                color: onSurface.withOpacity(0.7),
+                                                color: onSurface.withValues(alpha: 0.7),
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -1570,7 +1575,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
                   suffixIcon: Icon(Icons.calendar_today, size: 16,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaCompra != null
@@ -1580,7 +1585,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     fontSize: 13,
                     color: _fechaCompra != null
                         ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -1599,7 +1604,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
                   suffixIcon: Icon(Icons.calendar_today, size: 16,
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaDctoPago != null
@@ -1609,7 +1614,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     fontSize: 13,
                     color: _fechaDctoPago != null
                         ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -1627,7 +1632,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             ))),
             SizedBox(width: 12),
             Expanded(child: _buildExtraField('LISTA DE PRECIO', DropdownButtonFormField<String>(
-              value: _listaPrecios,
+              initialValue: _listaPrecios,
               decoration: _extraInputDecoration,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
               items: ['Detal', 'Mayor', 'Distribuidor']
@@ -1671,14 +1676,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               },
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
-                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withOpacity(0.6)),
+                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaCompra != null
                       ? '${_fechaCompra!.day.toString().padLeft(2,'0')}/${_fechaCompra!.month.toString().padLeft(2,'0')}/${_fechaCompra!.year}'
                       : 'mm/dd/yyyy',
                   style: TextStyle(
-                    color: _fechaCompra != null ? onSurface : onSurface.withOpacity(0.5),
+                    color: _fechaCompra != null ? onSurface : onSurface.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                 ),
@@ -1715,7 +1720,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             ))),
             SizedBox(width: 16),
             Expanded(child: _buildExtraField('LISTA DE PRECIO', DropdownButtonFormField<String>(
-              value: _listaPrecios,
+              initialValue: _listaPrecios,
               decoration: _extraInputDecoration,
               style: TextStyle(color: onSurface, fontSize: 14),
               items: ['Detal', 'Mayor', 'Distribuidor']
@@ -1742,14 +1747,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               },
               child: InputDecorator(
                 decoration: _extraInputDecoration.copyWith(
-                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withOpacity(0.6)),
+                  suffixIcon: Icon(Icons.calendar_today, color: onSurface.withValues(alpha: 0.6)),
                 ),
                 child: Text(
                   _fechaDctoPago != null
                       ? '${_fechaDctoPago!.year}-${_fechaDctoPago!.month.toString().padLeft(2,'0')}-${_fechaDctoPago!.day.toString().padLeft(2,'0')}'
                       : '2026-02-18',
                   style: TextStyle(
-                    color: _fechaDctoPago != null ? onSurface : onSurface.withOpacity(0.5),
+                    color: _fechaDctoPago != null ? onSurface : onSurface.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                 ),
@@ -1841,13 +1846,13 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               borderSide: BorderSide(
                                 color: _codigoBarrasController.text.isNotEmpty
                                     ? AppTheme.primary
-                                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                                 width: 2,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                                 width: 1,
                               ),
                             ),
@@ -1864,7 +1869,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                             filled: true,
                             fillColor: Theme.of(context).colorScheme.surface,
                             hintText: 'Escanee o ingrese código',
-                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                             prefixIcon: Icon(
                               Icons.qr_code_scanner,
                               color: AppTheme.primary,
@@ -1974,7 +1979,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                     ),
                                     hintText: 'Código...',
                                     hintStyle: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 13,
                                     ),
                                     filled: true,
@@ -2090,7 +2095,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                         ? 'No hay productos disponibles'
                                         : 'Escribe al menos 2 letras...',
                                     hintStyle: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 13,
                                     ),
                                     filled: true,
@@ -2101,7 +2106,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                     ),
                                     suffixIcon: Icon(
                                       Icons.arrow_drop_down,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       size: 20,
                                     ),
                                   ),
@@ -2139,8 +2144,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                               decoration: BoxDecoration(
                                                 border: Border(
                                                   bottom: BorderSide(
-                                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-                                                        .withOpacity(0.2),
+                                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                                        .withValues(alpha: 0.2),
                                                     width: 1,
                                                   ),
                                                 ),
@@ -2163,7 +2168,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                                         ? 'Código: ${option.codigo}'
                                                         : 'Código: ${option.id}',
                                                     style: TextStyle(
-                                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                                       fontSize: 12,
                                                     ),
                                                   ),
@@ -2200,7 +2205,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           decoration: InputDecoration(
                             labelText: 'Cantidad',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
@@ -2225,7 +2230,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           decoration: InputDecoration(
                             labelText: 'Valor unit',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             prefixText: '\$',
                             prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -2247,16 +2252,16 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         child: TextField(
                           enabled: false,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 14,
                           ),
                           decoration: InputDecoration(
                             labelText: 'Valor tot',
                             labelStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             filled: true,
-                            fillColor: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                            fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -2302,7 +2307,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         border: Border.all(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.3),
                           width: 1,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -2383,7 +2388,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 child: Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primary.withOpacity(0.15),
+                                    color: AppTheme.primary.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Column(
@@ -2414,7 +2419,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 child: Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Colors.orange.withOpacity(0.15),
+                                    color: Colors.orange.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Column(
@@ -2454,7 +2459,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _origenSeleccionado,
+                              initialValue: _origenSeleccionado,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 14,
@@ -2463,14 +2468,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               decoration: InputDecoration(
                                 labelText: 'Origen',
                                 labelStyle: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                                 border: OutlineInputBorder(),
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 filled: true,
                                 fillColor: Theme.of(context).colorScheme.surface,
                                 prefixIcon: Icon(Icons.warehouse,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                               items: ['BODEGA', 'ALMACÉN']
                                   .map((o) => DropdownMenuItem(value: o, child: Text(o)))
@@ -2483,7 +2488,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                             Text(
                               'Selecciona de dónde vender',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontStyle: FontStyle.italic,
                               ),
@@ -2505,7 +2510,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         fillColor: Theme.of(context).colorScheme.surface,
                       );
                       final labelStyle = TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 12,
                       );
                       final fieldStyle = TextStyle(
@@ -2515,7 +2520,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       final tipoImpuestoField = Expanded(
                         flex: 3,
                         child: DropdownButtonFormField<String>(
-                          value: _tipoImpuesto,
+                          initialValue: _tipoImpuesto,
                           style: fieldStyle,
                           dropdownColor: Theme.of(context).colorScheme.surface,
                           decoration: inputDecBase.copyWith(
@@ -2544,7 +2549,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       final tipoDescField = Expanded(
                         flex: 3,
                         child: DropdownButtonFormField<String>(
-                          value: _porcentajeTipoDescuento,
+                          initialValue: _porcentajeTipoDescuento,
                           style: fieldStyle,
                           dropdownColor: Theme.of(context).colorScheme.surface,
                           decoration: inputDecBase.copyWith(
@@ -2636,12 +2641,12 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               Icon(
                 Icons.shopping_cart_outlined,
                 size: 64,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
               SizedBox(height: 16),
               Text(
                 'No hay productos agregados',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
               ),
             ],
           ),
@@ -2663,7 +2668,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.2),
+              color: AppTheme.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             child: Row(
@@ -2770,7 +2775,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             itemCount: _items.length,
             separatorBuilder: (context, index) => Divider(
               height: 1,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.2),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.2),
             ),
             itemBuilder: (context, index) {
               final item = _items[index];
@@ -2846,7 +2851,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                               Icon(
                                 Icons.edit,
                                 size: 14,
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                             ],
                           ),
@@ -2862,8 +2867,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: item.origen == 'BODEGA'
-                              ? Colors.blue.withOpacity(0.2)
-                              : Colors.orange.withOpacity(0.2),
+                              ? Colors.blue.withValues(alpha: 0.2)
+                              : Colors.orange.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -2926,7 +2931,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     _retencionesExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ],
               ),
@@ -3045,6 +3050,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     final campo = TextField(
       controller: _dctoGeneralController,
       keyboardType: TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
@@ -3104,7 +3110,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -3121,7 +3127,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             suffixText: suffix,
-            suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+            suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       ],
@@ -3396,52 +3402,14 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       });
 
       // Mostrar feedback visual de éxito
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '✓ ${producto!.nombre} - ${CurrencyUtils.format(producto.precio)}',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(bottom: 80, left: 16, right: 16),
-        ),
-      );
+      showSuccessSnackBar(context, '✓ ${producto.nombre} - ${CurrencyUtils.format(producto.precio)}', duration: const Duration(seconds: 2));
 
       // Agregar automáticamente el producto si está configurado
       // (comentado por defecto, descomentar si se quiere agregar automáticamente)
       // _agregarItem();
     } catch (e) {
       // Mostrar error con feedback visual
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.error_outline, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Producto no encontrado: $codigoLimpio',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.red.shade700,
-          duration: Duration(seconds: 4),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(bottom: 80, left: 16, right: 16),
-        ),
-      );
+      showWarningSnackBar(context, 'Producto no encontrado: $codigoLimpio', duration: const Duration(seconds: 4));
 
       // NO limpiar los campos - dejar el código para que el usuario pueda verlo
       setState(() {
@@ -3490,18 +3458,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       setState(() => _isLoading = false);
 
       if (borradores.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.info, color: Colors.white),
-                SizedBox(width: 8),
-                Text('No hay facturas en borrador'),
-              ],
-            ),
-            backgroundColor: Colors.blue,
-          ),
-        );
+        showInfoSnackBar(context, 'No hay facturas en borrador');
         return;
       }
 
@@ -3541,12 +3498,12 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                       children: [
                         Text(
                           '${borrador.items.length} productos - ${CurrencyUtils.format(borrador.total)}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                         Text(
                           '${borrador.fecha.day}/${borrador.fecha.month}/${borrador.fecha.year}',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                             fontSize: 12,
                           ),
                         ),
@@ -3799,7 +3756,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Quedaron guardados solo en este dispositivo porque no se pudieron procesar. Cargalos cuando el problema esté resuelto (ej. abrir caja) y volvé a intentar "Guardar y Pagar".',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                   ),
                 ),
                 Expanded(
@@ -3824,7 +3781,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           children: [
                             Text(
                               '$fechaStr · $nItems ítem(s)',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
                             ),
                             Text(
                               motivo,
@@ -3870,7 +3827,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+              child: Text('Cerrar', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
             ),
           ],
         ),
@@ -3887,13 +3844,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
   /// Carga un borrador local (guardado por un fallo previo) de vuelta al formulario.
   void _cargarBorradorLocalFallido(Map<String, dynamic> b) {
+    int itemsNoRecuperados = 0;
     setState(() {
       _items.clear();
       if (b['items'] != null) {
         for (final item in b['items'] as List) {
           try {
             _items.add(ItemPedido.fromJson(item as Map<String, dynamic>));
-          } catch (_) {}
+          } catch (e) {
+            itemsNoRecuperados++;
+            appLog('⚠️ Borrador local: ítem no recuperable: $e');
+          }
         }
       }
       _clienteController.text = b['cliente'] ?? 'CONSUMIDOR FINAL';
@@ -3917,13 +3878,23 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       _montoNequiController.text = '${montos['nequi'] ?? 0}';
       _montoDaviplataController.text = '${montos['daviplata'] ?? 0}';
       _montoBancolombiaController.text = '${montos['bancolombia'] ?? 0}';
-      _dctoGeneralController.text = '${b['dctoGeneral'] ?? 0}';
+      _dctoGeneralController.text = CurrencyUtils.formatForMilesInputAuto(
+        CurrencyUtils.parseDecimal('${b['dctoGeneral'] ?? 0}'),
+      );
       _retencionController.text = '${b['retencionPct'] ?? 0}';
       _reteIVAController.text = '${b['reteIVAPct'] ?? 0}';
       _reteICAController.text = '${b['reteICAPct'] ?? 0}';
       _aiuController.text = '${b['aiuPct'] ?? 0}';
       _observacionesController.text = b['observaciones'] ?? '';
     });
+
+    if (itemsNoRecuperados > 0 && mounted) {
+      showWarningSnackBar(
+        context,
+        'Ojo: $itemsNoRecuperados producto(s) del borrador no se pudieron recuperar. Revisa los ítems antes de facturar.',
+        duration: const Duration(seconds: 8),
+      );
+    }
 
     // Si el borrador trae un clienteId, buscar el cliente completo (dirección,
     // NIT, etc.) para que quede seleccionado igual que si se hubiera elegido
@@ -3953,12 +3924,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-      final totalImpuestosBorrador = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
-      final totalDescuentos = totalDctoProductos + dctoGeneral;
-      final total = subtotal + totalImpuestosBorrador - totalDescuentos;
+      // El borrador guarda el descuento general pero no las retenciones
+      // (no se restauran al cargarlo), así que su total no las resta.
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+      final totalesBorrador = calculos.calcularTotalesFactura(
+        items: _items,
+        dctoGeneral: dctoGeneral,
+      );
+      final subtotal = totalesBorrador.subtotal;
+      final totalImpuestosBorrador = totalesBorrador.totalImpuestos;
+      final totalDescuentos = totalesBorrador.totalDescuentos;
+      final total = totalesBorrador.total;
 
       final pedido = Pedido(
         id: 'temp-${DateTime.now().millisecondsSinceEpoch}',
@@ -4010,18 +3986,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
       setState(() => _isLoading = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white),
-              SizedBox(width: 8),
-              Text('Pedido guardado como borrador'),
-            ],
-          ),
-          backgroundColor: Colors.orange,
-        ),
-      );
+      showSuccessSnackBar(context, 'Pedido guardado como borrador');
 
       _limpiarFormulario();
     } catch (e) {
@@ -4042,21 +4007,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     // Validar que haya un cliente diferente a CONSUMIDOR FINAL
     if (_clienteController.text.trim().toUpperCase() == 'CONSUMIDOR FINAL' ||
         _clienteController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.warning, color: Colors.white),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text('Para dejar como deuda debe seleccionar un cliente específico'),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 4),
-        ),
-      );
+      showWarningSnackBar(context, 'Para dejar como deuda debe seleccionar un cliente específico', duration: const Duration(seconds: 4));
       return;
     }
 
@@ -4107,7 +4058,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   SizedBox(height: 8),
                   _buildDeudaInfoRow(
                     'Total:',
-                    CurrencyUtils.format(_items.fold(0.0, (sum, item) => sum + item.subtotal + item.valorImpuesto - item.valorDescuento)),
+                    CurrencyUtils.format(_totalesActuales().total),
                   ),
                   SizedBox(height: 8),
                   _buildDeudaInfoRow(
@@ -4121,7 +4072,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             Text(
               'Esta deuda quedará pendiente de pago y aparecerá en la sección de Cartera.',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                 fontSize: 13,
               ),
             ),
@@ -4148,10 +4099,16 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     if (confirmar != true) return;
 
     // 🚀 CAPTURAR DATOS ANTES DE LIMPIAR
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestosDeuda = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoDeuda = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final total = subtotal + totalImpuestosDeuda - totalDctoDeuda;
+    // Mismo total que muestra el panel de totales y que se cobra al pagar.
+    final retencionPct = double.tryParse(_retencionController.text) ?? 0;
+    final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
+    final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
+    final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+    final totalesDeuda = _totalesActuales();
+    final subtotal = totalesDeuda.subtotal;
+    final totalImpuestosDeuda = totalesDeuda.totalImpuestos;
+    final totalDctoDeuda = totalesDeuda.totalDescuentos;
+    final total = totalesDeuda.total;
     final userName =
         Provider.of<UserProvider>(context, listen: false).userName ?? 'Sistema';
     final nombreFacturador = _nombreFacturador(userName);
@@ -4165,26 +4122,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
     _limpiarFormulario();
 
     // Mostrar mensaje de éxito inmediato (optimista)
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(child: Text('Registrando deuda para $clienteTexto...')),
-          ],
-        ),
-        backgroundColor: Colors.orange,
-        duration: Duration(seconds: 10),
-      ),
-    );
+    showLoadingSnackBar(context, 'Registrando deuda para $clienteTexto...', duration: const Duration(seconds: 10));
 
     // 🚀 ENVIAR AL BACKEND EN BACKGROUND - NO BLOQUEAR UI
     Future.microtask(() async {
@@ -4205,6 +4143,13 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           totalImpuestos: totalImpuestosDeuda,
           totalDescuentos: totalDctoDeuda,
           totalFinal: total,
+          retencion: retencionPct,
+          valorRetencion: totalesDeuda.retencionValor,
+          reteIVA: reteIVAPct,
+          valorReteIVA: totalesDeuda.reteIVAValor,
+          reteICA: reteICAPct,
+          valorReteICA: totalesDeuda.reteICAValor,
+          descuentoGeneral: dctoGeneral,
           notas:
               'DEUDA - Registrada el ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
           tipoCaja: widget.tipoCaja,
@@ -4213,31 +4158,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         await _pedidoService.createPedido(pedido);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '✅ Deuda registrada exitosamente para $clienteTexto',
-                    ),
-                  ),
-                ],
-              ),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 4),
-              action: SnackBarAction(
-                label: 'Ver en Cartera',
-                textColor: Colors.white,
-                onPressed: () {
-                  context.push('/cuentas-por-cobrar');
-                },
-              ),
-            ),
-          );
+          showSuccessSnackBar(context, '✅ Deuda registrada exitosamente para $clienteTexto', duration: const Duration(seconds: 4));
         }
       } catch (e) {
         appLog('⚠️ Error al registrar deuda en background: $e');
@@ -4274,26 +4195,28 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
   /// usa _guardarYPagar (y, por separado, TotalesSection para mostrarlo en
   /// pantalla). Se usa para el indicador en vivo de "Pago Múltiple": cuánto
   /// llevan sumado los montos repartidos frente a lo que falta cobrar.
-  double _calcularTotalParaIndicadorMixto() {
-    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final retencionPct = double.tryParse(_retencionController.text) ?? 0;
-    final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
-    final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
-    final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-    final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
+  /// Totales de la factura con lo que hay ahora en el formulario.
+  calculos.TotalesFactura _totalesActuales() => calculos.calcularTotalesFactura(
+        items: _items,
+        retencionPct: double.tryParse(_retencionController.text) ?? 0,
+        reteIVAPct: double.tryParse(_reteIVAController.text) ?? 0,
+        reteICAPct: double.tryParse(_reteICAController.text) ?? 0,
+        dctoGeneral: CurrencyUtils.parseDecimal(_dctoGeneralController.text),
+      );
 
-    final retencionValor = subtotal * (retencionPct / 100);
-    final reteIVAValor = subtotal * (reteIVAPct / 100);
-    final reteICAValor = subtotal * (reteICAPct / 100);
-    final aiuValor = subtotal * (aiuPct / 100);
-
-    final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final totalDescuentos = dctoGeneral + totalDctoProductos;
-    final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-
-    return subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones;
-  }
+  /// Lo que el cajero escribió en cada campo de "Pago Múltiple".
+  Map<String, double> _montosMixtosIngresados() => {
+        'efectivo': CurrencyUtils.parseDecimal(_montoEfectivoController.text),
+        'transferencia': CurrencyUtils.parseDecimal(_montoTransferenciaController.text),
+        'tarjeta': CurrencyUtils.parseDecimal(_montoTarjetaController.text),
+        'sistecredito': CurrencyUtils.parseDecimal(_montoSistereditoController.text),
+        'bold': CurrencyUtils.parseDecimal(_montoBoldController.text),
+        'addi': CurrencyUtils.parseDecimal(_montoAddiController.text),
+        'credilondon': CurrencyUtils.parseDecimal(_montoCredilondonController.text),
+        'nequi': CurrencyUtils.parseDecimal(_montoNequiController.text),
+        'daviplata': CurrencyUtils.parseDecimal(_montoDaviplataController.text),
+        'bancolombia': CurrencyUtils.parseDecimal(_montoBancolombiaController.text),
+      };
 
   // Guardar y pagar - abre el diálogo de pago
   Future<void> _guardarYPagar() async {
@@ -4313,60 +4236,34 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
 
     try {
       // 🚀 GUARDAR TODOS LOS DATOS NECESARIOS ANTES DE LIMPIAR
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
-      
-      // Calcular retenciones, descuentos e IVA
       final retencionPct = double.tryParse(_retencionController.text) ?? 0;
       final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
       final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
       final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
-
-      final retencionValor = subtotal * (retencionPct / 100);
-      final reteIVAValor = subtotal * (reteIVAPct / 100);
-      final reteICAValor = subtotal * (reteICAPct / 100);
-      final aiuValor = subtotal * (aiuPct / 100);
-
-      final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final totalDescuentos = dctoGeneral + totalDctoProductos;
-      final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-      final total =
-          subtotal +
-          totalImpuestos +
-          aiuValor -
-          totalDescuentos -
-          totalRetenciones;
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+      final totales = _totalesActuales();
+      final subtotal = totales.subtotal;
+      final retencionValor = totales.retencionValor;
+      final reteIVAValor = totales.reteIVAValor;
+      final reteICAValor = totales.reteICAValor;
+      // El AIU se guarda con el pedido pero no suma al total.
+      final aiuValor = calculos.valorAiuInformativo(subtotal, aiuPct);
+      final totalImpuestos = totales.totalImpuestos;
+      final totalDescuentos = totales.totalDescuentos;
+      final totalRetenciones = totales.totalRetenciones;
+      final total = totales.total;
 
       // ✅ Pago mixto (ej. transferencia + efectivo): la suma de los montos
       // distribuidos no debe superar (ni quedar corta de) el total a pagar.
-      // Tolerancia de $10 por redondeos, igual criterio que en DialogoPago.
+      final montosMixtos = _montosMixtosIngresados();
       if (_metodoPago == 'multiple') {
-        final sumaMontosMixtos =
-            (CurrencyUtils.parseDecimal(_montoEfectivoController.text)) +
-            (CurrencyUtils.parseDecimal(_montoTransferenciaController.text)) +
-            (CurrencyUtils.parseDecimal(_montoTarjetaController.text)) +
-            (CurrencyUtils.parseDecimal(_montoSistereditoController.text)) +
-            (CurrencyUtils.parseDecimal(_montoBoldController.text)) +
-            (CurrencyUtils.parseDecimal(_montoAddiController.text)) +
-            (CurrencyUtils.parseDecimal(_montoCredilondonController.text)) +
-            (CurrencyUtils.parseDecimal(_montoNequiController.text)) +
-            (CurrencyUtils.parseDecimal(_montoDaviplataController.text)) +
-            (CurrencyUtils.parseDecimal(_montoBancolombiaController.text));
-        final diferenciaMontosMixtos = sumaMontosMixtos - total;
-
-        if (diferenciaMontosMixtos.abs() > 10) {
+        final aviso = _facturacion.validarPagoMixto(
+          suma: montosMixtos.values.fold(0.0, (a, b) => a + b),
+          total: total,
+        );
+        if (aviso != null) {
           setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                diferenciaMontosMixtos < 0
-                    ? 'El pago mixto no alcanza el total a pagar. Faltan ${CurrencyUtils.format(diferenciaMontosMixtos.abs())}.'
-                    : 'El pago mixto supera el total a pagar. Sobran ${CurrencyUtils.format(diferenciaMontosMixtos)}.',
-              ),
-              backgroundColor: Colors.red,
-            ),
-          );
+          showWarningSnackBar(context, aviso);
           return;
         }
       }
@@ -4387,57 +4284,11 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       final tipoFacturaCapturado = _tipoFactura;
       final fechaFacturaCapturada = _fechaFactura;
       final fechaVencimientoCapturada = _fechaVencimiento;
-      final montoEfectivo = _metodoPago == 'efectivo'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoEfectivoController.text)
-                : 0.0);
-      final montoTransferencia = _metodoPago == 'transferencia'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoTransferenciaController.text)
-                : 0.0);
-      final montoTarjeta = _metodoPago == 'tarjeta'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoTarjetaController.text)
-                : 0.0);
-      final montoSistecredito = _metodoPago == 'sistecredito'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoSistereditoController.text)
-                : 0.0);
-      final montoDatafono = _metodoPago == 'datafono' ? total : 0.0;
-      final montoBold = _metodoPago == 'bold'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoBoldController.text)
-                : 0.0);
-      final montoAddi = _metodoPago == 'addi'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoAddiController.text)
-                : 0.0);
-      final montoCredilondon = _metodoPago == 'credilondon'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoCredilondonController.text)
-                : 0.0);
-      final montoNequi = _metodoPago == 'nequi'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoNequiController.text)
-                : 0.0);
-      final montoDaviplata = _metodoPago == 'daviplata'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoDaviplataController.text)
-                : 0.0);
-      final montoBancolombia = _metodoPago == 'bancolombia'
-          ? total
-          : (_metodoPago == 'multiple'
-                ? CurrencyUtils.parseDecimal(_montoBancolombiaController.text)
-                : 0.0);
+      final montosPago = _facturacion.montosPorMetodo(
+        metodo: _metodoPago,
+        total: total,
+        montosMixtos: montosMixtos,
+      );
       final esPedidoAsesor = widget.pedidoAsesor != null;
       final pedidoAsesorId = widget.pedidoAsesor?.id;
       final cotizacionId = widget.cotizacion?.id;
@@ -4486,26 +4337,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       setState(() => _isLoading = false);
 
       // Mostrar indicador de progreso no bloqueante
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(width: 12),
-              Text('Procesando factura...'),
-            ],
-          ),
-          backgroundColor: Colors.blue,
-          duration: Duration(seconds: 30),
-        ),
-      );
+      showLoadingSnackBar(context, 'Procesando factura...');
 
       // 🚀 TODO EN BACKGROUND - Crear pedido + pagar + inventario
       Future.microtask(() async {
@@ -4535,17 +4367,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           // Preparar datos completos del cliente para guardar
           Map<String, dynamic>? datosAdicionales;
           if (clienteCapturado != null) {
-            datosAdicionales = {
-              'clienteNombreCompleto': clienteCapturado.nombreCompleto,
-              'clienteNit':
-                  '${clienteCapturado.tipoIdentificacion} ${clienteCapturado.numeroIdentificacion}${clienteCapturado.digitoVerificacion != null ? "-${clienteCapturado.digitoVerificacion}" : ""}',
-              'clienteDireccion': clienteCapturado.direccion,
-              'clienteTelefono': clienteCapturado.telefono,
-              'clienteCorreo': clienteCapturado.correo,
-              'clienteDepartamento': clienteCapturado.departamento,
-              'clienteCiudad': clienteCapturado.ciudad,
-              'clienteTipoId': clienteCapturado.tipoIdentificacion,
-            };
+            datosAdicionales = _facturacion.datosAdicionalesCliente(clienteCapturado);
           }
 
           // Crear el pedido
@@ -4598,17 +4420,17 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             pagoMultiple: metodoPagoUsado == 'multiple',
             medioPago: medioPagoUsado,
             detallePago: detallePagoUsado,
-            montoEfectivo: montoEfectivo,
-            montoTarjeta: montoTarjeta,
-            montoTransferencia: montoTransferencia,
-            montoSistecredito: montoSistecredito,
-            montoDatafono: montoDatafono,
-            montoBold: montoBold,
-            montoAddi: montoAddi,
-            montoCredilondon: montoCredilondon,
-            montoNequi: montoNequi,
-            montoDaviplata: montoDaviplata,
-            montoBancolombia: montoBancolombia,
+            montoEfectivo: montosPago['efectivo']!,
+            montoTarjeta: montosPago['tarjeta']!,
+            montoTransferencia: montosPago['transferencia']!,
+            montoSistecredito: montosPago['sistecredito']!,
+            montoDatafono: montosPago['datafono']!,
+            montoBold: montosPago['bold']!,
+            montoAddi: montosPago['addi']!,
+            montoCredilondon: montosPago['credilondon']!,
+            montoNequi: montosPago['nequi']!,
+            montoDaviplata: montosPago['daviplata']!,
+            montoBancolombia: montosPago['bancolombia']!,
             tipoCaja: pedidoCreado.tipoCaja ?? widget.tipoCaja,
           );
 
@@ -4720,12 +4542,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               retencionPct: retencionPct,
               reteIVAPct: reteIVAPct,
               reteICAPct: reteICAPct,
-              aiuPct: aiuPct,
               dctoGeneral: dctoGeneral,
               retencionValor: retencionValor,
               reteIVAValor: reteIVAValor,
               reteICAValor: reteICAValor,
-              aiuValor: aiuValor,
               observaciones: observacionesCapturadas,
               itemsOverride: itemsOriginales,
             );
@@ -4733,41 +4553,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             // Agregar desglose de pagos mixtos si no vino del pedido
             if (metodoPagoUsado == 'multiple' &&
                 resumen['pagosParciales'] == null) {
-              final desglose = <Map<String, dynamic>>[];
-              if (montoEfectivo > 0)
-                desglose.add({'formaPago': 'Efectivo', 'monto': montoEfectivo});
-              if (montoTarjeta > 0)
-                desglose.add({'formaPago': 'Tarjeta', 'monto': montoTarjeta});
-              if (montoTransferencia > 0)
-                desglose.add({
-                  'formaPago': 'Transferencia',
-                  'monto': montoTransferencia,
-                });
-              if (montoSistecredito > 0)
-                desglose.add({
-                  'formaPago': 'Sistecredito',
-                  'monto': montoSistecredito,
-                });
-              if (montoDatafono > 0)
-                desglose.add({'formaPago': 'Datafono', 'monto': montoDatafono});
-              if (montoNequi > 0)
-                desglose.add({'formaPago': 'Nequi', 'monto': montoNequi});
-              if (montoDaviplata > 0)
-                desglose.add({'formaPago': 'DaviPlata', 'monto': montoDaviplata});
-              if (montoBancolombia > 0)
-                desglose.add({
-                  'formaPago': 'Bancolombia',
-                  'monto': montoBancolombia,
-                });
-              if (montoBold > 0)
-                desglose.add({'formaPago': 'Bold', 'monto': montoBold});
-              if (montoAddi > 0)
-                desglose.add({'formaPago': 'Addi', 'monto': montoAddi});
-              if (montoCredilondon > 0)
-                desglose.add({
-                  'formaPago': 'Credilondon',
-                  'monto': montoCredilondon,
-                });
+              final desglose = _facturacion.desglosePagosParciales(montosPago);
               if (desglose.isNotEmpty) resumen['pagosParciales'] = desglose;
             }
 
@@ -4785,7 +4571,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     Container(
                       padding: EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.success.withOpacity(0.2),
+                        color: AppTheme.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -4810,7 +4596,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                           Text(
                             'Total: ${CurrencyUtils.format(total)}',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontSize: 14,
                             ),
                           ),
@@ -4848,10 +4634,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 horizontal: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.red.withOpacity(0.3),
+                                  color: Colors.red.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -4891,10 +4677,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                                 horizontal: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.primary.withOpacity(0.1),
+                                color: AppTheme.primary.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: AppTheme.primary.withOpacity(0.3),
+                                  color: AppTheme.primary.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -4932,7 +4718,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                     },
                     child: Text(
                       'Cerrar',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 ],
@@ -4953,19 +4739,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             fechaFactura: fechaFacturaCapturada,
             fechaVencimiento: fechaVencimientoCapturada,
             metodoPago: metodoPagoOriginal,
-            montosPago: {
-              'efectivo': montoEfectivo,
-              'transferencia': montoTransferencia,
-              'tarjeta': montoTarjeta,
-              'sistecredito': montoSistecredito,
-              'datafono': montoDatafono,
-              'bold': montoBold,
-              'addi': montoAddi,
-              'credilondon': montoCredilondon,
-              'nequi': montoNequi,
-              'daviplata': montoDaviplata,
-              'bancolombia': montoBancolombia,
-            },
+            montosPago: montosPago,
             dctoGeneral: dctoGeneral,
             retencionPct: retencionPct,
             reteIVAPct: reteIVAPct,
@@ -5205,23 +4979,16 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       );
 
       // Mismos cálculos que _guardarYPagar, pero sin persistir nada.
-      final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
       final retencionPct = double.tryParse(_retencionController.text) ?? 0;
       final reteIVAPct = double.tryParse(_reteIVAController.text) ?? 0;
       final reteICAPct = double.tryParse(_reteICAController.text) ?? 0;
-      final aiuPct = double.tryParse(_aiuController.text) ?? 0;
-      final dctoGeneral = double.tryParse(_dctoGeneralController.text) ?? 0;
-
-      final retencionValor = subtotal * (retencionPct / 100);
-      final reteIVAValor = subtotal * (reteIVAPct / 100);
-      final reteICAValor = subtotal * (reteICAPct / 100);
-      final aiuValor = subtotal * (aiuPct / 100);
-
-      final totalImpuestos = _items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-      final totalDctoProductos = _items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-      final totalDescuentos = dctoGeneral + totalDctoProductos;
-      final totalRetenciones = retencionValor + reteIVAValor + reteICAValor;
-      final total = subtotal + totalImpuestos + aiuValor - totalDescuentos - totalRetenciones;
+      final dctoGeneral = CurrencyUtils.parseDecimal(_dctoGeneralController.text);
+      final totales = _totalesActuales();
+      final retencionValor = totales.retencionValor;
+      final reteIVAValor = totales.reteIVAValor;
+      final reteICAValor = totales.reteICAValor;
+      final totalDescuentos = totales.totalDescuentos;
+      final total = totales.total;
 
       final userName = Provider.of<UserProvider>(context, listen: false).userName ?? 'Sistema';
 
@@ -5244,7 +5011,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       try {
         negocioInfo = await _negocioInfoService.getNegocioInfo();
       } catch (e) {
-
+        appLog('Facturación: sin datos del negocio para el documento', level: LogLevel.warning, error: e);
       }
 
       final resumen = _prepararResumenFactura(
@@ -5258,12 +5025,10 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         retencionPct: retencionPct,
         reteIVAPct: reteIVAPct,
         reteICAPct: reteICAPct,
-        aiuPct: aiuPct,
         dctoGeneral: dctoGeneral,
         retencionValor: retencionValor,
         reteIVAValor: reteIVAValor,
         reteICAValor: reteICAValor,
-        aiuValor: aiuValor,
         observaciones: _observacionesController.text.trim(),
       );
 
@@ -5342,14 +5107,20 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
       (sum, item) => sum + item.valorImpuesto,
     );
 
-    final subtotalBase = subtotalCalculado;
-    final retencionValorFinal =
-        retencionValor ?? (subtotalBase * (retencionPctFinal / 100));
-    final reteIVAValorFinal =
-        reteIVAValor ?? (subtotalBase * (reteIVAPctFinal / 100));
-    final reteICAValorFinal =
-        reteICAValor ?? (subtotalBase * (reteICAPctFinal / 100));
-    final aiuValorFinal = aiuValor ?? (subtotalBase * (aiuPctFinal / 100));
+    // Si no llegaron los valores ya calculados, se sacan con la misma
+    // fórmula del cobro.
+    final totalesResumen = calculos.calcularTotalesFactura(
+      items: itemsParaResumen,
+      retencionPct: retencionPctFinal,
+      reteIVAPct: reteIVAPctFinal,
+      reteICAPct: reteICAPctFinal,
+      dctoGeneral: dctoGeneralFinal,
+    );
+    final retencionValorFinal = retencionValor ?? totalesResumen.retencionValor;
+    final reteIVAValorFinal = reteIVAValor ?? totalesResumen.reteIVAValor;
+    final reteICAValorFinal = reteICAValor ?? totalesResumen.reteICAValor;
+    // El AIU no suma al total; solo se imprime si alguien lo pasa explícito.
+    final aiuValorFinal = aiuValor ?? 0.0;
 
     return {
       // Información del negocio
@@ -5580,7 +5351,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           children: [
             Text(
               'Personaliza el nombre del archivo PDF:',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
             ),
             SizedBox(height: 12),
             TextField(
@@ -5589,7 +5360,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Nombre del archivo',
-                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surface,
                 border: OutlineInputBorder(
@@ -5597,7 +5368,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                   borderSide: BorderSide.none,
                 ),
                 suffixText: '.pdf',
-                suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                suffixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ),
           ],
@@ -5607,7 +5378,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           ElevatedButton.icon(

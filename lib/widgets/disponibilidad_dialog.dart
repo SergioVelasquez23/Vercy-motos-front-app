@@ -67,7 +67,7 @@ class DisponibilidadLista extends StatelessWidget {
                       Text(i.nombre, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       Text(
                         'Pide ${i.solicitado} · Bodega ${i.bodega} · Almacén ${i.almacen}',
-                        style: TextStyle(fontSize: 11, color: onSurface.withOpacity(0.65)),
+                        style: TextStyle(fontSize: 11, color: onSurface.withValues(alpha: 0.65)),
                       ),
                     ],
                   ),

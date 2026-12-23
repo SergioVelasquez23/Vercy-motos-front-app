@@ -36,7 +36,7 @@ class TabBasicoProducto extends StatelessWidget {
       keyboardType: isNumeric ? TextInputType.number : TextInputType.text,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
         border: OutlineInputBorder(),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey),
@@ -55,12 +55,12 @@ class TabBasicoProducto extends StatelessWidget {
         ? value
         : (items.isNotEmpty ? items.first : null);
     return DropdownButtonFormField<String>(
-      value: safeValue,
+      initialValue: safeValue,
       dropdownColor: Theme.of(context).colorScheme.surface,
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
         border: OutlineInputBorder(),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey),
@@ -80,12 +80,12 @@ class TabBasicoProducto extends StatelessWidget {
     final categoriaIds = categorias.map((c) => c.id).toSet();
     final safeValue = (value != null && categoriaIds.contains(value)) ? value : null;
     return DropdownButtonFormField<String>(
-      value: safeValue,
+      initialValue: safeValue,
       dropdownColor: Theme.of(context).colorScheme.surface,
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       decoration: InputDecoration(
         labelText: 'Categoría',
-        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+        labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
         border: OutlineInputBorder(),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.grey),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../common/gradient_action_button.dart';
 import '../../models/item_pedido.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/currency_utils.dart';
@@ -10,7 +11,9 @@ class BotonesAccionFacturacion extends StatelessWidget {
   final VoidCallback onGuardarYPagar;
   final VoidCallback onGuardarComoDeuda;
   final VoidCallback? onVistaPrevia;
-  final TextEditingController? dctoGeneralController;
+  /// Total a cobrar, calculado por la pantalla con `calcularTotalesFactura`
+  /// (el mismo que muestra `TotalesSection`). Este widget no recalcula.
+  final double totalAPagar;
 
   const BotonesAccionFacturacion({
     super.key,
@@ -20,17 +23,11 @@ class BotonesAccionFacturacion extends StatelessWidget {
     required this.onGuardarYPagar,
     required this.onGuardarComoDeuda,
     this.onVistaPrevia,
-    this.dctoGeneralController,
+    required this.totalAPagar,
   });
 
   @override
   Widget build(BuildContext context) {
-    final baseSubtotal = items.fold(0.0, (sum, item) => sum + item.subtotal);
-    final totalImpuestos = items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-    final totalDctoProductos = items.fold(0.0, (sum, item) => sum + item.valorDescuento);
-    final dctoGeneral = double.tryParse(dctoGeneralController?.text ?? '') ?? 0;
-    final subtotal = baseSubtotal + totalImpuestos - totalDctoProductos - dctoGeneral;
-
     return Container(
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -61,7 +58,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  CurrencyUtils.format(subtotal),
+                  CurrencyUtils.format(totalAPagar),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -84,7 +81,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                     icon: Icon(Icons.picture_as_pdf_outlined, size: 18),
                     label: Text('Vista previa del PDF (sin guardar)'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+                      foregroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
                       padding: EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
@@ -102,7 +99,7 @@ class BotonesAccionFacturacion extends StatelessWidget {
                       label: Text('Guardar Borrador'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Theme.of(context).colorScheme.onSurface,
-                        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                         padding: EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -117,16 +114,10 @@ class BotonesAccionFacturacion extends StatelessWidget {
                     flex: 2,
                     child: ElevatedButton.icon(
                       onPressed: isLoading ? null : onGuardarYPagar,
-                      icon: isLoading
-                          ? SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Icon(Icons.check_circle),
+                      icon: ContenidoCargando(
+                        cargando: isLoading,
+                        child: Icon(Icons.check_circle),
+                      ),
                       label: Text(
                         'Guardar y Pagar',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

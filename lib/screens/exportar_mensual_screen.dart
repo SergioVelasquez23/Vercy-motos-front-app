@@ -8,6 +8,8 @@ import '../providers/user_provider.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/datetime_utils.dart';
+import '../utils/format_utils.dart';
 
 class ExportarMensualScreen extends StatefulWidget {
   const ExportarMensualScreen({super.key});
@@ -206,7 +208,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  disabledBackgroundColor: Colors.blue.withOpacity(0.6),
+                  disabledBackgroundColor: Colors.blue.withValues(alpha: 0.6),
                   disabledForegroundColor: Colors.white,
                 ),
               ),
@@ -314,7 +316,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                 Expanded(
                   child: _buildEstadisticaItem(
                     'Ventas',
-                    '\$${_formatearMonto(resumenVentas['totalVentas'])}',
+                    '\$${formatNumberWithDots(resumenVentas['totalVentas'])}',
                     '${resumenVentas['pedidosPagados']} pedidos',
                     Colors.green,
                   ),
@@ -323,7 +325,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                 Expanded(
                   child: _buildEstadisticaItem(
                     'Gastos',
-                    '\$${_formatearMonto(resumenGastos['totalGastos'])}',
+                    '\$${formatNumberWithDots(resumenGastos['totalGastos'])}',
                     '${resumenGastos['cantidadGastos']} registros',
                     Colors.red,
                   ),
@@ -348,7 +350,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '\$${_formatearMonto(resumenFinanciero['utilidadNeta'])}',
+                    '\$${formatNumberWithDots(resumenFinanciero['utilidadNeta'])}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: (resumenFinanciero['utilidadNeta'] as double) >= 0
@@ -374,9 +376,9 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,19 +456,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 8),
-                Expanded(child: Text('Vista previa cargada exitosamente')),
-              ],
-            ),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-          ),
-        );
+        showSuccessSnackBar(context, 'Vista previa cargada exitosamente', duration: const Duration(seconds: 2));
       }
     } catch (e) {
         
@@ -474,15 +464,12 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
       if (mounted) {
         // Determinar mensaje de error específico
         String errorMsg = 'Error al cargar preview';
-        if (e.toString().contains('timeout') ||
-            e.toString().contains('Timeout')) {
+        if (isTimeoutError(e)) {
           errorMsg =
               'El servidor tardó demasiado. Intenta con un rango de fechas menor.';
-        } else if (e.toString().contains('No autorizado') ||
-            e.toString().contains('401')) {
+        } else if (isSessionExpired(e)) {
           errorMsg = 'Sesión expirada. Vuelve a iniciar sesión.';
-        } else if (e.toString().contains('Sin conexión') ||
-            e.toString().contains('SocketException')) {
+        } else if (isNetworkError(e)) {
           errorMsg = 'Sin conexión a internet. Verifica tu red.';
         } else {
           errorMsg = errorMessage(e);
@@ -769,7 +756,7 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     try {
       if (fecha is String) {
         final dateTime = DateTime.parse(fecha);
-        return DateFormat('dd/MM/yyyy HH:mm').format(dateTime);
+        return DateTimeUtils.fechaHora(dateTime);
       }
       return fecha.toString();
     } catch (e) {
@@ -777,13 +764,4 @@ class _ExportarMensualScreenState extends State<ExportarMensualScreen> {
     }
   }
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
 }

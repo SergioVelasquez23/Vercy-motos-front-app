@@ -6,16 +6,16 @@ import '../models/cuadre_caja.dart';
 import '../config/constants.dart';
 
 import '../services/cuadre_caja_service.dart';
+import '../services/user_service.dart';
 
 import 'resumen_cierre_detallado_screen.dart';
 import '../utils/currency_utils.dart';
 import '../utils/format_utils.dart';
 import 'contador_efectivo_screen.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import '../theme/app_theme.dart';
 import '../utils/pagination_mixin.dart';
 import '../utils/api_error.dart';
+import '../utils/logger.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 
@@ -33,7 +33,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.5);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
   Color get accentOrange => AppTheme.accent;
 
   // Controllers para los filtros de búsqueda
@@ -75,7 +75,6 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
 
   // Services
   final CuadreCajaService _cuadreCajaService = CuadreCajaService();
-  String get baseUrl => kDynamicBackendUrl;
 
   // Filtros
   String? _selectedCaja;
@@ -153,97 +152,26 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
     }
   }
 
+  /// Carga los usuarios reales para la lista de cajeros. Antes se pedían con `http` directo y sin
+  /// el token de sesión, así que el backend los rechazaba siempre y la pantalla caía a la lista
+  /// fija de abajo. Ahora los trae `UserService`, que sí envía el token.
   Future<void> _loadUsuariosDisponibles() async {
     try {
-      // Usar el endpoint que existe según la configuración
-      final response = await http.get(
-        Uri.parse('$baseUrl/api/users'),
-        headers: await _getHeaders(),
-      ).timeout(const Duration(seconds: 30));
-
-      if (response.statusCode == 200) {
-        // Parsear JSON de forma más segura
-        Map<String, dynamic> responseData;
-        try {
-          responseData = json.decode(response.body);
-        } catch (jsonError) {
-          // Si no se puede parsear el JSON, usar lista predefinida
-          _setDefaultUsuarios();
-          return;
-        }
-
-        // Manejar diferentes tipos de respuesta success de forma más robusta
-        bool isSuccess = false;
-        try {
-          if (responseData.containsKey('success') &&
-              responseData['success'] != null) {
-            final successValue = responseData['success'];
-            if (successValue is bool) {
-              isSuccess = successValue;
-            } else if (successValue is String) {
-              isSuccess = successValue.toString().toLowerCase() == 'true';
-            } else if (successValue is int) {
-              isSuccess = successValue == 1;
-            } else {
-              // Si es cualquier otro tipo, asumir éxito si hay datos
-              isSuccess =
-                  responseData.containsKey('data') &&
-                  responseData['data'] != null;
-            }
-          } else {
-            // Si no hay campo success, verificar si hay datos
-            isSuccess =
-                responseData.containsKey('data') &&
-                responseData['data'] != null;
-          }
-        } catch (successParseError) {
-          // Si hay error al parsear success, verificar si hay datos válidos
-          isSuccess =
-              responseData.containsKey('data') && responseData['data'] != null;
-        }
-
-        if (isSuccess || responseData['data'] != null) {
-          try {
-            final userData =
-                responseData['data'] ?? responseData['users'] ?? [];
-            if (userData is List && userData.isNotEmpty) {
-              if (!mounted) return;
-              setState(() {
-                _usuariosDisponibles = List<String>.from(
-                  userData
-                      .map(
-                        (user) =>
-                            user['nombre'] ??
-                            user['name'] ??
-                            user['email'] ??
-                            'Usuario',
-                      )
-                      .where((name) => name.isNotEmpty),
-                );
-              });
-              // Si la lista está vacía después del filtrado, usar predefinida
-              if (_usuariosDisponibles.isEmpty) {
-                _setDefaultUsuarios();
-              }
-            } else {
-              _setDefaultUsuarios();
-            }
-          } catch (userParseError) {
-            _setDefaultUsuarios();
-          }
-        } else {
-          _setDefaultUsuarios();
-        }
-      } else if (response.statusCode == 404) {
-        // Si el endpoint no existe, usar lista predefinida basada en roles comunes
+      final usuarios = await UserService().getUsers();
+      final nombres = usuarios
+          .map((u) => (u.nombre?.trim().isNotEmpty ?? false) ? u.nombre!.trim() : u.email)
+          .where((n) => n.isNotEmpty)
+          .toSet()
+          .toList();
+      if (!mounted) return;
+      if (nombres.isEmpty) {
         _setDefaultUsuarios();
       } else {
-        // Otros códigos de estado
-        _setDefaultUsuarios();
+        setState(() => _usuariosDisponibles = nombres);
       }
     } catch (e) {
-      // Fallback a lista predefinida para cualquier error de red o parsing
-      _setDefaultUsuarios();
+      appLog('No se pudieron cargar los usuarios para la lista de cajeros: $e');
+      if (mounted) _setDefaultUsuarios();
     }
   }
 
@@ -259,14 +187,6 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
         'Mesero 2',
       ];
     });
-  }
-
-  Future<Map<String, String>> _getHeaders() async {
-    return {
-      'Content-Type': 'application/json',
-      // TODO: Agregar token de autenticación si es necesario
-      // 'Authorization': 'Bearer $token',
-    };
   }
 
   void _actualizarTotales() {
@@ -323,16 +243,9 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
 
       List<CuadreCaja> filtered = cuadres.where((c) {
         // Filtrar por fecha de apertura si aplica
-        if (desde != null) {
-          try {
-            if (c.fechaApertura.isBefore(desde)) return false;
-          } catch (_) {}
-        }
-        if (hasta != null) {
-          try {
-            if (c.fechaApertura.isAfter(hasta)) return false;
-          } catch (_) {}
-        }
+        // fechaApertura nunca es null (el modelo la exige), así que no hace falta try/catch.
+        if (desde != null && c.fechaApertura.isBefore(desde)) return false;
+        if (hasta != null && c.fechaApertura.isAfter(hasta)) return false;
 
         // Filtrar por tipo de caja (LOCAL/ENVIOS)
         if (_selectedCaja != null && _selectedCaja!.trim().isNotEmpty) {
@@ -469,7 +382,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.red.withOpacity(0.3)),
+              border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -664,7 +577,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                       elevation: 4,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(color: color.withOpacity(0.4)),
+                        side: BorderSide(color: color.withValues(alpha: 0.4)),
                       ),
                       child: Padding(
                         padding: EdgeInsets.all(12),
@@ -691,7 +604,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 Container(
                                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.withOpacity(0.15),
+                                    color: Colors.green.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -1010,7 +923,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(8),
                         ),
@@ -1043,10 +956,10 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                         decoration: BoxDecoration(
                           color: index.isEven
                               ? Theme.of(context).colorScheme.surface
-                              : Theme.of(context).colorScheme.surface.withOpacity(0.6),
+                              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
                           border: Border(
                             bottom: BorderSide(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.06),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
                             ),
                           ),
                         ),
@@ -1327,7 +1240,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                       children: [
                         // Encabezado de la tabla
                         Container(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                           padding: EdgeInsets.symmetric(
                             vertical: 10,
                             horizontal: 16,
@@ -1594,7 +1507,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                     _abrirContadorEfectivo(paraEfectivo: true),
                                 tooltip: 'Contador de billetes y monedas',
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.green.withOpacity(
+                                  backgroundColor: Colors.green.withValues(alpha: 
                                     0.1,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -1642,19 +1555,11 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                   size: 20,
                                 ),
                                 onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Total de ingresos de efectivo registrados en el sistema.',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                      backgroundColor: Colors.blue,
-                                    ),
-                                  );
+                                  showInfoSnackBar(context, 'Total de ingresos de efectivo registrados en el sistema.');
                                 },
                                 tooltip: 'Información sobre ingresos',
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.blue.withOpacity(0.1),
+                                  backgroundColor: Colors.blue.withValues(alpha: 0.1),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(6),
                                   ),
@@ -1692,7 +1597,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.withOpacity(0.1),
+                                  color: Colors.grey.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1733,7 +1638,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.blue.withOpacity(0.1),
+                                  color: Colors.blue.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1774,7 +1679,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.orange.withOpacity(0.1),
+                                  color: Colors.orange.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1815,7 +1720,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.1),
+                                  color: Colors.green.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Icon(
@@ -1948,12 +1853,12 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                 margin: EdgeInsets.only(bottom: 8),
                                 decoration: BoxDecoration(
                                   color: (tieneError ? Colors.red : Colors.blue)
-                                      .withOpacity(0.2),
+                                      .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color:
                                         (tieneError ? Colors.red : Colors.blue)
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Row(
@@ -2019,14 +1924,14 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.green.withOpacity(
+                                            color: Colors.green.withValues(alpha: 
                                               0.2,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               4,
                                             ),
                                             border: Border.all(
-                                              color: Colors.green.withOpacity(
+                                              color: Colors.green.withValues(alpha: 
                                                 0.3,
                                               ),
                                             ),
@@ -2105,7 +2010,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                               decoration: BoxDecoration(
                                 border: Border(
                                   top: BorderSide(
-                                    color: Colors.grey.withOpacity(0.3),
+                                    color: Colors.grey.withValues(alpha: 0.3),
                                   ),
                                 ),
                               ),
@@ -2254,10 +2159,10 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                               padding: EdgeInsets.all(12),
                               margin: EdgeInsets.only(bottom: 8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.2),
+                                color: Colors.red.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.red.withOpacity(0.3),
+                                  color: Colors.red.withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Column(
@@ -2460,7 +2365,7 @@ class _CuadreCajaScreenState extends State<CuadreCajaScreen>
                             _buildMetodoPagoRow("   ↳ Addi", montoDetalle('addi'), Colors.purple),
                           if (montoDetalle('credilondon') > 0)
                             _buildMetodoPagoRow("   ↳ Credilondon", montoDetalle('credilondon'), Colors.purple),
-                          Divider(color: Colors.grey.withOpacity(0.3)),
+                          Divider(color: Colors.grey.withValues(alpha: 0.3)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -2633,9 +2538,9 @@ class _TipoCajaBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

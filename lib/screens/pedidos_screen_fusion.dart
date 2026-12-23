@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:provider/provider.dart';
 import '../models/pedido.dart';
 import '../models/cuadre_caja.dart';
@@ -16,6 +17,7 @@ import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/logger.dart';
 
 class PedidosScreenFusion extends StatefulWidget {
   const PedidosScreenFusion({super.key});
@@ -95,7 +97,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface; // Ahora es blanco desde el tema
   Color get textLight =>
-      Theme.of(context).colorScheme.onSurface.withOpacity(0.5); // Ahora es gris claro con buen contraste
+      Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5); // Ahora es gris claro con buen contraste
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
 
   final TextEditingController _busquedaController = TextEditingController();
@@ -234,8 +236,13 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
   }
 
   /// 📦 NUEVO: Reversa el inventario de un pedido eliminado (operación inversa a descontar)
-  /// Este método agrega de vuelta al inventario los ingredientes que se descontaron cuando se pagó el pedido
-  Future<void> _reversarInventarioDelPedido(Pedido pedido) async {
+  /// Este método agrega de vuelta al inventario los ingredientes que se descontaron cuando se pagó el pedido.
+  ///
+  /// Devuelve cuántos movimientos NO se pudieron registrar (0 = todo bien), para que quien lo
+  /// llama avise: antes esos fallos se ignoraban y el stock quedaba sin devolver sin que nadie
+  /// lo supiera. No lanza: un fallo aquí no debe impedir eliminar el pedido.
+  Future<int> _reversarInventarioDelPedido(Pedido pedido) async {
+    int movimientosFallidos = 0;
       
 
     try {
@@ -300,8 +307,15 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
           try {
             await _inventarioService.crearMovimientoInventario(movimiento);
             itemsRestaurados++;
-                         } catch (e) {
-                         }
+          } catch (e) {
+            movimientosFallidos++;
+            appLog(
+              'No se pudo devolver al inventario ${movimiento.productoNombre} '
+              '(pedido ${pedido.id})',
+              level: LogLevel.error,
+              error: e,
+            );
+          }
         }
       }
 
@@ -309,9 +323,15 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
         
         
     } catch (e) {
-        
-      // No lanzar el error para que no bloquee la eliminación del pedido
+      // No lanzar el error para que no bloquee la eliminación del pedido, pero sí avisar.
+      appLog(
+        'No se pudo revisar el inventario del pedido ${pedido.id} para devolverlo',
+        level: LogLevel.error,
+        error: e,
+      );
+      movimientosFallidos++;
     }
+    return movimientosFallidos;
   }
 
   Color _getEstadoColor(EstadoPedido estado) {
@@ -545,7 +565,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         color: Theme.of(context).scaffoldBackgroundColor,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: TextField(
@@ -553,7 +573,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         decoration: InputDecoration(
                           hintText: 'Buscar por mesa, cliente, ID o total...',
-                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                           prefixIcon: Icon(
                             Icons.search,
                             color: AppTheme.primary,
@@ -567,7 +587,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                               ? IconButton(
                                   icon: Icon(
                                     Icons.clear,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -627,7 +647,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                   subtitle: Text(
                                     'Total: ${formatCurrency(_getTotalCorrecto(pedido))}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -647,20 +667,20 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                   children: [
                                     Icon(
                                       Icons.search_off,
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       size: 48,
                                     ),
                                     SizedBox(height: 8),
                                     Text(
                                       'No se encontraron pedidos',
                                       style: AppTheme.bodyMedium.copyWith(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       ),
                                     ),
                                     Text(
                                       'que coincidan con "$busquedaEliminar"',
                                       style: AppTheme.bodySmall.copyWith(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       ),
                                     ),
                                   ],
@@ -674,10 +694,10 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                               Container(
                                 padding: EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: Colors.red.withOpacity(0.1),
+                                  color: Colors.red.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: Colors.red.withOpacity(0.3),
+                                    color: Colors.red.withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Column(
@@ -726,7 +746,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                   subtitle: Text(
                                     'Total: ${formatCurrency(_getTotalCorrecto(pedido))} - ${_generarTextoPagoMixto(pedido)}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -749,7 +769,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                   },
                   child: Text(
                     'Cancelar',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                 ),
                 ElevatedButton(
@@ -832,26 +852,23 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       // Mostrar resultado
       String mensaje;
-      Color color;
 
       if (fallidos == 0) {
         mensaje = 'Se eliminaron $exitosos pedido(s) correctamente';
-        color = Colors.green;
       } else if (exitosos == 0) {
         mensaje = 'No se pudo eliminar ningún pedido';
-        color = Colors.red;
       } else {
         mensaje = 'Se eliminaron $exitosos pedido(s). $fallidos falló(s)';
-        color = Colors.orange;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: color,
-          duration: Duration(seconds: 3),
-        ),
-      );
+      if (!mounted) return;
+      if (fallidos == 0) {
+        showSuccessSnackBar(context, mensaje);
+      } else if (exitosos == 0) {
+        showErrorSnackBar(context, mensaje);
+      } else {
+        showWarningSnackBar(context, mensaje, duration: const Duration(seconds: 4));
+      }
     } catch (e) {
       setState(() {
         _isLoading = false;
@@ -875,6 +892,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       int exitosos = 0;
       int fallidos = 0;
+      int inventarioSinDevolver = 0;
 
       for (String pedidoId in pedidosIds) {
         try {
@@ -887,7 +905,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
           // ✅ NUEVO: Reversar el inventario ANTES de eliminar el pedido
             
-          await _reversarInventarioDelPedido(pedido);
+          inventarioSinDevolver += await _reversarInventarioDelPedido(pedido);
 
           // Eliminar el pedido (esto revierte el dinero automáticamente)
           await _pedidoService.eliminarPedidoPagado(pedidoId);
@@ -897,7 +915,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
           NotificationService().notificarCambioPedido(pedido);
         } catch (e) {
           fallidos++;
-            
+          appLog('No se pudo eliminar el pedido $pedidoId', level: LogLevel.error, error: e);
         }
       }
 
@@ -906,28 +924,30 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
       // Mostrar resultado
       String mensaje;
-      Color color;
 
       if (fallidos == 0) {
         mensaje =
             'Se eliminaron $exitosos pedido(s) pagado(s) correctamente\nEl dinero fue revertido automáticamente';
-        color = Colors.green;
       } else if (exitosos == 0) {
         mensaje = 'No se pudo eliminar ningún pedido pagado';
-        color = Colors.red;
       } else {
         mensaje =
             'Se eliminaron $exitosos pedido(s) pagado(s). $fallidos falló(s)\nSe revirtió el dinero de los exitosos';
-        color = Colors.orange;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: color,
-          duration: Duration(seconds: 4),
-        ),
-      );
+      if (inventarioSinDevolver > 0) {
+        mensaje +=
+            '\n⚠ $inventarioSinDevolver producto(s) no se pudieron devolver al inventario: revisa el stock.';
+      }
+
+      if (!mounted) return;
+      if (fallidos == 0 && inventarioSinDevolver == 0) {
+        showSuccessSnackBar(context, mensaje);
+      } else if (exitosos == 0) {
+        showErrorSnackBar(context, mensaje);
+      } else {
+        showWarningSnackBar(context, mensaje, duration: const Duration(seconds: 4));
+      }
     } catch (e) {
       setState(() {
         _isLoading = false;
@@ -974,7 +994,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.red.withOpacity(0.3)),
+                    border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -992,7 +1012,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                       SizedBox(height: 8),
                       Text(
                         'Necesitas permisos de administrador para acceder a esta sección.',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -1024,7 +1044,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                   Container(
                     padding: EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.15),
+                      color: AppTheme.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -1050,7 +1070,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         Text(
                           'Administración completa',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 12,
                           ),
                         ),
@@ -1070,7 +1090,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 margin: EdgeInsets.only(right: 8),
                 padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.15),
+                  color: Colors.red.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: IconButton(
@@ -1087,7 +1107,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 margin: EdgeInsets.only(right: 16),
                 padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.15),
+                  color: AppTheme.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: IconButton(
@@ -1109,7 +1129,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
+                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
@@ -1125,7 +1145,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         decoration: InputDecoration(
                           hintText: 'Buscar por ID, cliente, mesa o mesero...',
                           hintStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 14,
                           ),
                           border: InputBorder.none,
@@ -1140,7 +1160,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         },
                         icon: Icon(
                           Icons.clear,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           size: 18,
                         ),
                       ),
@@ -1158,9 +1178,9 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 margin: EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.info.withOpacity(0.1),
+                  color: AppTheme.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.info.withOpacity(0.3)),
+                  border: Border.all(color: AppTheme.info.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -1170,7 +1190,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                       child: Text(
                         'Incluye todas las mesas: físicas (A1, B2...) + especiales (DOMICILIO, CAJA, etc.)',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -1185,19 +1205,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
             child: Container(
               height: MediaQuery.of(context).size.height,
               child: _isLoading
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircularProgressIndicator(color: AppTheme.primary),
-                          SizedBox(height: 16),
-                          Text(
-                            'Cargando pedidos...',
-                            style: AppTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    )
+                  ? const SkeletonList(itemCount: 8)
                   : _error != null
                   ? Center(
                       child: Column(
@@ -1244,7 +1252,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                         children: [
                           Icon(
                             Icons.inbox_outlined,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             size: 64,
                           ),
                           SizedBox(height: 16),
@@ -1256,7 +1264,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                           Text(
                             'No hay pedidos que coincidan con los filtros seleccionados',
                             style: AppTheme.bodyMedium.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -1276,9 +1284,9 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: cardBg.withOpacity(0.8),
+                            color: cardBg.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: primary.withOpacity(0.2)),
+                            border: Border.all(color: primary.withValues(alpha: 0.2)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -1320,10 +1328,10 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: primary.withOpacity(0.1),
+                              color: primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: primary.withOpacity(0.3),
+                                color: primary.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
@@ -1335,7 +1343,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                   'Período de caja: ${_cajaActiva!.nombre} (desde ${_formatearFecha(_cajaActiva!.fechaApertura)})',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: textDark.withOpacity(0.8),
+                                    color: textDark.withValues(alpha: 0.8),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -1374,7 +1382,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
       margin: EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: primary.withOpacity(0.2)),
+        side: BorderSide(color: primary.withValues(alpha: 0.2)),
       ),
       child: Padding(
         padding: EdgeInsets.all(16),
@@ -1418,7 +1426,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                             ),
                             margin: EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withOpacity(0.2),
+                              color: Colors.orange.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: Colors.orange,
@@ -1454,7 +1462,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                           decoration: BoxDecoration(
                             color: _getEstadoColor(
                               pedido.estado,
-                            ).withOpacity(0.2),
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: _getEstadoColor(pedido.estado),
@@ -1518,7 +1526,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
               Container(
                 width: double.infinity,
                 height: 1,
-                color: primary.withOpacity(0.2),
+                color: primary.withValues(alpha: 0.2),
               ),
               SizedBox(height: 12),
 
@@ -1545,10 +1553,10 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                       margin: EdgeInsets.only(bottom: 8),
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: bgDark.withOpacity(0.3),
+                        color: bgDark.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: primary.withOpacity(0.1),
+                          color: primary.withValues(alpha: 0.1),
                           width: 1,
                         ),
                       ),
@@ -1559,7 +1567,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: primary.withOpacity(0.15),
+                              color: primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Icon(
@@ -1609,7 +1617,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: primary.withOpacity(0.1),
+                                  color: primary.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
@@ -1649,10 +1657,10 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 width: double.infinity,
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.1),
+                  color: Colors.green.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.green.withOpacity(0.3),
+                    color: Colors.green.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -1684,7 +1692,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.orange.withOpacity(0.2),
+                                    color: Colors.orange.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                       color: Colors.orange,
@@ -1867,10 +1875,10 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                 width: double.infinity,
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.warning.withOpacity(0.1),
+                  color: AppTheme.warning.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppTheme.warning.withOpacity(0.3),
+                    color: AppTheme.warning.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -1917,7 +1925,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
         Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: primary.withOpacity(0.12),
+            color: primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: primary, size: 20),

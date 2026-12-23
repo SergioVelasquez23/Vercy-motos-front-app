@@ -137,6 +137,38 @@ class DateTimeUtils {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Formatos de pantalla. Fuente ÚNICA de formato de fechas de la app: no crear
+  // DateFormat('dd/MM/yyyy') ni helpers _formatearFecha locales.
+  // No convierten zona horaria: formatean el DateTime tal como llega.
+  // ---------------------------------------------------------------------------
+
+  static String _dos(int n) => n.toString().padLeft(2, '0');
+
+  /// 16/07/2026
+  static String fecha(DateTime d) => '${_dos(d.day)}/${_dos(d.month)}/${d.year}';
+
+  /// 14:05 (24 horas)
+  static String hora(DateTime d) => '${_dos(d.hour)}:${_dos(d.minute)}';
+
+  /// 02:05 PM (12 horas, con cero a la izquierda)
+  static String hora12h(DateTime d) {
+    final h12 = d.hour == 0 ? 12 : (d.hour > 12 ? d.hour - 12 : d.hour);
+    return '${_dos(h12)}:${_dos(d.minute)} ${d.hour >= 12 ? 'PM' : 'AM'}';
+  }
+
+  /// 16/07/2026 14:05
+  static String fechaHora(DateTime d) => '${fecha(d)} ${hora(d)}';
+
+  /// 16/07/2026 02:05 PM
+  static String fechaHora12h(DateTime d) => '${fecha(d)} ${hora12h(d)}';
+
+  /// 06/07 02:05 PM (sin año, para listas compactas)
+  static String fechaCortaHora12h(DateTime d) => '${_dos(d.day)}/${_dos(d.month)} ${hora12h(d)}';
+
+  /// 2026-07-16 (para parámetros de API y campos de fecha)
+  static String fechaIso(DateTime d) => '${d.year}-${_dos(d.month)}-${_dos(d.day)}';
+
   /// Formatea fecha para mostrar al usuario
   ///
   /// Parámetros:
@@ -155,21 +187,13 @@ class DateTimeUtils {
       // Convertir a zona horaria local
       final localDateTime = dateTime.toLocal();
       
-      // Helper para formato 12 horas
-      String formatTime12h(DateTime dt) {
-        final hour24 = dt.hour;
-        final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-        final period = hour24 >= 12 ? 'PM' : 'AM';
-        return '${hour12.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} $period';
-      }
-
       switch (format) {
         case 'date':
-          return '${localDateTime.day.toString().padLeft(2, '0')}/${localDateTime.month.toString().padLeft(2, '0')}/${localDateTime.year}';
+          return fecha(localDateTime);
         case 'time':
-          return formatTime12h(localDateTime);
+          return hora12h(localDateTime);
         case 'time24': // Formato 24h para casos específicos
-          return '${localDateTime.hour.toString().padLeft(2, '0')}:${localDateTime.minute.toString().padLeft(2, '0')}';
+          return hora(localDateTime);
         case 'short':
           final hour24 = localDateTime.hour;
           final hour12 = hour24 == 0
@@ -179,7 +203,7 @@ class DateTimeUtils {
           return '${localDateTime.day}/${localDateTime.month} $hour12:${localDateTime.minute.toString().padLeft(2, '0')} $period';
         case 'datetime':
         default:
-          return '${localDateTime.day.toString().padLeft(2, '0')}/${localDateTime.month.toString().padLeft(2, '0')}/${localDateTime.year} ${formatTime12h(localDateTime)}';
+          return fechaHora12h(localDateTime);
       }
     } catch (e) {
         

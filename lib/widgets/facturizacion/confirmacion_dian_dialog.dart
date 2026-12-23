@@ -50,7 +50,7 @@ class ConfirmacionDianDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.success.withOpacity(0.12),
+                  color: AppTheme.success.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -75,7 +75,7 @@ class ConfirmacionDianDialog extends StatelessWidget {
               Text(
                 'La DIAN ha aceptado el documento',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 14,
                 ),
               ),
@@ -118,7 +118,7 @@ class ConfirmacionDianDialog extends StatelessWidget {
                       Text(
                         'Código QR',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -174,9 +174,9 @@ class ConfirmacionDianDialog extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.08),
+                      color: Colors.blue.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                      border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -217,7 +217,7 @@ class ConfirmacionDianDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.indigo.shade700,
                       side: BorderSide(
-                          color: Colors.indigo.withOpacity(0.35), width: 1.5),
+                          color: Colors.indigo.withValues(alpha: 0.35), width: 1.5),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10)),
@@ -290,14 +290,14 @@ class _InfoRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300.withOpacity(0.5)),
+        border: Border.all(color: Colors.grey.shade300.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Text(
             '$label: ',
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
