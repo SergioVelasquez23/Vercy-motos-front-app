@@ -93,7 +93,7 @@ class _DeudasListScreenState extends State<DeudasListScreen>
         TabBar(
           controller: _tabController,
           labelColor: AppTheme.primary,
-          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
           indicatorColor: AppTheme.primary,
           tabs: [
             Tab(text: 'Todas (${_todas.length})'),
@@ -128,7 +128,7 @@ class _DeudasListScreenState extends State<DeudasListScreen>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.15)),
       ),
       child: Row(
         children: [
@@ -147,13 +147,13 @@ class _DeudasListScreenState extends State<DeudasListScreen>
       child: Column(
         children: [
           Text(value, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 18)),
-          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 11)),
+          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 11)),
         ],
       ),
     );
   }
 
-  Widget _divider() => Container(width: 1, height: 32, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1));
+  Widget _divider() => Container(width: 1, height: 32, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1));
 
   Widget _buildSearch() {
     return Padding(
@@ -163,7 +163,7 @@ class _DeudasListScreenState extends State<DeudasListScreen>
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         decoration: InputDecoration(
           hintText: 'Buscar por cliente, pedido...',
-          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
+          hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
           prefixIcon: Icon(Icons.search, color: AppTheme.primary),
           suffixIcon: _busqueda.isNotEmpty
               ? IconButton(icon: const Icon(Icons.clear), onPressed: () { _searchCtrl.clear(); setState(() => _busqueda = ''); })
@@ -184,9 +184,9 @@ class _DeudasListScreenState extends State<DeudasListScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_outline, size: 64, color: AppTheme.success.withValues(alpha: 0.5)),
+            Icon(Icons.check_circle_outline, size: 64, color: AppTheme.success.withOpacity(0.5)),
             const SizedBox(height: 16),
-            Text('Sin deudas', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5))),
+            Text('Sin deudas', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5))),
           ],
         ),
       );
@@ -294,7 +294,7 @@ class _DeudaCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: color.withValues(alpha: 0.3)),
+        side: BorderSide(color: color.withOpacity(0.3)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -306,7 +306,7 @@ class _DeudaCard extends StatelessWidget {
                 _badge(vencida ? 'VENCIDA' : (deuda.activa ? 'ACTIVA' : 'INACTIVA'), color),
                 const SizedBox(width: 8),
                 if (deuda.id != null)
-                  Text('#${deuda.id}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 12)),
+                  Text('#${deuda.id}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 12)),
                 const Spacer(),
                 IconButton(icon: const Icon(Icons.info_outline, size: 20), onPressed: onDetalle, color: AppTheme.primary),
                 IconButton(icon: const Icon(Icons.delete_outline, size: 20), onPressed: onEliminar, color: AppTheme.error),
@@ -315,7 +315,7 @@ class _DeudaCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.person_outline, size: 16, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                Icon(Icons.person_outline, size: 16, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(deuda.cliente, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
@@ -324,7 +324,7 @@ class _DeudaCard extends StatelessWidget {
             ),
             if (deuda.pedidoId != null) ...[
               const SizedBox(height: 4),
-              Text('Pedido: ${deuda.pedidoId}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 12)),
+              Text('Pedido: ${deuda.pedidoId}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 12)),
             ],
             const SizedBox(height: 10),
             Row(
@@ -338,11 +338,11 @@ class _DeudaCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.event_outlined, size: 14, color: vencida ? AppTheme.error : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
+                  Icon(Icons.event_outlined, size: 14, color: vencida ? AppTheme.error : Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
                   const SizedBox(width: 4),
                   Text(
                     'Vence: ${_fmt(deuda.fechaVencimiento!)}',
-                    style: TextStyle(color: vencida ? AppTheme.error : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 12, fontWeight: vencida ? FontWeight.w600 : FontWeight.normal),
+                    style: TextStyle(color: vencida ? AppTheme.error : Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 12, fontWeight: vencida ? FontWeight.w600 : FontWeight.normal),
                   ),
                 ],
               ),
@@ -372,14 +372,14 @@ class _DeudaCard extends StatelessWidget {
 
   Widget _badge(String label, Color color) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6), border: Border.all(color: color.withValues(alpha: 0.3))),
+    decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(6), border: Border.all(color: color.withOpacity(0.3))),
     child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
   );
 
   Widget _montoCol(String label, double monto, Color color) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: TextStyle(fontSize: 11, color: color.withValues(alpha: 0.7))),
+      Text(label, style: TextStyle(fontSize: 11, color: color.withOpacity(0.7))),
       Text(CurrencyUtils.formatShort(monto), style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 14)),
     ],
   );
@@ -452,9 +452,9 @@ class _PagoDialogState extends State<_PagoDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.05),
+                  color: AppTheme.primary.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
+                  border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
                 ),
                 child: Column(
                   children: [
@@ -491,7 +491,7 @@ class _PagoDialogState extends State<_PagoDialog> {
 
               // Medio de pago
               DropdownButtonFormField<String>(
-                initialValue: _medioPago,
+                value: _medioPago,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
@@ -562,7 +562,7 @@ class _PagoDialogState extends State<_PagoDialog> {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 13)),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 13)),
         Text(value, style: TextStyle(color: color ?? Theme.of(context).colorScheme.onSurface, fontWeight: bold ? FontWeight.bold : FontWeight.w500, fontSize: 13)),
       ],
     ),
@@ -627,7 +627,7 @@ class _DetalleDialogState extends State<_DetalleDialog> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+                  border: Border.all(color: AppTheme.primary.withOpacity(0.15)),
                 ),
                 child: Column(
                   children: [
@@ -646,11 +646,11 @@ class _DetalleDialogState extends State<_DetalleDialog> {
 
               // Barra de progreso
               if (deuda.montoPagado > 0) ...[
-                Text('Progreso de pago', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12)),
+                Text('Progreso de pago', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12)),
                 const SizedBox(height: 6),
                 LinearProgressIndicator(
                   value: (deuda.porcentajePagado / 100).clamp(0, 1),
-                  backgroundColor: Colors.grey.withValues(alpha: 0.2),
+                  backgroundColor: Colors.grey.withOpacity(0.2),
                   valueColor: AlwaysStoppedAnimation<Color>(
                     deuda.porcentajePagado >= 100 ? AppTheme.success : AppTheme.primary,
                   ),
@@ -673,7 +673,7 @@ class _DetalleDialogState extends State<_DetalleDialog> {
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1)),
+                    border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1)),
                   ),
                   child: const Center(child: Text('Sin pagos registrados')),
                 )
@@ -698,7 +698,7 @@ class _DetalleDialogState extends State<_DetalleDialog> {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 13)),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 13)),
         Flexible(child: Text(value, style: TextStyle(color: color ?? Theme.of(context).colorScheme.onSurface, fontWeight: bold ? FontWeight.bold : FontWeight.w500, fontSize: 13), textAlign: TextAlign.end)),
       ],
     ),
@@ -717,15 +717,15 @@ class _PagoItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.success.withValues(alpha: 0.05),
+        color: AppTheme.success.withOpacity(0.05),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.success.withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.success.withOpacity(0.2)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: AppTheme.success.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: AppTheme.success.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
             child: Icon(Icons.check_circle_outline, color: AppTheme.success, size: 18),
           ),
           const SizedBox(width: 12),
@@ -734,14 +734,14 @@ class _PagoItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(CurrencyUtils.format(pago.monto), style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.bold, fontSize: 15)),
-                Text('${pago.formaPago} · ${pago.procesadoPor}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 12)),
-                if (pago.notas != null) Text(pago.notas!, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 11)),
+                Text('${pago.formaPago} · ${pago.procesadoPor}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 12)),
+                if (pago.notas != null) Text(pago.notas!, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 11)),
               ],
             ),
           ),
           Text(
             '${pago.fecha.day.toString().padLeft(2, '0')}/${pago.fecha.month.toString().padLeft(2, '0')}/${pago.fecha.year}',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 11),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 11),
           ),
         ],
       ),

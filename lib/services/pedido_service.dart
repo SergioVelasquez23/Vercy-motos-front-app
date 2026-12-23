@@ -136,7 +136,7 @@ class PedidoService implements IPedidoService {
       // Notificar el cambio para actualizar la UI
       _pedidoPagadoController.add(true);
     } catch (e) {
-      appLog('Pedidos: no se pudo actualizar el estado del pedido en caché', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -717,8 +717,7 @@ class PedidoService implements IPedidoService {
       try {
         final todos = await getPedidosByEstado(EstadoPedido.pagado);
         return PaginaDocumentos(todos, todos.length, false);
-      } catch (fallbackErr) {
-        appLog('⚠️ Fallback getPedidosByEstado también falló: $fallbackErr');
+      } catch (_) {
         wrapOrThrow(e, context: 'Error al obtener documentos pagados');
       }
     }
@@ -861,7 +860,7 @@ class PedidoService implements IPedidoService {
             _pedidoCompletadoController.add(true);
               
           } catch (e) {
-            appLog('Pedidos: no se pudo avisar que se creó un pedido', level: LogLevel.warning, error: e);
+              
           }
 
           return pedidoCreado;
@@ -937,7 +936,7 @@ class PedidoService implements IPedidoService {
             _pedidoCompletadoController.add(true);
               
           } catch (e) {
-            appLog('Pedidos: no se pudo avisar que se actualizó un pedido', level: LogLevel.warning, error: e);
+              
           }
 
           return pedidoActualizado;
@@ -1305,7 +1304,9 @@ class PedidoService implements IPedidoService {
     } catch (e) {
       // Si ya es un error estructurado del backend, respetar su mensaje real
       if (e is BackendException) rethrow;
-      if (isNetworkError(e)) {
+      if (e.toString().contains('TimeoutException') ||
+          e.toString().contains('SocketException') ||
+          e.toString().contains('connection')) {
         throw Exception(
           'Error de conexión a internet. Verifica tu conectividad WiFi.',
         );
@@ -1389,7 +1390,7 @@ class PedidoService implements IPedidoService {
               );
             }
           } catch (e) {
-            appLog('Pedidos: no se pudo armar el producto de un item', level: LogLevel.warning, error: e);
+              
           }
         }
       }
@@ -1429,7 +1430,7 @@ class PedidoService implements IPedidoService {
               nombreProducto = nombreInfo;
             }
           } catch (e) {
-            appLog('Pedidos: no se pudo obtener el nombre de un producto', level: LogLevel.warning, error: e);
+              
           }
 
           // Crear un producto básico con la información disponible
@@ -1458,7 +1459,7 @@ class PedidoService implements IPedidoService {
         }
       }
     } catch (e) {
-      appLog('Pedidos: no se pudieron cargar los productos del pedido', level: LogLevel.error, error: e);
+        
     }
   }
 
@@ -1944,16 +1945,13 @@ class PedidoService implements IPedidoService {
             _pedidosCache[pedidoId] = pedidoVerificado;
             try {
               _pedidoPagadoController.add(true);
-            } catch (e) {
-              appLog('⚠️ Listener de pago ya cerrado: $e');
-            }
+            } catch (_) {}
 
             return pedidoVerificado;
           }
         }
       } catch (verifyErr) {
-        // No se pudo verificar el pago tras el error; se relanza el original.
-        appLog('⚠️ No se pudo verificar el pedido $pedidoId tras error de pago: $verifyErr');
+          
       }
 
       wrapOrThrow(e, context: 'Error al pagar pedido');

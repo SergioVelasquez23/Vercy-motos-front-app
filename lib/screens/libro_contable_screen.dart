@@ -14,7 +14,6 @@ import 'rentabilidad_screen.dart';
 import 'comparativo_periodos_screen.dart';
 import 'anomalias_screen.dart';
 import '../utils/snackbar_helper.dart';
-import '../utils/format_utils.dart';
 
 /// Pantalla única que fusiona los 5 reportes contables que antes vivían
 /// separados en el submenú (Libro Contable, Costeo y Utilidad Real,
@@ -383,9 +382,9 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.point_of_sale,
       color: Colors.green,
       titulo: 'Cuánto vendiste',
-      narrativa: 'En este período vendiste un total de \$${formatNumberWithDots(totalVentas)}, '
-          'sumando \$${formatNumberWithDots(feyPos['total'])} en facturación electrónica/POS '
-          'y \$${formatNumberWithDots(locales['total'])} en facturas locales, repartidos en '
+      narrativa: 'En este período vendiste un total de \$${_formatearMonto(totalVentas)}, '
+          'sumando \$${_formatearMonto(feyPos['total'])} en facturación electrónica/POS '
+          'y \$${_formatearMonto(locales['total'])} en facturas locales, repartidos en '
           '${detalle.length} transacciones.',
       expandible: _buildListaExpandible(
         titulo: 'Ver las ${detalle.length} transacciones',
@@ -395,7 +394,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final numero = mapa['numero'] ?? mapa['id'] ?? mapa['_id'] ?? '-';
           final cliente = mapa['clienteNombre'] ?? mapa['cliente'] ?? 'Consumidor Final';
           final total = mapa['totalPagado'] ?? mapa['total'] ?? 0;
-          return _filaDetalle('$numero — $cliente', '\$${formatNumberWithDots(total)}');
+          return _filaDetalle('$numero — $cliente', '\$${_formatearMonto(total)}');
         },
       ),
     );
@@ -424,7 +423,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final nombre = mapa['productoNombre'] ?? 'Sin nombre';
           final cantidad = mapa['cantidadVendida'] ?? 0;
           final ventas = mapa['ventas'] ?? 0;
-          return _filaDetalle('$nombre (x$cantidad)', '\$${formatNumberWithDots(ventas)}');
+          return _filaDetalle('$nombre (x$cantidad)', '\$${_formatearMonto(ventas)}');
         },
       ),
     );
@@ -446,11 +445,11 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.money_off,
       color: Colors.red,
       titulo: 'Cuánto gastaste (fijo vs. variable)',
-      narrativa: 'Gastaste \$${formatNumberWithDots(gastos['total'])} en total: '
-          '\$${formatNumberWithDots(fijo)} en gastos fijos (arriendo, salarios, seguros — '
-          'siguen ahí vendas o no), \$${formatNumberWithDots(variable)} en variables '
+      narrativa: 'Gastaste \$${_formatearMonto(gastos['total'])} en total: '
+          '\$${_formatearMonto(fijo)} en gastos fijos (arriendo, salarios, seguros — '
+          'siguen ahí vendas o no), \$${_formatearMonto(variable)} en variables '
           '(combustible, impuestos — suben y bajan con tus ventas), y '
-          '\$${formatNumberWithDots(mixto)} en gastos mixtos (servicios, mantenimiento).',
+          '\$${_formatearMonto(mixto)} en gastos mixtos (servicios, mantenimiento).',
       expandible: _buildListaExpandible(
         titulo: 'Ver los ${detalle.length} gastos registrados',
         items: detalle,
@@ -458,7 +457,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final mapa = item as Map<String, dynamic>;
           final concepto = mapa['concepto'] ?? mapa['tipoGastoNombre'] ?? 'Gasto';
           final monto = mapa['monto'] ?? 0;
-          return _filaDetalle(concepto.toString(), '\$${formatNumberWithDots(monto)}');
+          return _filaDetalle(concepto.toString(), '\$${_formatearMonto(monto)}');
         },
       ),
     );
@@ -473,8 +472,8 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.local_shipping,
       color: Colors.purple,
       titulo: 'Cuánto compraste a proveedores',
-      narrativa: 'Compraste \$${formatNumberWithDots(compras['total'])} a proveedores en este '
-          'período, equivalente al ${formatPorcentaje(porcentaje)} de tus ventas — '
+      narrativa: 'Compraste \$${_formatearMonto(compras['total'])} a proveedores en este '
+          'período, equivalente al ${_formatearPorcentaje(porcentaje)} de tus ventas — '
           'es lo que repones de inventario para poder seguir vendiendo.',
       expandible: _buildListaExpandible(
         titulo: 'Ver las ${detalle.length} compras',
@@ -483,7 +482,7 @@ class _ResumenTabState extends State<_ResumenTab> {
           final mapa = item as Map<String, dynamic>;
           final proveedor = mapa['proveedorNombre'] ?? 'Sin proveedor';
           final total = mapa['total'] ?? 0;
-          return _filaDetalle(proveedor.toString(), '\$${formatNumberWithDots(total)}');
+          return _filaDetalle(proveedor.toString(), '\$${_formatearMonto(total)}');
         },
       ),
     );
@@ -502,12 +501,12 @@ class _ResumenTabState extends State<_ResumenTab> {
       icono: Icons.trending_up,
       color: Colors.teal,
       titulo: 'Tu utilidad real',
-      narrativa: 'A tus \$${formatNumberWithDots(ventas)} en ventas se le resta el costo real '
-          'de cada producto vendido (\$${formatNumberWithDots(costo)}, tomado del costo '
+      narrativa: 'A tus \$${_formatearMonto(ventas)} en ventas se le resta el costo real '
+          'de cada producto vendido (\$${_formatearMonto(costo)}, tomado del costo '
           'registrado en el inventario al momento de cada venta) — eso da una utilidad '
-          'bruta real de \$${formatNumberWithDots(utilidadReal)} (${formatPorcentaje(margen)}). '
+          'bruta real de \$${_formatearMonto(utilidadReal)} (${_formatearPorcentaje(margen)}). '
           'Después de restar también los gastos operativos, la utilidad neta del período '
-          'es \$${formatNumberWithDots(utilidadNeta)} (${formatPorcentaje(margenNeto)}).'
+          'es \$${_formatearMonto(utilidadNeta)} (${_formatearPorcentaje(margenNeto)}).'
           '${huboEstimacion ? " Algunos costos son estimados con el costo actual del producto porque la venta fue anterior a que el sistema guardara el costo real." : ""}',
       expandible: null,
     );
@@ -643,6 +642,25 @@ class _ResumenTabState extends State<_ResumenTab> {
     );
   }
 
+  String _formatearMonto(dynamic monto) {
+    if (monto == null) return '0';
+    try {
+      final valor = double.parse(monto.toString());
+      return NumberFormat('#,##0', 'es_CO').format(valor);
+    } catch (e) {
+      return monto.toString();
+    }
+  }
+
+  String _formatearPorcentaje(dynamic porcentaje) {
+    if (porcentaje == null) return '0%';
+    try {
+      final valor = double.parse(porcentaje.toString());
+      return '${valor.toStringAsFixed(1)}%';
+    } catch (e) {
+      return '0%';
+    }
+  }
 }
 
 // ============================================================================
@@ -809,13 +827,13 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: seleccionado
-              ? Theme.of(context).primaryColor.withValues(alpha: 0.15)
+              ? Theme.of(context).primaryColor.withOpacity(0.15)
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: seleccionado
                 ? Theme.of(context).primaryColor
-                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+                : Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
             width: seleccionado ? 2 : 1,
           ),
         ),
@@ -887,7 +905,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  disabledBackgroundColor: Colors.blue.withValues(alpha: 0.6),
+                  disabledBackgroundColor: Colors.blue.withOpacity(0.6),
                   disabledForegroundColor: Colors.white,
                 ),
               ),
@@ -1092,16 +1110,16 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text('$titulo:', style: const TextStyle(fontWeight: FontWeight.bold)),
           Text(
-            '\$${formatNumberWithDots(monto)}',
+            '\$${_formatearMonto(monto)}',
             style: TextStyle(fontWeight: FontWeight.bold, color: color),
           ),
         ],
@@ -1145,7 +1163,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
               ),
             ),
             Text(
-              '\$${formatNumberWithDots(detalle['monto'])} (${detalle['cantidad'] ?? 0})',
+              '\$${_formatearMonto(detalle['monto'])} (${detalle['cantidad'] ?? 0})',
               style: const TextStyle(fontSize: 13),
             ),
           ],
@@ -1179,7 +1197,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                   ),
                 ),
                 Text(
-                  '\$${formatNumberWithDots(subDetalle['monto'])} (${subDetalle['cantidad'] ?? 0})',
+                  '\$${_formatearMonto(subDetalle['monto'])} (${subDetalle['cantidad'] ?? 0})',
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
@@ -1268,7 +1286,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                               border: Border.all(
                                 color: esSeleccionado
                                     ? Theme.of(dialogContext).primaryColor
-                                    : cs.onSurface.withValues(alpha: 0.2),
+                                    : cs.onSurface.withOpacity(0.2),
                               ),
                             ),
                             alignment: Alignment.center,
@@ -1327,16 +1345,28 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
       });
 
       if (mounted) {
-        showSuccessSnackBar(context, 'Vista previa cargada exitosamente', duration: const Duration(seconds: 2));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 8),
+                Expanded(child: Text('Vista previa cargada exitosamente')),
+              ],
+            ),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
         String errorMsg = 'Error al cargar el libro contable';
-        if (isTimeoutError(e)) {
+        if (e.toString().contains('timeout') || e.toString().contains('Timeout')) {
           errorMsg = 'El servidor tardó demasiado. Intenta con un período con menos datos.';
-        } else if (isSessionExpired(e)) {
+        } else if (e.toString().contains('No autorizado') || e.toString().contains('401')) {
           errorMsg = 'Sesión expirada. Vuelve a iniciar sesión.';
-        } else if (isNetworkError(e)) {
+        } else if (e.toString().contains('Sin conexión') || e.toString().contains('SocketException')) {
           errorMsg = 'Sin conexión a internet. Verifica tu red.';
         } else {
           errorMsg = errorMessage(e);
@@ -1499,13 +1529,13 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
               ),
               const SizedBox(height: 6),
               _buildTotalRow(
-                'Utilidad Bruta Real (${formatPorcentaje(_utilidadBrutaResultado!['margenBrutoPorcentaje'])})',
+                'Utilidad Bruta Real (${_formatearPorcentaje(_utilidadBrutaResultado!['margenBrutoPorcentaje'])})',
                 _utilidadBrutaResultado!['utilidadBrutaReal'],
                 Colors.teal,
               ),
               const SizedBox(height: 6),
               _buildTotalRow(
-                'Utilidad Neta (${formatPorcentaje(_utilidadBrutaResultado!['margenNetoPorcentaje'])})',
+                'Utilidad Neta (${_formatearPorcentaje(_utilidadBrutaResultado!['margenNetoPorcentaje'])})',
                 _utilidadBrutaResultado!['utilidadNeta'],
                 Colors.indigo,
               ),
@@ -1514,7 +1544,7 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withValues(alpha: 0.15),
+                    color: Colors.amber.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
@@ -1577,4 +1607,23 @@ class _VentasYGastosTabState extends State<_VentasYGastosTab> {
 
   String _formatearFechaCorta(DateTime fecha) => formatearFechaCorta(fecha);
 
+  String _formatearMonto(dynamic monto) {
+    if (monto == null) return '0';
+    try {
+      final valor = double.parse(monto.toString());
+      return NumberFormat('#,##0', 'es_CO').format(valor);
+    } catch (e) {
+      return monto.toString();
+    }
+  }
+
+  String _formatearPorcentaje(dynamic porcentaje) {
+    if (porcentaje == null) return '0%';
+    try {
+      final valor = double.parse(porcentaje.toString());
+      return '${valor.toStringAsFixed(1)}%';
+    } catch (e) {
+      return '0%';
+    }
+  }
 }

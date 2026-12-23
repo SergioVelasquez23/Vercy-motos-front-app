@@ -149,12 +149,12 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
         ),
         content: Text(
           '¿Estás seguro de que deseas cancelar este pedido?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('No', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+            child: Text('No', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -195,9 +195,9 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
       case 'FACTURADO':
         return AppTheme.secondary;
       case 'CANCELADO':
-        return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+        return Theme.of(context).colorScheme.onSurface.withOpacity(0.55);
       default:
-        return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7);
+        return Theme.of(context).colorScheme.onSurface.withOpacity(0.7);
     }
   }
 
@@ -268,7 +268,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
-          bottom: BorderSide(color: AppTheme.primary.withValues(alpha: 0.3)),
+          bottom: BorderSide(color: AppTheme.primary.withOpacity(0.3)),
         ),
       ),
       child: SingleChildScrollView(
@@ -309,7 +309,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
         selectedColor: AppTheme.primary,
         backgroundColor: Theme.of(context).colorScheme.surface,
         labelStyle: TextStyle(
-          color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+          color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -321,11 +321,11 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inbox, size: 80, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+          Icon(Icons.inbox, size: 80, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
           SizedBox(height: 16),
           Text(
             'No hay pedidos ${_filtroEstado == "TODOS" ? "" : _filtroEstado.toLowerCase() + "s"}',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
           ),
         ],
       ),
@@ -350,14 +350,14 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
     final seleccionable = esSuperAdmin && pedido.estado != 'FACTURADO';
     return Card(
       color: seleccionado
-          ? AppTheme.secondary.withValues(alpha: 0.10)
+          ? AppTheme.secondary.withOpacity(0.10)
           : Theme.of(context).colorScheme.surface,
       margin: EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: seleccionado
             ? BorderSide(color: AppTheme.secondary, width: 2)
-            : BorderSide(color: _getEstadoColor(pedido.estado).withValues(alpha: 0.5)),
+            : BorderSide(color: _getEstadoColor(pedido.estado).withOpacity(0.5)),
       ),
       child: InkWell(
         onLongPress: seleccionable ? () => _alternarSeleccion(pedido) : null,
@@ -371,7 +371,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
           decoration: pedido.estado == 'PENDIENTE'
               ? BoxDecoration(
                   border: Border.all(
-                    color: AppTheme.primary.withValues(alpha: 0.3),
+                    color: AppTheme.primary.withOpacity(0.3),
                     width: 2,
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -415,14 +415,14 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                           children: [
                             Icon(
                               Icons.badge,
-                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                               size: 16,
                             ),
                             SizedBox(width: 4),
                             Text(
                               'Asesor: ${pedido.asesorNombre}',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                 fontSize: 12,
                               ),
                             ),
@@ -442,7 +442,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                         decoration: BoxDecoration(
                           color: _getEstadoColor(
                             pedido.estado,
-                          ).withValues(alpha: 0.2),
+                          ).withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: _getEstadoColor(pedido.estado),
@@ -484,13 +484,13 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                 ],
               ),
               SizedBox(height: 12),
-              Divider(color: AppTheme.primary.withValues(alpha: 0.3)),
+              Divider(color: AppTheme.primary.withOpacity(0.3)),
               SizedBox(height: 8),
               // Items
               Text(
                 'Productos (${pedido.items.length}):',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -516,7 +516,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                   child: Text(
                     '... y ${pedido.items.length - 3} más',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
                     ),
@@ -528,7 +528,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                 Text(
                   'Observaciones:',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -561,7 +561,7 @@ class _AdminPedidosAsesorScreenState extends State<AdminPedidosAsesorScreen> {
                       Text(
                         _formatearFecha(pedido.fechaCreacion),
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           fontSize: 11,
                         ),
                       ),

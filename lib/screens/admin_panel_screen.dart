@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../services/admin_service.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../config/api_config.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../services/pedido_service.dart';
 import '../services/reportes_service.dart';
 import '../models/dashboard_data.dart';
 import '../utils/api_error.dart';
-import '../utils/logger.dart';
 import '../utils/dialogs_helper.dart';
 import 'exportar_mensual_screen.dart';
 import 'libro_contable_screen.dart';
@@ -21,7 +22,7 @@ class AdminPanelScreen extends StatefulWidget {
 }
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
-  final AdminService _adminService = AdminService();
+  final ApiConfig _apiConfig = ApiConfig.instance;
   final ReportesService _reportesService = ReportesService();
   bool _isLoading = false;
   String? _lastResult;
@@ -32,6 +33,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   DateTime? _fechaFin;
   bool _incluirFacturas = false;
 
+  String get baseUrl => _apiConfig.baseUrl;
+  Map<String, String> get headers => _apiConfig.getSecureHeaders();
 
   @override
   void initState() {
@@ -48,9 +51,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         soloElectronicos: false,
       );
       if (mounted) setState(() => _dashboardTotal = data);
-    } catch (e) {
-      // El total del dashboard es informativo: si falla, el panel sigue funcionando sin él.
-      appLog('Panel admin: no se pudo cargar el total del dashboard: $e');
+    } catch (_) {
     } finally {
       if (mounted) setState(() => _isLoadingDashboard = false);
     }
@@ -59,8 +60,15 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   Future<void> _loadStats() async {
     setState(() => _isLoading = true);
     try {
-      final data = await _adminService.getStats();
-      if (mounted) setState(() => _stats = data);
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/admin/stats'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        setState(() => _stats = data);
+      }
     } catch (e) {
       _showError('Error cargando estadísticas: ${errorMessage(e)}');
     } finally {
@@ -79,8 +87,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final data = await _adminService.resetMesas();
-      if (data['success'] == true) {
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/admin/reset-mesas'),
+        headers: headers,
+      );
+
+      final data = json.decode(response.body);
+      if (data['success']) {
         _showSuccess('Accion realizada');
       } else {
         _showError('Error: ${data['message']}');
@@ -100,9 +113,17 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final data = await _adminService.contarPorFechas(_fechaInicio!, _fechaFin!);
+      final url = Uri.parse('$baseUrl/api/admin/contar-por-fechas').replace(
+        queryParameters: {
+          'fechaInicio': _fechaInicio!.toIso8601String(),
+          'fechaFin': _fechaFin!.toIso8601String(),
+        },
+      );
 
-      if (data['success'] == true) {
+      final response = await http.get(url, headers: headers);
+      final data = json.decode(response.body);
+
+      if (data['success']) {
         setState(() => _lastResult = _formatConteoResult(data));
         _showSuccess('Accion realizada');
       } else {
@@ -134,13 +155,19 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final data = await _adminService.eliminarPorFechas(
-        _fechaInicio!,
-        _fechaFin!,
-        incluirFacturas: _incluirFacturas,
-      );
+      final url = Uri.parse('$baseUrl/api/admin/eliminar-todo-por-fechas')
+          .replace(
+            queryParameters: {
+              'fechaInicio': _fechaInicio!.toIso8601String(),
+              'fechaFin': _fechaFin!.toIso8601String(),
+              'incluirFacturas': _incluirFacturas.toString(),
+            },
+          );
 
-      if (data['success'] == true) {
+      final response = await http.delete(url, headers: headers);
+      final data = json.decode(response.body);
+
+      if (data['success']) {
         setState(() => _lastResult = _formatEliminacionResult(data));
         _showSuccess('Accion realizada');
         await _loadStats();
@@ -183,10 +210,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'ID del pedido',
-                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: AppTheme.primary),
@@ -200,7 +227,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
               ),
             ),
             ElevatedButton(
@@ -349,7 +376,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
                   'Cancelar',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                 ),
               ),
               ElevatedButton(
@@ -495,7 +522,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
         boxShadow: AppTheme.cardShadow,
       ),
       child: Padding(
@@ -538,7 +565,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   children: [
                     Text(
                       entry.key,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                     ),
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -569,7 +596,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
         boxShadow: AppTheme.cardShadow,
       ),
       child: Padding(
@@ -696,12 +723,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: date != null ? AppTheme.primary.withValues(alpha: 0.5) : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2),
+            color: date != null ? AppTheme.primary.withOpacity(0.5) : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: date != null ? AppTheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
+            Icon(icon, color: date != null ? AppTheme.primary : Theme.of(context).colorScheme.onSurface.withOpacity(0.6), size: 20),
             SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -709,13 +736,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 children: [
                   Text(
                     label,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 12),
                   ),
                   SizedBox(height: 4),
                   Text(
                     date != null ? formatDate(date) : 'No seleccionada',
                     style: TextStyle(
-                      color: date != null ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: date != null ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -733,7 +760,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
         boxShadow: AppTheme.cardShadow,
       ),
       child: Padding(
@@ -747,7 +774,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [AppTheme.warning, AppTheme.warning.withValues(alpha: 0.7)],
+                      colors: [AppTheme.warning, AppTheme.warning.withOpacity(0.7)],
                     ),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -837,7 +864,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             ),
 
             SizedBox(height: 16),
-            Divider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
+            Divider(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
             SizedBox(height: 12),
 
             // Zona de peligro
@@ -891,13 +918,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.15),
+          backgroundColor: color.withOpacity(0.15),
           foregroundColor: color,
           elevation: 0,
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: color.withValues(alpha: 0.3)),
+            side: BorderSide(color: color.withOpacity(0.3)),
           ),
         ),
         child: Row(
@@ -930,13 +957,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: isSecondary ? Theme.of(context).colorScheme.surface : AppTheme.error.withValues(alpha: 0.15),
+          backgroundColor: isSecondary ? Theme.of(context).colorScheme.surface : AppTheme.error.withOpacity(0.15),
           foregroundColor: AppTheme.error,
           elevation: 0,
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: AppTheme.error.withValues(alpha: 0.3)),
+            side: BorderSide(color: AppTheme.error.withOpacity(0.3)),
           ),
         ),
         child: Row(
@@ -961,7 +988,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppTheme.success.withValues(alpha: 0.3)),
+        border: Border.all(color: AppTheme.success.withOpacity(0.3)),
         boxShadow: AppTheme.cardShadow,
       ),
       child: Padding(
@@ -974,7 +1001,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 Container(
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.success.withValues(alpha: 0.15),
+                    color: AppTheme.success.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(Icons.check_circle_outline, color: AppTheme.success, size: 22),
@@ -997,12 +1024,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppTheme.success.withValues(alpha: 0.2)),
+                border: Border.all(color: AppTheme.success.withOpacity(0.2)),
               ),
               child: SelectableText(
                 _lastResult!,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   fontFamily: 'monospace',
                   fontSize: 12,
                   height: 1.5,
@@ -1025,7 +1052,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             Container(
               padding: EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
+                color: Theme.of(context).colorScheme.surface.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(Icons.admin_panel_settings, color: Colors.white, size: 20),
@@ -1051,7 +1078,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           icon: Container(
             padding: EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
+              color: Theme.of(context).colorScheme.surface.withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(Icons.close, color: Colors.white, size: 18),

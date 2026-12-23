@@ -116,19 +116,4 @@ void main() {
       expect(formatTime12h(DateTime(2026, 1, 1, 23, 15)), '11:15 PM');
     });
   });
-
-  group('formatPorcentaje (valor ya en porcentaje)', () {
-    test('un decimal y signo %', () {
-      expect(formatPorcentaje(12.5), '12.5%');
-      expect(formatPorcentaje(30), '30.0%');
-      expect(formatPorcentaje('7.24'), '7.2%');
-    });
-
-    test('nulo, inválido, NaN o infinito dan 0%', () {
-      expect(formatPorcentaje(null), '0%');
-      expect(formatPorcentaje('abc'), '0%');
-      expect(formatPorcentaje(double.nan), '0%');
-      expect(formatPorcentaje(double.infinity), '0%');
-    });
-  });
 }

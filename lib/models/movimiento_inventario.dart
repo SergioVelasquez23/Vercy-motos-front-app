@@ -1,4 +1,4 @@
-import '../utils/datetime_utils.dart';
+import 'package:intl/intl.dart';
 
 class MovimientoInventario {
   final String? id;
@@ -90,7 +90,7 @@ class MovimientoInventario {
 
   // Formato para la fecha
   String get fechaFormateada {
-    return DateTimeUtils.fechaHora(fecha);
+    return DateFormat('dd/MM/yyyy HH:mm').format(fecha);
   }
 
   // Devuelve si es una entrada o salida

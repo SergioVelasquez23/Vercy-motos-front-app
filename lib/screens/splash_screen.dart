@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -10,10 +8,10 @@ import '../config/constants.dart';
 
 /// Pantalla de arranque de la app (mientras se restaura la sesion y se decide a que ruta ir).
 ///
-/// Se ve IGUAL que el cargador del navegador de web/index.html (mismo fondo, logo, texto y puntos,
+/// Se ve IGUAL que el cargador del navegador de web/index.html (mismo fondo, logo, nombre y barra,
 /// en la misma posicion): el navegador lo muestra mientras descarga Flutter y, cuando esta pantalla
-/// dibuja su primer cuadro, retira el suyo con un fundido. El rebote de entrada del logo solo esta
-/// en el HTML: aqui el logo ya estaba en pantalla y no debe desaparecer y volver a aparecer.
+/// dibuja su primer cuadro, retira el suyo con un fundido. Por eso aqui no hay animacion de entrada:
+/// el logo ya estaba en pantalla y no debe desaparecer y volver a aparecer.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -21,10 +19,25 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _pulseController;
+  late final AnimationController _barController;
+
   @override
   void initState() {
     super.initState();
+
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat(reverse: true);
+
+    _barController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1350),
+    )..repeat();
+
     Future.delayed(const Duration(milliseconds: 400), _initializeApp);
   }
 
@@ -71,122 +84,90 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => const SplashView();
-}
-
-/// Parte visual de la pantalla de arranque (sin logica de sesion), para poder probarla aparte.
-///
-/// Logo en un circulo blanco con un destello que lo cruza, dos ondas que salen de el y tres
-/// puntos que saltan. Si el equipo pide reducir el movimiento
-/// (`MediaQuery.disableAnimations`), todo queda quieto.
-class SplashView extends StatefulWidget {
-  const SplashView({super.key});
-
-  static const Color fondo = Color(0xFF050A16);
-  static const Color fondoClaro = Color(0xFF172554);
-  static const Color azul = Color(0xFF3B82F6);
-  static const Color violeta = Color(0xFF8B5CF6);
-
-  @override
-  State<SplashView> createState() => _SplashViewState();
-}
-
-class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
-  // Mismos tiempos que las animaciones de web/index.html.
-  late final AnimationController _ondas = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-  late final AnimationController _brillo = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2800),
-  );
-  late final AnimationController _puntos = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  List<AnimationController> get _todos => [_ondas, _brillo, _puntos];
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final quieto = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    for (final c in _todos) {
-      if (quieto) {
-        c.stop();
-        c.value = 0;
-      } else if (!c.isAnimating) {
-        c.repeat();
-      }
-    }
-  }
-
-  @override
   void dispose() {
-    for (final c in _todos) {
-      c.dispose();
-    }
+    _pulseController.dispose();
+    _barController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final quieto = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return SplashView(pulse: _pulseController, bar: _barController);
+  }
+}
+
+/// Parte visual de la pantalla de arranque (sin logica), para poder probarla aparte.
+class SplashView extends StatelessWidget {
+  final Animation<double> pulse;
+  final Animation<double> bar;
+
+  const SplashView({super.key, required this.pulse, required this.bar});
+
+  static const Color _fondo = Color(0xFF0F172A);
+  static const Color _fondoClaro = Color(0xFF1E293B);
+  static const Color _azul = Color(0xFF3B82F6);
+  static const Color _azulClaro = Color(0xFF60A5FA);
+  static const Color _violeta = Color(0xFF8B5CF6);
+  static const Color _violetaClaro = Color(0xFFA78BFA);
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SplashView.fondo,
+      backgroundColor: _fondo,
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0, -0.1),
+            center: Alignment(0, -0.16),
             radius: 1.0,
-            colors: [SplashView.fondoClaro, SplashView.fondo],
-            stops: [0.0, 0.65],
+            colors: [_fondoClaro, _fondo],
+            stops: [0.0, 0.76],
           ),
         ),
         child: Semantics(
-          label: 'Cargando $kNombreApp',
+          label: 'Cargando',
           liveRegion: true,
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(
-                  child: SizedBox(
-                    width: 220,
-                    height: 220,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        if (!quieto) ...[
-                          _Onda(progreso: _ondas, desfase: 0, color: SplashView.azul),
-                          _Onda(progreso: _ondas, desfase: 0.5, color: SplashView.violeta),
-                        ],
-                        _LogoConDestello(brillo: _brillo, quieto: quieto),
-                      ],
-                    ),
+                AnimatedBuilder(
+                  animation: pulse,
+                  builder: (context, _) => _LogoCard(
+                    resplandor: Curves.easeInOut.transform(pulse.value),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 30),
                 // El espaciado de letras deja un hueco tras la ultima letra: se compensa a la izquierda.
-                const Padding(
-                  padding: EdgeInsets.only(left: 4.16),
-                  child: Text(
-                    'CARGANDO TU NEGOCIO',
-                    style: TextStyle(
-                      color: Color(0xFFCBD5E1),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 4.16,
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.32),
+                  child: ShaderMask(
+                    shaderCallback: (rect) => const LinearGradient(
+                      colors: [_azulClaro, _violetaClaro],
+                    ).createShader(rect),
+                    child: Text(
+                      kNombreAppMayus,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 8.32,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                ExcludeSemantics(
-                  child: _Puntos(progreso: _puntos, quieto: quieto),
+                const SizedBox(height: 8),
+                Text(
+                  'Gestión inteligente de tu negocio',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 13,
+                    letterSpacing: 0.5,
+                  ),
                 ),
+                const SizedBox(height: 40),
+                _BarraDeCarga(progreso: bar),
               ],
             ),
           ),
@@ -196,166 +177,94 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   }
 }
 
-/// Aro que crece desde el logo y se desvanece.
-class _Onda extends StatelessWidget {
-  final Animation<double> progreso;
+/// Logo sobre una tarjeta blanca (el logo es oscuro y con fondo transparente) con un resplandor
+/// azul-violeta que respira suavemente.
+class _LogoCard extends StatelessWidget {
+  /// 0 = resplandor minimo, 1 = maximo.
+  final double resplandor;
 
-  /// Fraccion del ciclo en que arranca (0.5 = media vuelta despues de la otra onda).
-  final double desfase;
-  final Color color;
-
-  const _Onda({required this.progreso, required this.desfase, required this.color});
-
-  static const _curva = Cubic(0.05, 0.7, 0.1, 1);
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: progreso,
-      builder: (context, _) {
-        final t = _curva.transform((progreso.value + desfase) % 1.0);
-        return Opacity(
-          opacity: 0.55 * (1 - t),
-          child: Transform.scale(
-            scale: 0.9 + 0.8 * t,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: color, width: 2),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Logo sobre un circulo blanco (el logo es oscuro y con fondo transparente), con un resplandor
-/// azul y un destello que lo cruza de izquierda a derecha.
-class _LogoConDestello extends StatelessWidget {
-  final Animation<double> brillo;
-  final bool quieto;
-
-  const _LogoConDestello({required this.brillo, required this.quieto});
-
-  static const double _diametro = 188;
-  static const double _anchoDestello = _diametro * 0.4;
+  const _LogoCard({required this.resplandor});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: _diametro,
-      height: _diametro,
+      width: 128,
+      height: 128,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.12 + 0.04 * resplandor),
+        ),
         boxShadow: [
           BoxShadow(
-            color: SplashView.azul.withValues(alpha: 0.45),
-            blurRadius: 60,
+            color: SplashView._azul.withValues(alpha: 0.18 + 0.18 * resplandor),
+            blurRadius: 40 + 6 * resplandor,
+            offset: const Offset(0, 12),
+          ),
+          BoxShadow(
+            color: SplashView._violeta.withValues(alpha: 0.10 + 0.12 * resplandor),
+            blurRadius: 90 + 20 * resplandor,
           ),
         ],
       ),
-      child: ClipOval(
-        child: Stack(
-          children: [
-            Center(
-              child: Image.asset(
-                'assets/images/logo_cuadrado.png',
-                width: 156,
-                height: 156,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const Icon(
-                  Icons.two_wheeler,
-                  color: SplashView.azul,
-                  size: 72,
-                ),
-              ),
-            ),
-            if (!quieto)
-              AnimatedBuilder(
-                animation: brillo,
-                builder: (context, _) {
-                  final t = Curves.easeInOut.transform(brillo.value);
-                  // De -160% a 260% de su propio ancho, como el translateX del HTML.
-                  final izquierda = _anchoDestello * (-1.6 + 4.2 * t);
-                  return Positioned(
-                    left: izquierda,
-                    top: 0,
-                    bottom: 0,
-                    width: _anchoDestello,
-                    child: Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.skewX(-20 * math.pi / 180),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white.withValues(alpha: 0),
-                              Colors.white.withValues(alpha: 0.75),
-                              Colors.white.withValues(alpha: 0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-          ],
+      child: Image.asset(
+        'assets/images/logo_cuadrado.png',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => const Icon(
+          Icons.two_wheeler,
+          color: SplashView._azul,
+          size: 64,
         ),
       ),
     );
   }
 }
 
-/// Tres puntos que saltan uno tras otro.
-class _Puntos extends StatelessWidget {
+/// Barra fina con un destello azul-violeta que la recorre de izquierda a derecha.
+class _BarraDeCarga extends StatelessWidget {
   final Animation<double> progreso;
-  final bool quieto;
 
-  const _Puntos({required this.progreso, required this.quieto});
+  const _BarraDeCarga({required this.progreso});
 
-  static const _colores = [Color(0xFF60A5FA), Color(0xFF818CF8), Color(0xFFA78BFA)];
-
-  /// 0 = punto abajo y tenue, 1 = arriba y encendido. Sube hasta el 40% del ciclo, baja hasta
-  /// el 80% y descansa el resto (mismos fotogramas clave que el HTML).
-  static double _altura(double ciclo) {
-    if (ciclo < 0.4) return Curves.easeInOut.transform(ciclo / 0.4);
-    if (ciclo < 0.8) return Curves.easeInOut.transform(1 - (ciclo - 0.4) / 0.4);
-    return 0;
-  }
+  static const double _ancho = 168;
+  static const double _alto = 3;
+  static const double _tramo = _ancho * 0.42;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: progreso,
-      builder: (context, _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < _colores.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Builder(builder: (context) {
-              // 0.15 s de retraso entre puntos sobre un ciclo de 1.2 s.
-              // Quieto: encendidos y en su sitio, como el HTML con reducir movimiento.
-              final k = quieto ? 1.0 : _altura((progreso.value - i * 0.125) % 1.0);
-              return Transform.translate(
-                offset: Offset(0, quieto ? 0 : -4 * k),
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _colores[i].withValues(alpha: 0.25 + 0.75 * k),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_alto),
+      child: Container(
+        width: _ancho,
+        height: _alto,
+        color: Colors.white.withValues(alpha: 0.10),
+        child: AnimatedBuilder(
+          animation: progreso,
+          builder: (context, _) {
+            final t = const Cubic(0.65, 0, 0.35, 1).transform(progreso.value);
+            final izquierda = -_tramo + t * (_ancho + _tramo);
+            return Stack(
+              children: [
+                Positioned(
+                  left: izquierda,
+                  top: 0,
+                  bottom: 0,
+                  width: _tramo,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(_alto),
+                      gradient: const LinearGradient(
+                        colors: [SplashView._azul, SplashView._violeta],
+                      ),
+                    ),
                   ),
                 ),
-              );
-            }),
-          ],
-        ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../utils/snackbar_helper.dart';
-import '../../utils/datetime_utils.dart';
 
-String formatearFechaCorta(DateTime fecha) => DateTimeUtils.fecha(fecha);
+String formatearFechaCorta(DateTime fecha) => DateFormat('dd/MM/yyyy').format(fecha);
 
 /// Diálogo para elegir un rango de fechas "Desde"/"Hasta" con showDatePicker
 /// nativo, usado por los reportes de Libro Contable y Costeo de Inventario.

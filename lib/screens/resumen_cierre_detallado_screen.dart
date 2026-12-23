@@ -34,7 +34,7 @@ class _ResumenCierreDetalladoScreenState
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.5);
   Color get accent => AppTheme.accent;
 
   final ResumenCierreCompletoService _service = ResumenCierreCompletoService();
@@ -433,7 +433,7 @@ class _ResumenCierreDetalladoScreenState
           Container(
             padding: EdgeInsets.all(6), // Reduced padding
             decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.1),
+              color: primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(6), // Reduced radius
             ),
             child: Icon(icon, color: primary, size: 16), // Smaller icon
@@ -462,7 +462,7 @@ class _ResumenCierreDetalladoScreenState
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.13),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.13),
             blurRadius: 8,
             offset: Offset(0, 3),
           ),
@@ -636,7 +636,7 @@ class _ResumenCierreDetalladoScreenState
                       ],
                     ),
               if (info.fondoInicialDesglosado.isNotEmpty) ...[
-                Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+                Divider(height: 16, color: textLight.withOpacity(0.2)),
                 Text(
                   'Desglose Fondo Inicial:',
                   style: TextStyle(
@@ -678,7 +678,7 @@ class _ResumenCierreDetalladoScreenState
               // Mostrar efectivo declarado y descuadre si existen
               if (info.efectivoDeclarado > 0 ||
                   info.descuadre.abs() > 0.01) ...[
-                Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+                Divider(height: 16, color: textLight.withOpacity(0.2)),
                 if (info.efectivoEsperado > 0)
                   _buildInfoRow(
                     'Efectivo Esperado',
@@ -699,13 +699,13 @@ class _ResumenCierreDetalladoScreenState
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: info.descuadre > 0
-                          ? Colors.red.withValues(alpha: 0.1)
-                          : Colors.orange.withValues(alpha: 0.1),
+                          ? Colors.red.withOpacity(0.1)
+                          : Colors.orange.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: info.descuadre > 0
-                            ? Colors.red.withValues(alpha: 0.3)
-                            : Colors.orange.withValues(alpha: 0.3),
+                            ? Colors.red.withOpacity(0.3)
+                            : Colors.orange.withOpacity(0.3),
                       ),
                     ),
                     child: Row(
@@ -879,7 +879,7 @@ class _ResumenCierreDetalladoScreenState
                       ],
                     ),
 
-              Divider(height: 16, color: textLight.withValues(alpha: 0.3)),
+              Divider(height: 16, color: textLight.withOpacity(0.3)),
 
               // Totales finales
               isMobile
@@ -915,7 +915,7 @@ class _ResumenCierreDetalladoScreenState
                       ],
                     ),
 
-              Divider(height: 16, color: textLight.withValues(alpha: 0.3)),
+              Divider(height: 16, color: textLight.withOpacity(0.3)),
 
               // Utilidad bruta con estilo destacado
               _buildInfoRow(
@@ -927,7 +927,7 @@ class _ResumenCierreDetalladoScreenState
               ),
 
               // 💰 NUEVO: Totales corregidos por método de pago
-              Divider(height: 20, color: textLight.withValues(alpha: 0.3)),
+              Divider(height: 20, color: textLight.withOpacity(0.3)),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,7 +1054,7 @@ class _ResumenCierreDetalladoScreenState
                 ],
               ),
 
-              Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+              Divider(height: 16, color: textLight.withOpacity(0.2)),
 
               // Secciones detalladas en una cuadrícula
               Row(
@@ -1194,7 +1194,7 @@ class _ResumenCierreDetalladoScreenState
               ),
 
               if (ventas.ventasPorFormaPago.isNotEmpty) ...[
-                Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+                Divider(height: 16, color: textLight.withOpacity(0.2)),
                 Row(
                   children: [
                     Expanded(
@@ -1434,7 +1434,7 @@ class _ResumenCierreDetalladoScreenState
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: textLight.withValues(alpha: 0.2)),
+              border: Border.all(color: textLight.withOpacity(0.2)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1515,7 +1515,7 @@ class _ResumenCierreDetalladoScreenState
                 ],
               ),
 
-              Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+              Divider(height: 16, color: textLight.withOpacity(0.2)),
 
               // Segunda fila
               Row(
@@ -1547,7 +1547,7 @@ class _ResumenCierreDetalladoScreenState
               ],
 
               // Total incluyendo facturas
-              Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+              Divider(height: 16, color: textLight.withOpacity(0.2)),
               _buildInfoRow(
                 'Total (con facturas)',
                 formatCurrency(gastos.totalGastosIncluyendoFacturas),
@@ -1645,7 +1645,7 @@ class _ResumenCierreDetalladoScreenState
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: textLight.withValues(alpha: 0.2)),
+              border: Border.all(color: textLight.withOpacity(0.2)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1725,7 +1725,7 @@ class _ResumenCierreDetalladoScreenState
                 ],
               ),
 
-              Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+              Divider(height: 16, color: textLight.withOpacity(0.2)),
 
               // Detalle de ingresos
               Row(
@@ -1747,7 +1747,7 @@ class _ResumenCierreDetalladoScreenState
               ),
 
               if (movimientos.ingresosPorFormaPago.isNotEmpty) ...[
-                Divider(height: 16, color: textLight.withValues(alpha: 0.2)),
+                Divider(height: 16, color: textLight.withOpacity(0.2)),
                 Text(
                   'Ingresos por Forma de Pago:',
                   style: TextStyle(
@@ -1845,9 +1845,9 @@ class _ResumenCierreDetalladoScreenState
                 margin: EdgeInsets.only(top: 16, bottom: 8),
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: primary.withValues(alpha: 0.1),
+                  color: primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: primary.withValues(alpha: 0.3)),
+                  border: Border.all(color: primary.withOpacity(0.3)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1896,7 +1896,7 @@ class _ResumenCierreDetalladoScreenState
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: textLight.withValues(alpha: 0.2)),
+              border: Border.all(color: textLight.withOpacity(0.2)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2011,10 +2011,10 @@ class _ResumenCierreDetalladoScreenState
                     margin: EdgeInsets.only(top: 8),
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                                color: primary.withValues(alpha: 0.1),
+                                color: primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: primary.withValues(alpha: 0.3),
+                                  color: primary.withOpacity(0.3),
                                 ),
                     ),
                     child: Column(
@@ -2086,7 +2086,7 @@ class _ResumenCierreDetalladoScreenState
                             .toList(),
                         Divider(
                           height: 12,
-                                    color: primary.withValues(alpha: 0.3),
+                                    color: primary.withOpacity(0.3),
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2161,7 +2161,7 @@ class _ResumenCierreDetalladoScreenState
               Container(
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: primary.withValues(alpha: 0.1),
+                  color: primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -2195,7 +2195,7 @@ class _ResumenCierreDetalladoScreenState
                   movimientos.fondoInicial,
                 ), // ✅ CORREGIDO: Usar movimientos
               ),
-              Divider(color: textLight.withValues(alpha: 0.3)),
+              Divider(color: textLight.withOpacity(0.3)),
               Text(
                 'INGRESOS:',
                 style: TextStyle(
@@ -2218,14 +2218,14 @@ class _ResumenCierreDetalladoScreenState
                       formatCurrency(
                         ventas.ventasPorFormaPago['efectivo'] ?? 0,
                       ),
-                      valueColor: AppTheme.success.withValues(alpha: 0.8),
+                      valueColor: AppTheme.success.withOpacity(0.8),
                     ),
                     _buildInfoRow(
                       '  • Transferencia',
                       formatCurrency(
                         ventas.ventasPorFormaPago['transferencia'] ?? 0,
                       ),
-                      valueColor: AppTheme.success.withValues(alpha: 0.8),
+                      valueColor: AppTheme.success.withOpacity(0.8),
                     ),
                   ],
                 ),
@@ -2240,7 +2240,7 @@ class _ResumenCierreDetalladoScreenState
                 formatCurrency(ingresosTotales),
                 valueColor: AppTheme.success,
               ),
-              Divider(color: textLight.withValues(alpha: 0.3)),
+              Divider(color: textLight.withOpacity(0.3)),
               Text(
                 'EGRESOS:',
                 style: TextStyle(
@@ -2263,7 +2263,7 @@ class _ResumenCierreDetalladoScreenState
                 formatCurrency(egresosTotales),
                 valueColor: AppTheme.error,
               ),
-              Divider(color: textLight.withValues(alpha: 0.3)),
+              Divider(color: textLight.withOpacity(0.3)),
               _buildInfoRow(
                 'Efectivo Esperado en Caja',
                 formatCurrency(resumen.efectivoEsperado),

@@ -1,4 +1,3 @@
-import '../utils/logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/user.dart';
@@ -28,8 +27,6 @@ class _UsersScreenState extends State<UsersScreen> {
   Map<String, List<Role>> _userRolesMap = {};
   bool _isLoading = true;
   String _searchText = '';
-  // Eliminar un usuario lo DESACTIVA en el backend (no borra el registro): por defecto no se listan.
-  bool _mostrarDesactivados = false;
   final TextEditingController _searchController = TextEditingController();
 
   // Control para evitar sobrescribir roles recién modificados
@@ -75,7 +72,7 @@ class _UsersScreenState extends State<UsersScreen> {
       _cargarRolesUsuariosEnSegundoPlano(usersResult);
 
         
-    } catch (e) {
+    } catch (e, stackTrace) {
         
         
 
@@ -127,7 +124,7 @@ class _UsersScreenState extends State<UsersScreen> {
       }
 
     } catch (e) {
-      appLog('Usuarios: no se pudieron cargar los roles', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -172,14 +169,13 @@ class _UsersScreenState extends State<UsersScreen> {
       }
 
              } catch (e) {
-               appLog('Usuarios: no se pudieron cargar los roles del usuario', level: LogLevel.warning, error: e);
-             }
+        
+    }
   }
 
   List<User> get _filteredUsers {
-    final base = _mostrarDesactivados ? _users : _users.where((u) => u.activo).toList();
-    if (_searchText.isEmpty) return base;
-    return base.where((user) {
+    if (_searchText.isEmpty) return _users;
+    return _users.where((user) {
       return user.email.toLowerCase().contains(_searchText.toLowerCase()) ||
           (user.nombre?.toLowerCase().contains(_searchText.toLowerCase()) ??
               false);
@@ -233,11 +229,6 @@ class _UsersScreenState extends State<UsersScreen> {
                       setState(() => _searchText = value);
                     },
                   ),
-                ),
-                FilterChip(
-                  label: const Text('Mostrar desactivados'),
-                  selected: _mostrarDesactivados,
-                  onSelected: (v) => setState(() => _mostrarDesactivados = v),
                 ),
                 ElevatedButton.icon(
                   onPressed: _isLoading
@@ -372,9 +363,9 @@ class _UsersScreenState extends State<UsersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    user.activo ? nombre : '$nombre (desactivado)',
+                    nombre,
                     style: TextStyle(
-                      color: user.activo ? cs.onSurface : cs.onSurface.withValues(alpha: 0.5),
+                      color: cs.onSurface,
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
                     ),
@@ -436,22 +427,13 @@ class _UsersScreenState extends State<UsersScreen> {
                   tooltip: 'Cambiar Rol',
                   visualDensity: VisualDensity.compact,
                 ),
-                if (user.activo)
-                  IconButton(
-                    onPressed: () => _confirmarEliminar(user),
-                    icon: const Icon(Icons.delete_outline, size: 20),
-                    color: Colors.red,
-                    tooltip: 'Eliminar',
-                    visualDensity: VisualDensity.compact,
-                  )
-                else
-                  IconButton(
-                    onPressed: () => _reactivarUsuario(user),
-                    icon: const Icon(Icons.restore, size: 20),
-                    color: Colors.green,
-                    tooltip: 'Reactivar',
-                    visualDensity: VisualDensity.compact,
-                  ),
+                IconButton(
+                  onPressed: () => _confirmarEliminar(user),
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  color: Colors.red,
+                  tooltip: 'Eliminar',
+                  visualDensity: VisualDensity.compact,
+                ),
               ],
             ),
           ],
@@ -583,7 +565,7 @@ class _UsersScreenState extends State<UsersScreen> {
             children: [
               Text(
                 'Usuario: ${user.email}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -762,12 +744,22 @@ class _UsersScreenState extends State<UsersScreen> {
   }) async {
     // Validaciones
     if (nombre.isEmpty || email.isEmpty) {
-      showWarningSnackBar(context, 'El nombre y email son obligatorios');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El nombre y email son obligatorios'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
     if (!isEditing && password.isEmpty) {
-      showWarningSnackBar(context, 'La contraseña es obligatoria para nuevos usuarios');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('La contraseña es obligatoria para nuevos usuarios'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
@@ -847,26 +839,12 @@ class _UsersScreenState extends State<UsersScreen> {
   Future<void> _eliminarUsuario(User user) async {
     try {
       await _userService.deleteUser(user.id!);
-      if (!mounted) return;
       Navigator.pop(context);
       showSuccessSnackBar(context, 'Usuario eliminado correctamente');
-      await _cargarDatos();
+      _cargarDatos();
     } catch (e) {
-      if (!mounted) return;
       Navigator.pop(context);
       showErrorDialog(context, 'Error al eliminar usuario: ${errorMessage(e)}');
-    }
-  }
-
-  Future<void> _reactivarUsuario(User user) async {
-    try {
-      await _userService.reactivateUser(user.id!);
-      if (!mounted) return;
-      showSuccessSnackBar(context, 'Usuario reactivado correctamente');
-      await _cargarDatos();
-    } catch (e) {
-      if (!mounted) return;
-      showErrorDialog(context, 'Error al reactivar usuario: ${errorMessage(e)}');
     }
   }
 }

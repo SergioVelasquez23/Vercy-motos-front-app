@@ -10,24 +10,12 @@ import 'dart:html'
     if (dart.library.io) 'package:vercy_motos/utils/html_stub.dart'
     as html;
 import '../providers/user_provider.dart';
+import '../utils/jwt_utils.dart';
 import '../utils/connectivity_utils.dart';
 import '../config/api_config.dart';
 import '../utils/api_error.dart';
-import '../utils/snackbar_helper.dart';
 
 class AuthService {
-  /// Ping liviano a `/api/health` para despertar el backend (el servidor gratuito se duerme).
-  /// No lanza errores: si falla, el login real mostrará el problema.
-  Future<void> despertarBackend() async {
-    try {
-      await http
-          .get(Uri.parse('${ApiConfig.instance.baseUrl}/api/health'))
-          .timeout(const Duration(seconds: 30));
-    } catch (_) {
-      // Intencional: es solo un ping; el error de verdad lo muestra el login.
-    }
-  }
-
   // Registro de usuario - Por defecto se registra como ASESOR
   Future<dynamic> registerUser(
     String name,
@@ -130,14 +118,20 @@ class AuthService {
       }
     } catch (e) {
       String errorMsg;
-      if (isNetworkError(e)) {
+      if (e.toString().contains('SocketException')) {
         errorMsg =
             'No se pudo conectar al servidor. Comprueba tu conexión a internet y que estás en la misma red que el servidor.';
       } else {
         errorMsg = errorMessage(e);
       }
 
-      showErrorSnackBar(context, errorMsg);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 5),
+        ),
+      );
     }
   }
 
@@ -236,6 +230,13 @@ class AuthService {
   // Método para verificar si un token es válido
   Future<bool> verificarToken(String token) async {
     try {
+      // Decodificar el token para depuración
+      try {
+        final payload = JwtUtils.decodeToken(token);
+      } catch (e) {
+          
+      }
+
       final response = await http.get(
         Uri.parse(ApiConfig.instance.endpoints.auth.userInfo),
         headers: {

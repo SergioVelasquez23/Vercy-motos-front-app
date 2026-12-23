@@ -16,16 +16,6 @@ nuevo, revisa la lista de abajo.
 
 - `widgets/common/screen_header.dart` — `ScreenHeader` + `ScreenHeaderAction`:
   encabezado estándar de pantallas de listado (título, acciones, badges).
-- `widgets/common/animaciones.dart` — `EntradaSuave` (entrada escalonada),
-  `Sacudida` (error), `NumeroAnimado` (cifra que cuenta), `ElevarAlPasar`
-  (hover). Duraciones y curvas en `utils/motion.dart` (`Motion`); todas
-  respetan «reducir movimiento». No animar campos de monto, la búsqueda de
-  productos ni tablas grandes de reportes.
-  La transición entre pantallas ya está en el tema (`TransicionFadeThrough`
-  en `theme/app_theme.dart`): no agregar transiciones por ruta.
-- `widgets/common/skeleton_list.dart` — `SkeletonList`: filas con brillo para
-  listados que cargan. `ContenidoCargando` (en `gradient_action_button.dart`):
-  contenido de botón que pasa suave a «cargando».
 - `widgets/common/pagination_controls.dart` — `PaginationControls`: controles
   de paginación reutilizables para listas.
 - `widgets/caja/caja_ui_helpers.dart` — `CajaUiHelpers.buildCard` /
@@ -74,10 +64,8 @@ nuevo, revisa la lista de abajo.
   (mixto, cambio, etc.) centralizados.
 - `payment_mapping.dart`, `detalle_pago_options.dart` — mapeo de formas de
   pago entre front y backend.
-- `facturacion_calculos.dart` — cálculos de IVA/descuentos por línea y
-  `calcularTotalesVenta` / `calcularTotalesFactura`: **la única fórmula de
-  totales de venta** (factura, POS, deuda, borrador, cotización, PDF). Ver
-  «Totales de venta» abajo.
+- `facturacion_calculos.dart` — cálculos de IVA/descuentos/AIU para
+  facturación.
 - `validacion_caja_util.dart` — `ValidacionCajaUtil` / `DetallesEfectivo`:
   parseo y validación de montos declarados al cerrar caja.
 - `pagination_mixin.dart` — `PaginacionMixin<T>`: mixin de paginación para
@@ -87,13 +75,6 @@ nuevo, revisa la lista de abajo.
   Usar en cualquier botón que dispare una petición de escritura al backend.
 - `retry_strategy.dart` — `RetryStrategyFactory.forEnvironment(...)`: reintentos
   HTTP con estrategia distinta según el entorno (local/producción/Render).
-
-## Controllers (`lib/controllers/`)
-
-- Lógica de pantallas sin widgets ni `BuildContext`, testeable sin montar el
-  árbol (guía §3.2). `facturacion_controller.dart` — `FacturacionController`:
-  validación del pago mixto (`toleranciaPagoMixto`), reparto del total por
-  forma de pago, desglose para la factura y datos del cliente del pedido.
 
 ## Servicios (`lib/services/`, 48 archivos)
 
@@ -157,16 +138,4 @@ flutter test --concurrency=1       # 280+ tests, correr con concurrency=1 por me
   que edite productos, pasa `original:`. Test: `test/stock_solo_si_cambia_test.dart`.
 - Un producto nuevo se crea con `controlInventario: 'SI'` (los de "mano de obra" los fuerza el backend a no controlar).
 - Los snackbars y avisos van por `utils/snackbar_helper.dart`; los errores de venta/compra/caja se muestran, no se tragan.
-
-## Totales de venta: una sola fórmula, igual en front y backend
-
-- Front: `calcularTotalesVenta` (`utils/facturacion_calculos.dart`). Backend:
-  `CalculadoraTotalesVenta`. Retención y reteICA sobre la base gravable
-  (subtotal − descuentos), reteIVA sobre el IVA, total = base + IVA −
-  retenciones, redondeado a centavos. El AIU no suma al total.
-- Ninguna pantalla, widget o modelo suma retenciones o totales por su cuenta:
-  recibe el total calculado o llama a esa función. Las líneas de cotización y
-  de pedido cumplen `LineaVenta` para usar la misma función.
-- Los casos `[PARIDAD]` de `test/facturacion_calculos_test.dart` están
-  repetidos en el backend. Si cambias la fórmula, cambia los dos lados.
 

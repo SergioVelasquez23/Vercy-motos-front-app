@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/common/skeleton_list.dart';
 import 'package:file_picker/file_picker.dart';
 import '../utils/submit_guard.dart';
 import 'dart:typed_data';
@@ -207,7 +206,7 @@ class _ProveedoresListScreenState extends State<ProveedoresListScreen>
 
   Widget _buildTabla() {
     if (_isLoading) {
-      return const SkeletonList(itemCount: 8);
+      return Center(child: CircularProgressIndicator(color: AppTheme.primary));
     }
 
     return Container(

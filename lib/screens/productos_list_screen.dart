@@ -101,7 +101,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
     if (productosCache != null && productosCache.isNotEmpty) {
       setState(() {
         _productos = List.from(productosCache);
-        _aplicarFiltros(conservarPagina: true);
+        _aplicarFiltros();
       });
     }
   }
@@ -128,7 +128,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
       setState(() {
         _productos = productos;
         _categorias = categorias;
-        _aplicarFiltros(conservarPagina: true);
+        _aplicarFiltros();
       });
     } catch (e) {
       showErrorSnackBar(context, 'Error al cargar datos: ${errorMessage(e)}');
@@ -137,9 +137,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
     }
   }
 
-  // [conservarPagina]: true al editar, eliminar o refrescar datos (se queda en la página en la que estaba);
-  // false (por defecto) cuando cambia un filtro o se crea un producto (vuelve a la primera).
-  void _aplicarFiltros({bool conservarPagina = false}) {
+  void _aplicarFiltros() {
     setState(() {
       _productosFiltrados = _productos.where((producto) {
         // Filtro por código
@@ -176,7 +174,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
       // Ordenar por nombre
       _productosFiltrados.sort((a, b) => a.nombre.compareTo(b.nombre));
-      if (!conservarPagina) resetPagina();
+      resetPagina();
     });
   }
 
@@ -1000,7 +998,26 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
 
   void _editarProducto(Producto producto) {
     // Cargar el producto completo del servidor antes de editar
-    showLoadingSnackBar(context, 'Cargando producto...', duration: const Duration(seconds: 10));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            ),
+            SizedBox(width: 12),
+            Text('Cargando producto...'),
+          ],
+        ),
+        backgroundColor: Colors.blue,
+        duration: Duration(seconds: 10),
+      ),
+    );
 
     // Guardar los valores locales que ya tenemos (productoOServicio puede venir correcto de la lista)
     final productoOServicioLocal = producto.productoOServicio;
@@ -1249,7 +1266,14 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                     if (nombreController.text.trim().isEmpty ||
                         precioController.text.trim().isEmpty ||
                         costoController.text.trim().isEmpty) {
-                      showWarningSnackBar(context, 'Por favor completa todos los campos obligatorios (Nombre, Precio, Costo)');
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Por favor completa todos los campos obligatorios (Nombre, Precio, Costo)',
+                          ),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
                       return;
                     }
 
@@ -1406,7 +1430,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
   Future<void> _confirmarEliminacion(Producto producto) async {
     try {
       final service = ProductoService();
-      await service.deleteProducto(producto.id);
+      await service.deleteProducto(producto.id!);
 
       showSuccessSnackBar(context, 'Producto eliminado correctamente');
 
@@ -1475,54 +1499,52 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  RadioGroup<String>(
+                  RadioListTile<String>(
+                    value: 'actualizar',
                     groupValue: modoCarga,
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppTheme.primary,
                     onChanged: (v) => setDialogState(() => modoCarga = v!),
-                    child: Column(
-                      children: [
-                      RadioListTile<String>(
-                        value: 'actualizar',
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: AppTheme.primary,
-                        title: Text(
-                          'Actualizar inventario, precio y costo',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          'Reemplaza el inventario, precio y costo por lo que traiga el Excel',
-                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                        ),
-                      ),
-                      RadioListTile<String>(
-                        value: 'sumar',
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: AppTheme.primary,
-                        title: Text(
-                          'Sumar al inventario actual',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          'Suma la cantidad del Excel al inventario que ya hay (precio y costo se actualizan igual)',
-                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                        ),
-                      ),
-                      RadioListTile<String>(
-                        value: 'solo_precio',
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: AppTheme.primary,
-                        title: Text(
-                          'Solo actualizar precio',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          'No toca el inventario ni otros datos. Ignora las filas de productos que no existan',
-                          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                        ),
-                      ),
-                      ],
+                    title: Text(
+                      'Actualizar inventario, precio y costo',
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      'Reemplaza el inventario, precio y costo por lo que traiga el Excel',
+                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                    ),
+                  ),
+                  RadioListTile<String>(
+                    value: 'sumar',
+                    groupValue: modoCarga,
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppTheme.primary,
+                    onChanged: (v) => setDialogState(() => modoCarga = v!),
+                    title: Text(
+                      'Sumar al inventario actual',
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      'Suma la cantidad del Excel al inventario que ya hay (precio y costo se actualizan igual)',
+                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                    ),
+                  ),
+                  RadioListTile<String>(
+                    value: 'solo_precio',
+                    groupValue: modoCarga,
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppTheme.primary,
+                    onChanged: (v) => setDialogState(() => modoCarga = v!),
+                    title: Text(
+                      'Solo actualizar precio',
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      'No toca el inventario ni otros datos. Ignora las filas de productos que no existan',
+                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                     ),
                   ),
                   SizedBox(height: 8),
@@ -2168,7 +2190,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
             final index = _productos.indexWhere((p) => p.id == producto.id);
             if (index != -1) {
               _productos[index] = productoActualizado;
-              _aplicarFiltros(conservarPagina: true);
+              _aplicarFiltros();
             }
           });
         }
@@ -2391,7 +2413,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: 'Cantidad de códigos a imprimir',
-                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+                    labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
                     hintText: 'Ej: 2',
                     hintStyle: TextStyle(color: Colors.grey.shade600),
                     border: OutlineInputBorder(
@@ -2944,9 +2966,7 @@ class _ProductosListScreenState extends State<ProductosListScreen> with Paginaci
       if (mounted && dialogoMostrado) {
         try {
           Navigator.of(context, rootNavigator: true).pop();
-        } catch (_) {
-          // El diálogo de carga ya estaba cerrado; el error real se muestra justo abajo.
-        }
+        } catch (_) {}
       }
 
       // Mostrar error

@@ -1,6 +1,4 @@
-import 'linea_venta.dart';
-
-class ItemCotizacion implements LineaVenta {
+class ItemCotizacion {
   String? id;
   String productoId;
   String? productoNombre;
@@ -12,10 +10,8 @@ class ItemCotizacion implements LineaVenta {
   String? codigoBarras;
   String? tipoImpuesto; // "IVA" | "INC" | "Exento"
   double porcentajeImpuesto;
-  @override
   double valorImpuesto;
   double porcentajeDescuento;
-  @override
   double valorDescuento;
   String? notas;
 
@@ -36,22 +32,12 @@ class ItemCotizacion implements LineaVenta {
   });
 
   // Getters calculados
-  @override
   double get subtotal => cantidad * precioUnitario;
   double get valorTotal => subtotal + valorImpuesto - valorDescuento;
 
   // Métodos de cálculo
-  /// IVA sobre el precio con el descuento de la línea, igual que en la
-  /// factura (`calcularItemFactura`) y en el backend
-  /// (`LineaDetalle.recalcularMontos`). Calcula el descuento antes.
   void calcularValorImpuesto() {
-    valorImpuesto = ((subtotal - valorDescuento) * porcentajeImpuesto) / 100.0;
-  }
-
-  /// Descuento y luego IVA, en ese orden.
-  void recalcularMontos() {
-    calcularValorDescuento();
-    calcularValorImpuesto();
+    valorImpuesto = (subtotal * porcentajeImpuesto) / 100.0;
   }
 
   void calcularValorDescuento() {
@@ -63,13 +49,15 @@ class ItemCotizacion implements LineaVenta {
   // Actualizar cantidad y recalcular
   void actualizarCantidad(int nuevaCantidad) {
     cantidad = nuevaCantidad;
-    recalcularMontos();
+    calcularValorImpuesto();
+    calcularValorDescuento();
   }
 
   // Actualizar precio y recalcular
   void actualizarPrecio(double nuevoPrecio) {
     precioUnitario = nuevoPrecio;
-    recalcularMontos();
+    calcularValorImpuesto();
+    calcularValorDescuento();
   }
 
   // Actualizar porcentaje de impuesto y recalcular
@@ -81,7 +69,7 @@ class ItemCotizacion implements LineaVenta {
   // Actualizar porcentaje de descuento y recalcular
   void actualizarPorcentajeDescuento(double nuevoPorcentaje) {
     porcentajeDescuento = nuevoPorcentaje;
-    recalcularMontos();
+    calcularValorDescuento();
   }
 
   // fromJson

@@ -456,9 +456,9 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppTheme.primary.withValues(alpha: 0.08),
+        color: AppTheme.primary.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
       ),
       child: Row(
         children: [
@@ -469,7 +469,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
                 ? 'Total del período filtrado (${_gastosFiltrados.length} gastos):'
                 : 'Total (${_gastosFiltrados.length} gastos):',
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -714,7 +714,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
     if (tipoCaja == null) {
       return Text(
         '—',
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4), fontSize: 13),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4), fontSize: 13),
       );
     }
     final esEnvios = tipoCaja == 'ENVIOS';
@@ -1031,7 +1031,7 @@ class _GastosListScreenState extends State<GastosListScreen> with PaginacionMixi
         ),
         content: Text(
           '¿Está seguro que desea eliminar este gasto?\n\nConcepto: ${gasto.concepto}\nMonto: \$ ${formatNumberWithDots(gasto.monto)}',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
         ),
         actions: [
           TextButton(
