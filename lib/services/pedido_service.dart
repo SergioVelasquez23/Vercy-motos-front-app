@@ -510,6 +510,11 @@ class PedidoService implements IPedidoService {
   }
 
   // Obtener pedidos de hoy para analizar ventas
+  //
+  // Antes, si /consultas/fecha fallaba, se bajaban TODOS los pedidos de la
+  // historia para filtrar los de hoy (y si eso fallaba, devolvía una lista
+  // vacía sin avisar). Con la red lenta eso era lo más pesado posible y
+  // terminaba en "no hay pedidos hoy". Ahora el error se muestra.
   Future<List<Pedido>> getPedidosHoy() async {
     try {
       final headers = await _getHeaders();
@@ -517,9 +522,6 @@ class PedidoService implements IPedidoService {
       final String fechaHoy =
           "${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-${hoy.day.toString().padLeft(2, '0')}";
 
-        
-
-      // Intentar primero con el endpoint específico
       final response = await http
           .get(
             Uri.parse('$baseUrl/api/pedidos/consultas/fecha/$fechaHoy'),
@@ -527,50 +529,14 @@ class PedidoService implements IPedidoService {
           )
           .timeout(const Duration(seconds: ApiConfig.requestTimeout));
 
-        
-
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
         return _parseListResponse(responseData);
-      } else {
-          
-
-        // FALLBACK: Obtener todos los pedidos y filtrar por fecha
-           
-        final todosPedidos = await getAllPedidos();
-        final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
-        final finHoy = inicioHoy.add(Duration(days: 1));
-
-        final pedidosDeHoy = todosPedidos.where((pedido) {
-          return pedido.fecha.isAfter(inicioHoy) &&
-              pedido.fecha.isBefore(finHoy);
-        }).toList();
-
-          
-        return pedidosDeHoy;
       }
+      throwBackendError(response.body, response.statusCode,
+          prefix: 'Error al obtener los pedidos de hoy');
     } catch (e) {
-        
-
-      // FALLBACK DE EMERGENCIA: Filtrar todos los pedidos
-      try {
-          
-        final hoy = DateTime.now();
-        final todosPedidos = await getAllPedidos();
-        final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
-        final finHoy = inicioHoy.add(Duration(days: 1));
-
-        final pedidosDeHoy = todosPedidos.where((pedido) {
-          return pedido.fecha.isAfter(inicioHoy) &&
-              pedido.fecha.isBefore(finHoy);
-        }).toList();
-
-          
-        return pedidosDeHoy;
-      } catch (fallbackError) {
-          
-        return [];
-      }
+      wrapOrThrow(e, context: 'Error al obtener los pedidos de hoy');
     }
   }
 
