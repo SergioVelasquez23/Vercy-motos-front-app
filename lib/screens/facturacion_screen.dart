@@ -3434,8 +3434,7 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
         // Agregar el nuevo cliente a la lista
         _clientesDisponibles.add(resultado);
       });
-
-      showSuccessSnackBar(context, 'Cliente creado exitosamente');
+      // El aviso de «Cliente creado» ya lo muestra el formulario.
     }
   }
 

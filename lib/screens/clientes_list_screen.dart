@@ -552,6 +552,20 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
       extra: cliente,
     );
 
+    // El formulario devuelve el Cliente guardado (no `true`): se muestra al
+    // instante y luego se recarga la lista del servidor.
+    if (resultado is Cliente) {
+      if (!mounted) return;
+      setState(() {
+        final i = _clientes.indexWhere((c) => c.id != null && c.id == resultado.id);
+        if (i >= 0) {
+          _clientes[i] = resultado;
+        } else {
+          _clientes.insert(0, resultado);
+        }
+        _aplicarFiltros();
+      });
+    }
     if (resultado != null) {
       _cargarClientes();
     }
