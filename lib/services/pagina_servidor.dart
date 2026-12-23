@@ -14,7 +14,13 @@ class PaginaServidor<T> {
   final List<T> items;
   final int total;
   final bool esPaginado;
-  const PaginaServidor(this.items, this.total, this.esPaginado);
+
+  /// Lo demás que mandó el servidor junto a la página (por ejemplo el total
+  /// en dinero de lo filtrado o los valores para un desplegable).
+  final Map<String, dynamic> extra;
+
+  const PaginaServidor(this.items, this.total, this.esPaginado,
+      [this.extra = const {}]);
 
   /// Lista completa (backend viejo): la pantalla filtra en el navegador.
   PaginaServidor.completa(List<T> todos) : this(todos, todos.length, false);
@@ -42,7 +48,12 @@ Future<PaginaServidor<T>?> pedirPaginaServidor<T>(
           .map((j) => desdeJson(Map<String, dynamic>.from(j as Map)))
           .toList();
       final total = (data['totalElements'] as num?)?.toInt() ?? items.length;
-      return PaginaServidor(items, total, true);
+      const propios = {'content', 'page', 'size', 'totalElements', 'totalPages'};
+      final extra = <String, dynamic>{
+        for (final e in data.entries)
+          if (!propios.contains(e.key)) e.key.toString(): e.value,
+      };
+      return PaginaServidor(items, total, true, extra);
     }
     throw Exception('$contextoError: estructura de respuesta inesperada');
   }

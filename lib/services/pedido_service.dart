@@ -16,6 +16,8 @@ import '../services/cuadre_caja_service.dart'; // Para validar caja abierta
 import '../utils/logger.dart';
 import '../utils/api_error.dart';
 import '../utils/datetime_utils.dart';
+import 'base_api_service.dart';
+import 'pagina_servidor.dart';
 
 /// Interfaz minima con los metodos que FacturacionScreen realmente usa de
 /// PedidoService. Existe solo para poder inyectar un fake en tests de
@@ -434,8 +436,61 @@ class PedidoService implements IPedidoService {
     };
   }
 
-  // Obtener todos los pedidos (últimos 7 días por defecto - optimizado backend)
-  // Para traer TODOS los pedidos históricos, usar getAllPedidosHistoricos()
+  /// Una página de pedidos filtrada por el servidor, los más recientes
+  /// primero (`GET /api/pedidos/consultas/pagina`).
+  ///
+  /// [vista]: activo, pagado, cancelado, cortesia o interno (null = todos).
+  /// Con un backend sin ese endpoint devuelve todos los de [getAllPedidos]
+  /// con `esPaginado: false` y la pantalla filtra como antes.
+  Future<PaginaServidor<Pedido>> obtenerPedidosPagina({
+    required int page,
+    required int size,
+    String? vista,
+    String? texto,
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/api/pedidos/consultas/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {'vista': vista, 'q': texto}),
+      ),
+      Pedido.fromJson,
+      contextoError: 'Error al obtener pedidos',
+      timeout: const Duration(seconds: ApiConfig.requestTimeout),
+    );
+    return pagina ?? PaginaServidor.completa(await getAllPedidos());
+  }
+
+  /// Cantidad, monto e items de los pedidos pagados después de [desde] (la
+  /// apertura de la caja), calculados por el servidor. `null` si el backend
+  /// no tiene el endpoint: quien llama lo calcula con los pedidos que tenga.
+  Future<({int cantidad, double monto, int items})?> resumenPagadosDesde(
+      DateTime desde) async {
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/api/pedidos/consultas/resumen-pagados')
+                .replace(queryParameters: {'desde': desde.toIso8601String()}),
+            headers: await BaseApiService().getHeaders(),
+          )
+          .timeout(const Duration(seconds: ApiConfig.requestTimeout));
+      if (response.statusCode == 404 || response.statusCode == 403) return null;
+      if (response.statusCode != 200) {
+        throwBackendError(response.body, response.statusCode,
+            prefix: 'Error al obtener el resumen de la caja');
+      }
+      final data = json.decode(response.body) as Map<String, dynamic>;
+      return (
+        cantidad: (data['cantidad'] as num? ?? 0).toInt(),
+        monto: (data['monto'] as num? ?? 0).toDouble(),
+        items: (data['items'] as num? ?? 0).toInt(),
+      );
+    } catch (e) {
+      wrapOrThrow(e, context: 'Error al obtener el resumen de la caja');
+    }
+  }
+
+  // Obtener todos los pedidos. OJO: GET /api/pedidos/consultas sin page
+  // devuelve TODOS los pedidos de la historia (no "los últimos 7 días", como
+  // decía este comentario). Para listas, usar [obtenerPedidosPagina].
   Future<List<Pedido>> getAllPedidos() async {
     try {
       final headers = await _getHeaders();

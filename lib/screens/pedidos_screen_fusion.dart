@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/common/skeleton_list.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +7,7 @@ import '../models/cuadre_caja.dart';
 import '../models/inventario.dart';
 import '../models/movimiento_inventario.dart';
 import '../services/pedido_service.dart';
+import '../services/pagina_servidor.dart';
 import '../services/cuadre_caja_service.dart';
 import '../services/inventario_service.dart';
 import '../services/notification_service.dart';
@@ -18,6 +20,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/logger.dart';
+import '../utils/pagination_mixin.dart';
 
 class PedidosScreenFusion extends StatefulWidget {
   const PedidosScreenFusion({super.key});
@@ -27,7 +30,7 @@ class PedidosScreenFusion extends StatefulWidget {
 }
 
 class _PedidosScreenFusionState extends State<PedidosScreenFusion>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, PaginacionMixin<PedidosScreenFusion> {
   /// Total del pedido a mostrar.
   ///
   /// `pedido.total` ya viene NETO de descuento — se calcula así en
@@ -115,6 +118,41 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
   String? _error;
   CuadreCaja? _cajaActiva;
 
+  /// El servidor filtra y pagina (`/api/pedidos/consultas/pagina`). Antes
+  /// cada visita bajaba TODOS los pedidos de la historia. Sin ese endpoint
+  /// se vuelve a la lista completa y al filtro de [_aplicarFiltros].
+  bool _paginadoServidor = true;
+  int _total = 0;
+  Timer? _debounceBusqueda;
+
+  /// Resumen de la caja calculado por el servidor (pagados desde la
+  /// apertura); null con un backend viejo, y se suma [_pedidosPorPeriodoCaja].
+  ({int cantidad, double monto, int items})? _resumenCaja;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarPagina();
+  }
+
+  /// La pestaña elegida, como la entiende el servidor.
+  String? get _vistaServidor {
+    if (_tipoFiltro == TipoPedido.cortesia) return 'cortesia';
+    if (_tipoFiltro == TipoPedido.interno) return 'interno';
+    switch (_estadoFiltro) {
+      case EstadoPedido.activo:
+        return 'activo';
+      case EstadoPedido.pagado:
+        return 'pagado';
+      case EstadoPedido.cancelado:
+        return 'cancelado';
+      default:
+        return null;
+    }
+  }
+
   // Filtros
   TipoPedido? _tipoFiltro;
   EstadoPedido? _estadoFiltro;
@@ -148,6 +186,7 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _scrollController.dispose();
+    _debounceBusqueda?.cancel();
     _busquedaController.dispose();
     super.dispose();
   }
@@ -185,41 +224,52 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
     });
 
     try {
-      // Cargar pedidos y caja activa en paralelo
-      final futures = await Future.wait([
-        _pedidoService.getAllPedidos(),
+      // La caja activa y la página, en paralelo.
+      final resultados = await Future.wait<Object?>([
         _cuadreCajaService.getCajaActiva(),
-      ]);
+        _pedidoService.obtenerPedidosPagina(
+          page: paginaActual,
+          size: itemsPorPagina,
+          vista: _vistaServidor,
+          texto: _busquedaController.text,
+        ),
+      ], eagerError: true);
+      final cajaActiva = resultados[0] as CuadreCaja?;
+      final pagina = resultados[1] as PaginaServidor<Pedido>;
+      // Sin caja activa, el resumen es de los pagados de hoy, como antes.
+      final hoy = DateTime.now();
+      final desde = cajaActiva?.fechaApertura ?? DateTime(hoy.year, hoy.month, hoy.day);
 
-      final pedidos = futures[0] as List<Pedido>;
-      final cajaActiva = futures[1] as CuadreCaja?;
+      if (pagina.esPaginado) {
+        final resumen = await _pedidoService.resumenPagadosDesde(desde);
+        if (!mounted) return;
+        setState(() {
+          _paginadoServidor = true;
+          _cajaActiva = cajaActiva;
+          _resumenCaja = resumen;
+          _pedidos = pagina.items;
+          _pedidosFiltrados = pagina.items;
+          _total = pagina.total;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Backend sin /pagina: todos los pedidos, filtrados aquí como antes.
+      final pedidos = pagina.items;
 
       // Ordenar pedidos por fecha descendente (más recientes primero)
       pedidos.sort((a, b) => b.fecha.compareTo(a.fecha));
 
-      // Filtrar pedidos por período de caja (solo pedidos PAGADOS desde la apertura de caja)
-      List<Pedido> pedidosPorPeriodoCaja = [];
-      if (cajaActiva != null) {
-        pedidosPorPeriodoCaja = pedidos.where((pedido) {
-          // Solo incluir pedidos pagados que estén dentro del período de caja
-          // y excluir mesas que quedan pendientes (activas)
-          return pedido.estado == EstadoPedido.pagado &&
-              pedido.fecha.isAfter(cajaActiva.fechaApertura);
-        }).toList();
-
-                            } else {
-          
-        // Si no hay caja activa, mostrar solo pedidos pagados del día actual
-        final hoy = DateTime.now();
-        final inicioDelDia = DateTime(hoy.year, hoy.month, hoy.day);
-        pedidosPorPeriodoCaja = pedidos.where((pedido) {
-          return pedido.estado == EstadoPedido.pagado &&
-              pedido.fecha.isAfter(inicioDelDia);
-        }).toList();
-      }
+      // Solo pedidos PAGADOS desde la apertura de caja (o de hoy sin caja)
+      final pedidosPorPeriodoCaja = pedidos.where((pedido) {
+        return pedido.estado == EstadoPedido.pagado && pedido.fecha.isAfter(desde);
+      }).toList();
 
       if (!mounted) return;
       setState(() {
+        _paginadoServidor = false;
+        _resumenCaja = null;
         _pedidos = pedidos;
         _cajaActiva = cajaActiva;
         _pedidosPorPeriodoCaja = pedidosPorPeriodoCaja;
@@ -232,6 +282,34 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
         _error = errorMessage(e);
         _isLoading = false;
       });
+    }
+  }
+
+  /// Recarga solo la lista (cambio de página, pestaña o búsqueda), sin
+  /// volver a pedir la caja ni el resumen.
+  Future<void> _cargarPagina() async {
+    try {
+      final pagina = await _pedidoService.obtenerPedidosPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        vista: _vistaServidor,
+        texto: _busquedaController.text,
+      );
+      if (!mounted) return;
+      if (!pagina.esPaginado) {
+        // El backend cambió entre dos pedidos: volver al camino completo.
+        await _cargarPedidos();
+        return;
+      }
+      setState(() {
+        _pedidos = pagina.items;
+        _pedidosFiltrados = pagina.items;
+        _total = pagina.total;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = errorMessage(e));
     }
   }
 
@@ -362,21 +440,25 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
   void _aplicarFiltros() {
     if (!mounted) return;
+    if (_paginadoServidor) {
+      // Pestaña o búsqueda nuevas: primera página, con una pausa corta para
+      // no pedir una por tecla.
+      _debounceBusqueda?.cancel();
+      _debounceBusqueda = Timer(const Duration(milliseconds: 400), () {
+        if (!mounted) return;
+        if (paginaActual != 0) {
+          resetPagina(); // recarga por onCambioPagina
+        } else {
+          _cargarPagina();
+        }
+      });
+      return;
+    }
 
       
       
       
       
-      
-    
-    // 🔍 DEBUG: Analizar estados de los pedidos
-    final analisisEstados = <String, int>{};
-    for (var p in _pedidos) {
-      final key = 'Estado:${p.estado} | Pagado:${p.estaPagado} | PagadoPor:${p.pagadoPor != null && p.pagadoPor!.isNotEmpty}';
-      analisisEstados[key] = (analisisEstados[key] ?? 0) + 1;
-    }
-      
-    analisisEstados.forEach((k, v) => print('DEBUG Estado: $k -> $v pedidos'));
     
     List<Pedido> pedidosFiltrados = List.from(_pedidos);
 
@@ -476,10 +558,31 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
     setState(() {
       _pedidosFiltrados = pedidosFiltrados;
+      _total = pedidosFiltrados.length;
     });
   }
 
   Future<void> _mostrarDialogoEliminarPedidos() async {
+    if (_paginadoServidor) {
+      // Con paginación solo está la página que se ve: traer los activos y
+      // pagados más recientes para poder elegir entre ellos.
+      try {
+        final listas = await Future.wait([
+          _pedidoService.obtenerPedidosPagina(page: 0, size: 200, vista: 'activo'),
+          _pedidoService.obtenerPedidosPagina(page: 0, size: 200, vista: 'pagado'),
+        ]);
+        if (!mounted) return;
+        final porId = <String, Pedido>{
+          for (final p in _pedidos) p.id: p,
+          for (final l in listas)
+            for (final p in l.items) p.id: p,
+        };
+        _pedidos = porId.values.toList();
+      } catch (e) {
+        if (mounted) showErrorDialog(context, 'No se pudieron cargar los pedidos: ${errorMessage(e)}');
+        return;
+      }
+    }
     // ✅ CORREGIDO: Obtener pedidos de _pedidos (lista completa) en lugar de _pedidosFiltrados
     // para que siempre se muestren tanto activos como pagados, independientemente del filtro actual
     final pedidosActivos = _pedidos
@@ -1293,23 +1396,24 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
                             children: [
                               _buildStatItem(
                                 'Total',
-                                '${_pedidosPorPeriodoCaja.length}',
+                                '${_resumenCaja?.cantidad ?? _pedidosPorPeriodoCaja.length}',
                                 Icons.receipt_long,
                               ),
                               _buildStatItem(
                                 'Monto',
                                 formatCurrency(
-                                  _pedidosPorPeriodoCaja.fold<double>(
-                                    0,
-                                    (sum, pedido) =>
-                                        sum + _getTotalCorrecto(pedido),
-                                  ),
+                                  _resumenCaja?.monto ??
+                                      _pedidosPorPeriodoCaja.fold<double>(
+                                        0,
+                                        (sum, pedido) =>
+                                            sum + _getTotalCorrecto(pedido),
+                                      ),
                                 ),
                                 Icons.attach_money,
                               ),
                               _buildStatItem(
                                 'Items',
-                                '${_pedidosPorPeriodoCaja.fold<int>(0, (sum, pedido) => sum + pedido.items.length)}',
+                                '${_resumenCaja?.items ?? _pedidosPorPeriodoCaja.fold<int>(0, (sum, pedido) => sum + pedido.items.length)}',
                                 Icons.shopping_cart,
                               ),
                             ],
@@ -1353,14 +1457,21 @@ class _PedidosScreenFusionState extends State<PedidosScreenFusion>
 
                         // Lista de pedidos compacta y scrollable
                         Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: _pedidosFiltrados.length,
-                            itemBuilder: (context, index) {
-                              return _buildPedidoCard(_pedidosFiltrados[index]);
-                            },
-                          ),
+                          child: Builder(builder: (context) {
+                            // Con paginación del servidor ya llega solo la página.
+                            final visibles = _paginadoServidor
+                                ? _pedidosFiltrados
+                                : paginarLista(_pedidosFiltrados);
+                            return ListView.builder(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              itemCount: visibles.length,
+                              itemBuilder: (context, index) {
+                                return _buildPedidoCard(visibles[index]);
+                              },
+                            );
+                          }),
                         ),
+                        buildPaginacion(totalItems: _total),
                       ],
                     ),
             ),
