@@ -143,8 +143,8 @@ class _CarteraScreenState extends State<CarteraScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: resumen?.flujoPositivo == true
-                    ? AppTheme.success.withValues(alpha: 0.1)
-                    : AppTheme.error.withValues(alpha: 0.1),
+                    ? AppTheme.success.withOpacity(0.1)
+                    : AppTheme.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -232,7 +232,7 @@ class _CarteraScreenState extends State<CarteraScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -260,7 +260,7 @@ class _CarteraScreenState extends State<CarteraScreen> {
   Widget _buildAlertasCard() {
     return Card(
       elevation: 4,
-      color: AppTheme.error.withValues(alpha: 0.05),
+      color: AppTheme.error.withOpacity(0.05),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -377,7 +377,7 @@ class _CarteraScreenState extends State<CarteraScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(color: color.withOpacity(0.3)),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/common/gradient_action_button.dart';
 import 'package:flutter/gestures.dart';
 import '../models/cliente.dart';
 import '../services/cliente_service.dart';
@@ -7,7 +6,6 @@ import '../utils/submit_guard.dart';
 import '../services/colombia_location_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
-import '../utils/currency_utils.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/legal_texts.dart';
 import '../utils/snackbar_helper.dart';
@@ -83,11 +81,6 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
 
     if (_esEdicion) {
       _cargarDatosCliente();
-    }
-
-    // El desplegable muestra 'CC' por defecto: guardar ese mismo valor
-    if (_tipoIdentificacionController.text.isEmpty) {
-      _tipoIdentificacionController.text = 'CC';
     }
   }
 
@@ -178,7 +171,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
     // Comercial
     _condicionPago = c.condicionPago;
     _diasCreditoController.text = c.diasCredito.toString();
-    _cupoCreditoController.text = CurrencyUtils.formatForMilesInputAuto(c.cupoCredito);
+    _cupoCreditoController.text = c.cupoCredito.toString();
   }
 
   @override
@@ -295,7 +288,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             Text('Datos de Identificación', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              initialValue:
+              value:
                   _tipoPersonaController.text.isEmpty ||
                       _tipoPersonaController.text == 'Persona Natural'
                   ? 'natural'
@@ -327,7 +320,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             ),
             SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              initialValue: _tipoIdentificacionController.text.isEmpty
+              value: _tipoIdentificacionController.text.isEmpty
                   ? 'CC'
                   : _tipoIdentificacionController.text,
               decoration: InputDecoration(
@@ -604,7 +597,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                       size: 18,
                       color: AppTheme.primary,
                     ),
-                    hoverColor: AppTheme.primary.withValues(alpha: 0.3),
+                    hoverColor: AppTheme.primary.withOpacity(0.3),
                     onTap: () => onSelected(dep),
                   );
                 },
@@ -736,7 +729,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                       size: 18,
                       color: AppTheme.primary,
                     ),
-                    hoverColor: AppTheme.primary.withValues(alpha: 0.3),
+                    hoverColor: AppTheme.primary.withOpacity(0.3),
                     onTap: () => onSelected(mun),
                   );
                 },
@@ -761,7 +754,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
-                initialValue: _responsableIVA,
+                value: _responsableIVA,
                 decoration: InputDecoration(
                   labelText: 'Responsable de IVA',
                   border: OutlineInputBorder(),
@@ -776,7 +769,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             SizedBox(width: 16),
             Expanded(
               child: DropdownButtonFormField<String>(
-                initialValue: _calidadAgenteRetencion,
+                value: _calidadAgenteRetencion,
                 decoration: InputDecoration(
                   labelText: 'Agente Retenedor',
                   border: OutlineInputBorder(),
@@ -793,7 +786,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
         ),
         SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          initialValue: _regimenTributario,
+          value: _regimenTributario,
           decoration: InputDecoration(
             labelText: 'Régimen Tributario',
             border: OutlineInputBorder(),
@@ -827,7 +820,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             Text('Condiciones Comerciales', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          initialValue: _condicionPago,
+          value: _condicionPago,
           decoration: InputDecoration(
             labelText: 'Condición de Pago',
             border: OutlineInputBorder(),
@@ -863,7 +856,6 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
                   prefixText: '\$ ',
                 ),
                 keyboardType: TextInputType.number,
-                inputFormatters: [MilesInputFormatter(decimalDigits: 2)],
                 enabled: _condicionPago == 'credito',
               ),
             ),
@@ -916,7 +908,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
               title: RichText(
                 text: TextSpan(
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
                     fontSize: 12,
                   ),
                   children: [
@@ -950,16 +942,22 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
             flex: 2,
             child: ElevatedButton(
               onPressed: _isLoading ? null : () => runGuarded(_guardarCliente),
-              child: ContenidoCargando(
-                cargando: _isLoading,
-                child: Text(
-                  _esEdicion ? 'Actualizar Cliente' : 'Crear Cliente',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              child: _isLoading
+                  ? SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      _esEdicion ? 'Actualizar Cliente' : 'Crear Cliente',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -1016,7 +1014,7 @@ class _ClienteFormScreenState extends State<ClienteFormScreen> with SubmitGuard 
         regimenTributario: _regimenTributario,
         condicionPago: _condicionPago,
         diasCredito: int.tryParse(_diasCreditoController.text) ?? 0,
-        cupoCredito: CurrencyUtils.parseDecimal(_cupoCreditoController.text),
+        cupoCredito: double.tryParse(_cupoCreditoController.text) ?? 0,
         saldoActual: widget.cliente?.saldoActual ?? 0,
         estado: widget.cliente?.estado ?? 'activo',
         fechaCreacion: widget.cliente?.fechaCreacion ?? DateTime.now(),

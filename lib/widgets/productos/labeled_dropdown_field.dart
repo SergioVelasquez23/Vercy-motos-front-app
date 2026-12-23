@@ -28,11 +28,11 @@ class LabeledDropdownField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 12),
           ),
           const SizedBox(height: 4),
           DropdownButtonFormField<String>(
-            initialValue: value,
+            value: value,
             items: items.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
             onChanged: onChanged,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),

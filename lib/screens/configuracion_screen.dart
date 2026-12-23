@@ -63,7 +63,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen>
               color: Theme.of(context).scaffoldBackgroundColor,
               border: Border(
                 bottom: BorderSide(
-                  color: AppTheme.primary.withValues(alpha: 0.2),
+                  color: AppTheme.primary.withOpacity(0.2),
                   width: 1,
                 ),
               ),
@@ -109,7 +109,7 @@ class _AparienciaTab extends StatelessWidget {
         const SizedBox(height: AppTheme.spacingSmall),
         Text(
           'Elige cómo se ve la aplicación. El modo oscuro reduce la fatiga visual en ambientes con poca luz.',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
         ),
         const SizedBox(height: AppTheme.spacingLarge),
         _ThemeOption(
@@ -159,7 +159,7 @@ class _ThemeOption extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppTheme.spacingSmall),
       child: Material(
-        color: selected ? color.primary.withValues(alpha: 0.08) : color.surface,
+        color: selected ? color.primary.withOpacity(0.08) : color.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
@@ -169,13 +169,13 @@ class _ThemeOption extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
-                color: selected ? color.primary : color.onSurface.withValues(alpha: 0.12),
+                color: selected ? color.primary : color.onSurface.withOpacity(0.12),
                 width: selected ? 2 : 1,
               ),
             ),
             child: Row(
               children: [
-                Icon(icon, color: selected ? color.primary : color.onSurface.withValues(alpha: 0.6)),
+                Icon(icon, color: selected ? color.primary : color.onSurface.withOpacity(0.6)),
                 const SizedBox(width: AppTheme.spacingMedium),
                 Expanded(
                   child: Column(
@@ -194,7 +194,7 @@ class _ThemeOption extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           fontSize: 13,
-                          color: color.onSurface.withValues(alpha: 0.7),
+                          color: color.onSurface.withOpacity(0.7),
                         ),
                       ),
                     ],
@@ -488,7 +488,7 @@ class _NegocioTabState extends State<_NegocioTab> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.1),
+              color: AppTheme.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: AppTheme.primary, size: 20),
@@ -506,7 +506,7 @@ class _NegocioTabState extends State<_NegocioTab> {
                   const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(
                     fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
                   )),
                 ],
               ],
@@ -534,11 +534,11 @@ class _NegocioTabState extends State<_NegocioTab> {
           labelText: label,
           hintText: hint,
           hintStyle: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
             fontSize: 12,
           ),
           labelStyle: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontSize: 13,
           ),
           filled: true,
@@ -546,7 +546,7 @@ class _NegocioTabState extends State<_NegocioTab> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15)),
+            borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.15)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
@@ -574,9 +574,9 @@ class _NegocioTabState extends State<_NegocioTab> {
     margin: const EdgeInsets.only(bottom: 14),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
+      color: color.withOpacity(0.1),
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: color.withValues(alpha: 0.3)),
+      border: Border.all(color: color.withOpacity(0.3)),
     ),
     child: Row(
       children: [

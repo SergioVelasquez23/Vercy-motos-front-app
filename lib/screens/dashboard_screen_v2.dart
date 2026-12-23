@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import '../theme/app_theme.dart';
-import '../utils/motion.dart';
-import '../widgets/common/animaciones.dart';
 import '../services/reportes_service.dart';
 import '../services/pedido_service.dart';
 import '../models/dashboard_data.dart';
@@ -17,7 +15,6 @@ import '../widgets/dashboard/stats_cards_section.dart';
 import '../widgets/dashboard/legend_item.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/api_error.dart';
-import '../utils/format_utils.dart';
 
 class InfoCardItem {
   final String label;
@@ -570,7 +567,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
             children: [
               Text(
                 'Ingrese el nuevo objetivo de ventas:',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
               ),
               SizedBox(height: 16),
               TextField(
@@ -579,14 +576,14 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
                   labelText: 'Objetivo (\$)',
-                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                  labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   prefixText: '\$',
-                  prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                  prefixStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   border: OutlineInputBorder(
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: AppTheme.primary),
@@ -600,7 +597,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
               ),
             ),
             ElevatedButton(
@@ -735,7 +732,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
 
       if (exitoso) {
         if (mounted) {
-          showInfoSnackBar(context, 'Objetivo de $periodo actualizado a \$${formatNumberWithDots(nuevoObjetivo)}');
+          showInfoSnackBar(context, 'Objetivo de $periodo actualizado a \$${_formatNumber(nuevoObjetivo)}');
         }
 
         // IMPORTANTE: Recargar datos del dashboard para obtener los objetivos actualizados
@@ -824,14 +821,8 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         (userProvider.isAdmin ||
                             userProvider.isSuperAdmin ||
                             userProvider.isAsesor)
-                        // Fundido entre «cargando» y el contenido, en vez de un salto.
-                        ? AnimatedSwitcher(
-                            duration: Motion.o(context, Motion.media),
-                            switchInCurve: Motion.entrada,
-                            switchOutCurve: Motion.salida,
-                            child: _isLoading
+                        ? (_isLoading
                               ? Center(
-                                  key: const ValueKey('cargando'),
                                   child: Container(
                                     padding: EdgeInsets.all(40),
                                     decoration: BoxDecoration(
@@ -839,7 +830,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                       borderRadius: BorderRadius.circular(20),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppTheme.primary.withValues(alpha: 
+                                          color: AppTheme.primary.withOpacity(
                                             0.1,
                                           ),
                                           blurRadius: 30,
@@ -856,7 +847,6 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                   ),
                                 )
                               : RefreshIndicator(
-                                  key: const ValueKey('contenido'),
                                   onRefresh: _cargarDatos,
                                   color: AppTheme.primary,
                                   child: SingleChildScrollView(
@@ -870,11 +860,8 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                         if (userProvider.isAdmin ||
                                             userProvider.isSuperAdmin) ...[
                                           // Cards de estadísticas principales
-                                          AnimatedSwitcher(
-                                            duration: Motion.o(context, Motion.media),
-                                            child: _dashboardData == null
+                                          _dashboardData == null
                                               ? SizedBox(
-                                                  key: const ValueKey('cargando-resumen'),
                                                   height: 200,
                                                   child: Center(
                                                     child: Column(
@@ -887,36 +874,32 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                                         Text(
                                                           'Cargando estadísticas del dashboard...',
                                                           style: AppTheme.bodyMedium.copyWith(
-                                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                                           ),
                                                         ),
                                                       ],
                                                     ),
                                                   ),
                                                 )
-                                              : KeyedSubtree(
-                                                  key: const ValueKey('resumen'),
-                                                  child: _buildResumenSuperior(context),
-                                                ),
-                                          ),
+                                              : _buildResumenSuperior(context),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Ventas últimos 7 días (movido aquí abajo) ──
-                                          EntradaSuave(indice: 2, child: _buildVentasPorDiaChart(context)),
+                                          _buildVentasPorDiaChart(context),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Facturado por mes (Facturación Electrónica + POS) ──
-                                          EntradaSuave(indice: 3, child: _buildVentasPorMesChart(context)),
+                                          _buildVentasPorMesChart(context),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Top productos + top clientes ──
-                                          EntradaSuave(indice: 4, child: context.isMobile
+                                          context.isMobile
                                               ? Column(
                                                   children: [
                                                     _buildTopProductosChart(
@@ -952,13 +935,13 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                                           ),
                                                     ),
                                                   ],
-                                                )),
+                                                ),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
 
                                           // ── Vendedores del mes ──
-                                          EntradaSuave(indice: 5, child: _buildVendedoresDelMes(context)),
+                                          _buildVendedoresDelMes(context),
                                           SizedBox(
                                             height: AppTheme.spacingXLarge,
                                           ),
@@ -1039,12 +1022,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primaryLight.withValues(alpha: 0.5),
+          color: AppTheme.primaryLight.withOpacity(0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1057,10 +1040,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryLight.withValues(alpha: 0.08),
+              color: AppTheme.primaryLight.withOpacity(0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primaryLight.withValues(alpha: 0.15),
+                color: AppTheme.primaryLight.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -1074,7 +1057,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryLight.withValues(alpha: 0.4),
+                        color: AppTheme.primaryLight.withOpacity(0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1125,7 +1108,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                   (group, groupIndex, rod, rodIndex) {
                                 final isIngresos = rodIndex == 0;
                                 return BarTooltipItem(
-                                  '${isIngresos ? "Ingresos" : "Egresos"}\n\$${formatNumberWithDots(rod.toY)}',
+                                  '${isIngresos ? "Ingresos" : "Egresos"}\n\$${_formatCurrency(rod.toY)}',
                                   TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -1153,7 +1136,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                           color: Theme.of(context)
                                               .colorScheme
                                               .onSurface
-                                              .withValues(alpha: 0.7),
+                                              .withOpacity(0.7),
                                           fontSize: 10,
                                         ),
                                       ),
@@ -1179,7 +1162,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                         color: Theme.of(context)
                                             .colorScheme
                                             .onSurface
-                                            .withValues(alpha: 0.7),
+                                            .withOpacity(0.7),
                                         fontSize: 10,
                                       ),
                                     ),
@@ -1201,7 +1184,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                 intervalo > 0 ? intervalo : null,
                             getDrawingHorizontalLine: (value) {
                               return FlLine(
-                                color: Colors.grey.withValues(alpha: 0.18),
+                                color: Colors.grey.withOpacity(0.18),
                                 strokeWidth: 1,
                               );
                             },
@@ -1256,12 +1239,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.5),
+          color: AppTheme.primary.withOpacity(0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1274,10 +1257,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.08),
+              color: AppTheme.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -1291,7 +1274,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: 0.4),
+                        color: AppTheme.primary.withOpacity(0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1315,7 +1298,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     Text(
                       'PRODUCTOS MES ACTUAL',
                       style: TextStyle(
-                        color: AppTheme.primary.withValues(alpha: 0.7),
+                        color: AppTheme.primary.withOpacity(0.7),
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1361,7 +1344,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     child: Text(
                       'No hay datos de productos',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -1385,7 +1368,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               child: Text(
                                 producto['nombre'] ?? 'Producto',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                   fontSize: 10,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -1418,10 +1401,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(color: AppTheme.metal.withValues(alpha: 0.5), width: 1.2),
+        border: Border.all(color: AppTheme.metal.withOpacity(0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1437,10 +1420,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               vertical: AppTheme.spacingSmall,
             ),
             decoration: BoxDecoration(
-              color: AppTheme.metal.withValues(alpha: 0.08),
+              color: AppTheme.metal.withOpacity(0.08),
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
-                color: AppTheme.metal.withValues(alpha: 0.15),
+                color: AppTheme.metal.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -1449,11 +1432,11 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.metal.withValues(alpha: 0.15),
+                    color: AppTheme.metal.withOpacity(0.15),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.metal.withValues(alpha: 0.3),
+                        color: AppTheme.metal.withOpacity(0.3),
                         blurRadius: 8,
                         spreadRadius: 0,
                       ),
@@ -1478,7 +1461,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                       Text(
                         'MES ACTUAL (SIN CONSUMIDOR FINAL)',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           fontSize: 11,
                         ),
                       ),
@@ -1524,7 +1507,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     child: Text(
                       'No hay datos de clientes',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -1573,10 +1556,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), width: 1.2),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1589,10 +1572,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.08),
+              color: AppTheme.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -1606,7 +1589,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: 0.4),
+                        color: AppTheme.primary.withOpacity(0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1644,7 +1627,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         drawVerticalLine: false,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
-                            color: Colors.grey.withValues(alpha: 0.3),
+                            color: Colors.grey.withOpacity(0.3),
                             strokeWidth: 1,
                           );
                         },
@@ -1670,13 +1653,13 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                     Text(
                                       dia,
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                     Text(
-                                      '\$${formatNumberWithDots(ventas)}',
+                                      '\$${_formatCurrency(ventas)}',
                                       style: TextStyle(
                                         color: AppTheme.primary,
                                         fontSize: 8,
@@ -1696,9 +1679,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             reservedSize: 60,
                             getTitlesWidget: (value, meta) {
                               return Text(
-                                '\$${formatNumberWithDots(value)}',
+                                '\$${_formatCurrency(value)}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                   fontSize: 8,
                                 ),
                               );
@@ -1750,10 +1733,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), width: 1.2),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -1766,10 +1749,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.08),
+              color: AppTheme.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -1783,7 +1766,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: 0.4),
+                        color: AppTheme.primary.withOpacity(0.4),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
@@ -1821,7 +1804,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         drawVerticalLine: false,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
-                            color: Colors.grey.withValues(alpha: 0.3),
+                            color: Colors.grey.withOpacity(0.3),
                             strokeWidth: 1,
                           );
                         },
@@ -1847,13 +1830,13 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                                     Text(
                                       mes,
                                       style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                     Text(
-                                      '\$${formatNumberWithDots(ventas)}',
+                                      '\$${_formatCurrency(ventas)}',
                                       style: TextStyle(
                                         color: AppTheme.primary,
                                         fontSize: 8,
@@ -1873,9 +1856,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             reservedSize: 60,
                             getTitlesWidget: (value, meta) {
                               return Text(
-                                '\$${formatNumberWithDots(value)}',
+                                '\$${_formatCurrency(value)}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                   fontSize: 8,
                                 ),
                               );
@@ -1927,9 +1910,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Facturado Hoy',
           value:
-              '\$${formatNumberWithDots(_obtenerTotalCorregido('hoy', _dashboardData!.ventasHoy.total))}',
+              '\$${_formatNumber(_obtenerTotalCorregido('hoy', _dashboardData!.ventasHoy.total))}',
           objective:
-              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('hoy'))}',
+              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('hoy'))}',
           percentage: (_obtenerTotalCorregido(
                       'hoy', _dashboardData!.ventasHoy.total) /
                   _obtenerObjetivoActual('hoy') *
@@ -1941,9 +1924,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Últimos 7 días',
           value:
-              '\$${formatNumberWithDots(_obtenerTotalCorregido('semana', _dashboardData!.ventas7Dias.total))}',
+              '\$${_formatNumber(_obtenerTotalCorregido('semana', _dashboardData!.ventas7Dias.total))}',
           objective:
-              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('semana'))}',
+              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('semana'))}',
           percentage: (_obtenerTotalCorregido(
                       'semana', _dashboardData!.ventas7Dias.total) /
                   _obtenerObjetivoActual('semana') *
@@ -1955,9 +1938,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Últimos 30 días',
           value:
-              '\$${formatNumberWithDots(_obtenerTotalCorregido('mes', _dashboardData!.ventas30Dias.total))}',
+              '\$${_formatNumber(_obtenerTotalCorregido('mes', _dashboardData!.ventas30Dias.total))}',
           objective:
-              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('mes'))}',
+              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('mes'))}',
           percentage: (_obtenerTotalCorregido(
                       'mes', _dashboardData!.ventas30Dias.total) /
                   _obtenerObjetivoActual('mes') *
@@ -1969,9 +1952,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         StatCardData(
           title: 'Año actual',
           value:
-              '\$${formatNumberWithDots(_obtenerTotalCorregido('año', _dashboardData!.ventasAnio.total))}',
+              '\$${_formatNumber(_obtenerTotalCorregido('año', _dashboardData!.ventasAnio.total))}',
           objective:
-              'Objetivo: \$${formatNumberWithDots(_obtenerObjetivoActual('año'))}',
+              'Objetivo: \$${_formatNumber(_obtenerObjetivoActual('año'))}',
           percentage: (_obtenerTotalCorregido(
                       'año', _dashboardData!.ventasAnio.total) /
                   _obtenerObjetivoActual('año') *
@@ -2047,12 +2030,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.5),
+          color: AppTheme.primary.withOpacity(0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -2064,10 +2047,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.08),
+              color: AppTheme.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -2103,7 +2086,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: _buildKpiTile(
                   icon: Icons.shopping_cart_checkout,
                   label: 'Ticket promedio',
-                  primary: '\$${formatNumberWithDots(aovHoy)}',
+                  primary: '\$${_formatNumber(aovHoy)}',
                   secondary: 'Hoy',
                   color: AppTheme.primary,
                 ),
@@ -2127,7 +2110,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: _buildKpiTile(
                   icon: Icons.trending_up,
                   label: 'AOV mensual',
-                  primary: '\$${formatNumberWithDots(aovMes)}',
+                  primary: '\$${_formatNumber(aovMes)}',
                   secondary: '30 días',
                   color: AppTheme.primary,
                 ),
@@ -2205,7 +2188,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               child: Text(
                 'Sin productos top en stock bajo',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   fontSize: 12,
                 ),
               ),
@@ -2233,9 +2216,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     return Container(
       padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.06),
+        color: color.withOpacity(0.06),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
+        border: Border.all(color: color.withOpacity(0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2248,7 +2231,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
@@ -2293,9 +2276,9 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.secondary.withValues(alpha: 0.05),
+        color: AppTheme.secondary.withOpacity(0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.15)),
+        border: Border.all(color: AppTheme.secondary.withOpacity(0.15)),
       ),
       child: Row(
         children: [
@@ -2333,7 +2316,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
           Container(
             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: AppTheme.secondary.withValues(alpha: 0.1),
+              color: AppTheme.secondary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -2367,12 +2350,12 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.5),
+          color: AppTheme.primary.withOpacity(0.5),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -2388,10 +2371,10 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
               vertical: AppTheme.spacingSmall,
             ),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.08),
+              color: AppTheme.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 width: 0.5,
               ),
             ),
@@ -2401,11 +2384,11 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withValues(alpha: 0.15),
+                    color: AppTheme.primary.withOpacity(0.15),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: 0.3),
+                        color: AppTheme.primary.withOpacity(0.3),
                         blurRadius: 8,
                         spreadRadius: 0,
                       ),
@@ -2442,7 +2425,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                         Text(
                           'Cargando vendedores...',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                              ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                         ),
                       ],
                     ),
@@ -2470,7 +2453,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                             border: Border.all(
                               color: puesto <= 3
                                   ? AppTheme.primary
-                                  : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
+                                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
                               width: puesto <= 3 ? 2 : 1,
                             ),
                             boxShadow: AppTheme.cardShadow,
@@ -2518,7 +2501,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               ),
                               SizedBox(height: AppTheme.spacingSmall),
                               Text(
-                                '\$${formatNumberWithDots(vendedor['totalVentas'] ?? 0)}',
+                                '\$${_formatCurrency(vendedor['totalVentas'] ?? 0)}',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(
                                       color: AppTheme.primary,
@@ -2529,7 +2512,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
                               Text(
                                 '${vendedor['cantidadPedidos'] ?? 0} pedidos',
                                 style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                               ),
                             ],
                           ),
@@ -2566,6 +2549,56 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
       default:
         return Colors.blue;
     }
+  }
+
+  String _formatNumber(double number) {
+    return number.toInt().toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+  }
+
+  String _formatCurrency(double amount) {
+    // Para pesos colombianos, es mejor mostrar los números completos con separadores
+    if (amount >= 1000000000) {
+      // Mil millones o más: 1.234.567.890
+      return _formatFullNumber(amount);
+    } else if (amount >= 100000000) {
+      // Cien millones o más: 123.456.789
+      return _formatFullNumber(amount);
+    } else if (amount >= 1000000) {
+      // Un millón o más: 12.345.678
+      return _formatFullNumber(amount);
+    } else if (amount >= 100000) {
+      // Cien mil o más: 123.456
+      return _formatFullNumber(amount);
+    } else if (amount >= 1000) {
+      // Mil o más: 12.345
+      return _formatFullNumber(amount);
+    } else {
+      // Menos de mil: 999
+      return amount.toStringAsFixed(0);
+    }
+  }
+
+  String _formatFullNumber(double amount) {
+    // Convertir a entero para evitar decimales innecesarios
+    int intAmount = amount.round();
+    String numStr = intAmount.toString();
+
+    // Agregar puntos como separadores de miles
+    String result = '';
+    int counter = 0;
+
+    for (int i = numStr.length - 1; i >= 0; i--) {
+      if (counter > 0 && counter % 3 == 0) {
+        result = '.' + result;
+      }
+      result = numStr[i] + result;
+      counter++;
+    }
+
+    return result;
   }
 
   double _getMaxVentasDia() {
@@ -2666,7 +2699,7 @@ class _DashboardScreenV2State extends State<DashboardScreenV2>
 
   /// Estado vacío para gráficas sin datos.
   Widget _buildEmptyChartState(String message, IconData icon) {
-    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
+    final muted = Theme.of(context).colorScheme.onSurface.withOpacity(0.4);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

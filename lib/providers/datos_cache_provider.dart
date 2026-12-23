@@ -173,7 +173,7 @@ class DatosCacheProvider extends ChangeNotifier {
                  
         
     } catch (e) {
-      appLog('Caché: no se pudieron recargar productos y categorías', level: LogLevel.error, error: e);
+        
     }
   }
 
@@ -325,7 +325,7 @@ class DatosCacheProvider extends ChangeNotifier {
       _categorias = categorias;
       _ultimaCargaCategorias = DateTime.now(); // ✅ NUEVO: Actualizar timestamp
     } catch (e) {
-      appLog('Caché: no se pudieron cargar las categorías', level: LogLevel.warning, error: e);
+        
     } finally {
       _isLoadingCategorias = false;
       // ✅ MEJORADO: Solo notificar si no es silencioso
@@ -415,7 +415,6 @@ class DatosCacheProvider extends ChangeNotifier {
       _cargarCategorias(silent: true);
       _startPolling();
     } catch (e) {
-      appLog('Caché: no se pudieron cargar los productos', level: LogLevel.error, error: e);
     } finally {
       _isLoadingProductos = false;
       notifyListeners();

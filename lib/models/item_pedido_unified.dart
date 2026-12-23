@@ -18,10 +18,7 @@
 /// FECHA: Agosto 2025
 library;
 
-import '../utils/json_parse.dart';
-import 'linea_venta.dart';
-
-class ItemPedidoUnified implements LineaVenta {
+class ItemPedidoUnified {
   // 🏷️ IDENTIFICACIÓN
   final String? id; // Opcional, generado por backend
 
@@ -44,10 +41,8 @@ class ItemPedidoUnified implements LineaVenta {
 
   // 💰 IMPUESTOS Y DESCUENTOS POR ÍTEM
   final double porcentajeImpuesto; // % IVA del ítem (0, 5, 19...)
-  @override
   final double valorImpuesto; // Valor calculado del IVA
   final double porcentajeDescuento; // % descuento del ítem
-  @override
   final double valorDescuento; // Valor calculado del descuento
 
   // 🏗️ CONSTRUCTOR PRINCIPAL
@@ -94,7 +89,6 @@ class ItemPedidoUnified implements LineaVenta {
   // 🧮 CÁLCULOS AUTOMÁTICOS
   /// Subtotal calculado automáticamente
   /// No se almacena - siempre se calcula en tiempo real
-  @override
   double get subtotal => precioUnitario * cantidad;
 
   // 🔄 MÉTODOS DE COPIA INMUTABLE
@@ -162,17 +156,17 @@ class ItemPedidoUnified implements LineaVenta {
     double precio = 0.0;
     if (json.containsKey('precioUnitario')) {
       final precioValue = json['precioUnitario'];
-      precio = jsonDouble(precioValue);
+      precio = _parseToDouble(precioValue);
     } else if (json.containsKey('precio')) {
       final precioValue = json['precio'];
-      precio = jsonDouble(precioValue);
+      precio = _parseToDouble(precioValue);
     }
 
     // Manejar múltiples formatos de cantidad
     int cantidad = 1;
     if (json.containsKey('cantidad')) {
       final cantidadValue = json['cantidad'];
-      cantidad = jsonCantidad(cantidadValue);
+      cantidad = _parseToInt(cantidadValue);
     }
 
     // Parsear fecha si está presente
@@ -207,6 +201,40 @@ class ItemPedidoUnified implements LineaVenta {
           (json['porcentajeDescuento'] as num?)?.toDouble() ?? 0.0,
       valorDescuento: (json['valorDescuento'] as num?)?.toDouble() ?? 0.0,
     );
+  }
+
+  // Utilitario para convertir diferentes tipos a double
+  static double _parseToDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) {
+      try {
+        return double.parse(value);
+      } catch (_) {
+        return 0.0;
+      }
+    }
+    return 0.0;
+  }
+
+  // Utilitario para convertir diferentes tipos a int
+  static int _parseToInt(dynamic value) {
+    if (value == null) return 1;
+    if (value is int) return value;
+    if (value is double) return value.round();
+    if (value is String) {
+      try {
+        return int.parse(value);
+      } catch (_) {
+        try {
+          return double.parse(value).round();
+        } catch (_) {
+          return 1;
+        }
+      }
+    }
+    return 1;
   }
 
   // 🔄 CONVERSIÓN A MAPA PARA BASE DE DATOS

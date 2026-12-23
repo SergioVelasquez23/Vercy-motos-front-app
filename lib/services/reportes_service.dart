@@ -432,6 +432,12 @@ class ReportesService {
   }
 
   // Método temporal para guardar objetivos localmente
-  // Todavía no guarda nada: en una implementación real usaría SharedPreferences o similar.
-  Future<void> _guardarObjetivoLocal(String periodo, double objetivo) async {}
+  Future<void> _guardarObjetivoLocal(String periodo, double objetivo) async {
+    try {
+      // En una implementación real, usarías SharedPreferences o similar
+               // Por ahora solo mostramos el mensaje
+    } catch (e) {
+        
+    }
+  }
 }

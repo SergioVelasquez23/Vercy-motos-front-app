@@ -348,7 +348,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
               color: Theme.of(context).colorScheme.surface,
               border: Border(
                 bottom: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
                 ),
               ),
             ),
@@ -475,7 +475,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                 producto,
                                 style: TextStyle(
                                   color: producto == 'Todos los productos'
-                                      ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                      ? Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
                                       : Theme.of(context).colorScheme.onSurface,
                                   fontSize: 12,
                                 ),
@@ -515,7 +515,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                 tipo,
                                 style: TextStyle(
                                   color: tipo == '-- Tipo --'
-                                      ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+                                      ? Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
                                       : Theme.of(context).colorScheme.onSurface,
                                   fontSize: 12,
                                 ),
@@ -545,13 +545,13 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                         decoration: InputDecoration(
                           hintText: 'Buscar...',
                           hintStyle: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                             fontSize: 12,
                           ),
                           prefixIcon: Icon(
                             Icons.search,
                             size: 18,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                           filled: true,
                           fillColor: Theme.of(context).colorScheme.surface,
@@ -625,10 +625,10 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                   height: 80,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primary.withValues(alpha: 0.2),
+                                    color: AppTheme.primary.withOpacity(0.2),
                                     border: Border(
                                       bottom: BorderSide(
-                                        color: Colors.grey.withValues(alpha: 0.5),
+                                        color: Colors.grey.withOpacity(0.5),
                                         width: 2,
                                       ),
                                     ),
@@ -771,10 +771,10 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                         decoration: BoxDecoration(
                                           color: index % 2 == 0
                                               ? Colors.transparent
-                                              : Colors.white.withValues(alpha: 0.02),
+                                              : Colors.white.withOpacity(0.02),
                                           border: Border(
                                             bottom: BorderSide(
-                                              color: Colors.grey.withValues(alpha: 
+                                              color: Colors.grey.withOpacity(
                                                 0.1,
                                               ),
                                             ),
@@ -895,12 +895,12 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                                   decoration: BoxDecoration(
                                                     color: esEntrada
                                                         ? Colors.green
-                                                              .withValues(alpha: 0.2)
+                                                              .withOpacity(0.2)
                                                         : esSalida
                                                         ? Colors.red
-                                                              .withValues(alpha: 0.2)
+                                                              .withOpacity(0.2)
                                                         : Colors.grey
-                                                              .withValues(alpha: 0.2),
+                                                              .withOpacity(0.2),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                           8,

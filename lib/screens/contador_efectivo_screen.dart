@@ -31,7 +31,7 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
   Color get bgDark => Theme.of(context).scaffoldBackgroundColor;
   Color get cardBg => Theme.of(context).colorScheme.surface;
   Color get textDark => Theme.of(context).colorScheme.onSurface;
-  Color get textLight => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+  Color get textLight => Theme.of(context).colorScheme.onSurface.withOpacity(0.5);
 
   // Lista de denominaciones
   List<DenominacionEfectivo> _denominaciones = [];
@@ -351,7 +351,7 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
                 Container(
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.1),
+                    color: Colors.grey.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -454,7 +454,7 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -466,9 +466,9 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
           Container(
             padding: EdgeInsets.symmetric(vertical: 12, horizontal: 20),
             decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.1),
+              color: primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: primary.withValues(alpha: 0.3)),
+              border: Border.all(color: primary.withOpacity(0.3)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -531,9 +531,9 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
         children: [
@@ -582,13 +582,13 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
                   height: 60,
                   decoration: BoxDecoration(
                     color: esBillete
-                        ? Colors.green.withValues(alpha: 0.1)
-                        : Colors.orange.withValues(alpha: 0.1),
+                        ? Colors.green.withOpacity(0.1)
+                        : Colors.orange.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: esBillete
-                          ? Colors.green.withValues(alpha: 0.3)
-                          : Colors.orange.withValues(alpha: 0.3),
+                          ? Colors.green.withOpacity(0.3)
+                          : Colors.orange.withOpacity(0.3),
                     ),
                   ),
                   child: Column(
@@ -693,7 +693,7 @@ class _ContadorEfectivoScreenState extends State<ContadorEfectivoScreen> {
         color: cardBg,
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
             blurRadius: 8,
             offset: Offset(0, -2),
           ),

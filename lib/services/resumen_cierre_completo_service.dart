@@ -1,4 +1,3 @@
-import '../utils/logger.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:http/http.dart' as http;
@@ -88,8 +87,9 @@ class ResumenCierreCompletoService {
               }
               return _integrarDatosCuadreCompleto(resumen, cuadreCompleto);
             }
-          } catch (e) {
-            appLog('Resumen de cierre: no se pudo integrar el cuadre completo', level: LogLevel.warning, error: e);
+          } catch (e, stackTrace) {
+              
+              
           }
 
           return resumen;
@@ -101,7 +101,7 @@ class ResumenCierreCompletoService {
       } else {
         throwBackendError(response.body, response.statusCode, prefix: 'Error al obtener resumen de cierre');
       }
-    } on TimeoutException {
+    } on TimeoutException catch (e) {
         
       throw Exception(
         'La solicitud tardó demasiado tiempo. Por favor, intenta nuevamente.',
