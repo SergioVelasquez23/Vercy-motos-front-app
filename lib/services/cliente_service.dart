@@ -27,6 +27,12 @@ class ClienteService {
   String get baseUrl => '${_config.currentBaseUrl}/api/clientes';
   static const _timeout = Duration(seconds: 30);
 
+  /// La lista completa son ~5 MB. En web, dejar de esperar no cancela la
+  /// descarga: el navegador y el servidor la terminan igual y la app tiraba la
+  /// respuesta ya bajada (el buscador quedaba vacío con un 200 en DevTools).
+  /// Esperar más no carga más al servidor.
+  static const _timeoutListaCompleta = Duration(seconds: 90);
+
   /// Lista completa en memoria, compartida por todas las instancias: seis
   /// pantallas (facturación, cotización, pedidos, reportes…) la pedían cada una
   /// al abrirse y son ~3000 clientes por viaje. Se invalida al crear, editar,
@@ -183,7 +189,7 @@ class ClienteService {
       final response = await http.get(
         Uri.parse(baseUrl),
         headers: await _headers,
-      ).timeout(_timeout);
+      ).timeout(_timeoutListaCompleta);
 
       if (response.statusCode == 200) {
           
