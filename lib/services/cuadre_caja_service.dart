@@ -5,6 +5,7 @@ import '../config/api_config.dart';
 import '../utils/api_error.dart';
 import '../utils/logger.dart';
 import 'base_api_service.dart';
+import 'pagina_servidor.dart';
 
 /// Interfaz minima usada por las pantallas que necesitan inyectar un fake en
 /// tests (ver abrir_caja_screen.dart / cerrar_caja_screen.dart) - necesaria
@@ -12,6 +13,9 @@ import 'base_api_service.dart';
 /// tanto no se puede `extends` desde una clase fake en otro archivo.
 abstract class ICuadreCajaService {
   Future<List<CuadreCaja>> getAllCuadres();
+  /// Solo las cajas abiertas (`GET /api/cuadres-caja/abiertas`): para saber
+  /// qué caja está abierta no hace falta bajar el historial completo.
+  Future<List<CuadreCaja>> getCajasAbiertas();
   Future<CuadreCaja> createCuadre({
     required String nombre,
     required String responsable,
@@ -90,6 +94,37 @@ class CuadreCajaService implements ICuadreCajaService {
     } catch (e) {
       wrapOrThrow(e, context: 'Error al obtener cuadres');
     }
+  }
+
+  /// Una página del historial de cajas (más recientes primero), filtrada por
+  /// el servidor. Con un backend sin `/pagina` devuelve todas con
+  /// `esPaginado: false` y la pantalla filtra como antes.
+  ///
+  /// [estado]: 'Abierta' o 'Cerrada'; [desde] y [hasta] van sobre la fecha
+  /// de apertura (incluidas).
+  Future<PaginaServidor<CuadreCaja>> obtenerCuadresPagina({
+    required int page,
+    required int size,
+    String? estado,
+    String? tipoCaja,
+    String? responsable,
+    DateTime? desde,
+    DateTime? hasta,
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse('$baseUrl/api/cuadres-caja/pagina').replace(
+        queryParameters: parametrosPagina(page, size, {
+          'estado': estado,
+          'tipoCaja': tipoCaja,
+          'responsable': responsable,
+          'desde': desde?.toIso8601String(),
+          'hasta': hasta?.toIso8601String(),
+        }),
+      ),
+      CuadreCaja.fromJson,
+      contextoError: 'Error al obtener cuadres',
+    );
+    return pagina ?? PaginaServidor.completa(await getAllCuadres());
   }
 
   // Obtener cuadre por ID
@@ -249,21 +284,13 @@ class CuadreCajaService implements ICuadreCajaService {
   // excepción en vez de devolver null — antes un simple error de conexión se
   // veía exactamente igual a "no hay caja abierta" y disparaba el mensaje
   // "Debe abrir caja" aunque la caja siguiera abierta.
+  //
+  // Antes, si /abiertas fallaba, se bajaba el historial completo de cajas
+  // como respaldo: con la red lenta eso tardaba todavía más y casi siempre
+  // fallaba igual. Ahora el error sube (no se convierte en null).
   Future<CuadreCaja?> getCajaActiva() async {
-    // Try the dedicated /abiertas endpoint first
-    try {
-      final cajasAbiertas = await getCajasAbiertas();
-      return cajasAbiertas.isNotEmpty ? cajasAbiertas.first : null;
-    } catch (_) {
-      // Este endpoint falló — probar el de respaldo antes de rendirse.
-    }
-
-    // Fallback: get all cuadres and filter client-side. Si esto también
-    // falla, se deja subir la excepción (no se convierte en null).
-    final todos = await getAllCuadres();
-    final abiertas = todos.where((c) => !c.cerrada).toList();
-    abiertas.sort((a, b) => b.fechaApertura.compareTo(a.fechaApertura));
-    return abiertas.isNotEmpty ? abiertas.first : null;
+    final cajasAbiertas = await getCajasAbiertas();
+    return cajasAbiertas.isNotEmpty ? cajasAbiertas.first : null;
   }
 
   // Obtener la caja abierta de un tipo especifico ('LOCAL' o 'ENVIOS').
@@ -272,21 +299,8 @@ class CuadreCajaService implements ICuadreCajaService {
   // ya no alcanza para saber a cual pertenece una operacion.
   Future<CuadreCaja?> getCajaActivaPorTipo(String tipoCaja) async {
     final tipoNormalizado = tipoCaja.trim().toUpperCase();
-    try {
-      final cajasAbiertas = await getCajasAbiertas();
-      return cajasAbiertas
-          .where((c) => c.tipoCaja == tipoNormalizado)
-          .firstOrNull;
-    } catch (_) {
-      // Este endpoint falló — probar el de respaldo antes de rendirse.
-    }
-
-    final todos = await getAllCuadres();
-    final abiertas = todos
-        .where((c) => !c.cerrada && c.tipoCaja == tipoNormalizado)
-        .toList();
-    abiertas.sort((a, b) => b.fechaApertura.compareTo(a.fechaApertura));
-    return abiertas.isNotEmpty ? abiertas.first : null;
+    final cajasAbiertas = await getCajasAbiertas();
+    return cajasAbiertas.where((c) => c.tipoCaja == tipoNormalizado).firstOrNull;
   }
 
   // Validar si hay una caja abierta (método de conveniencia)
