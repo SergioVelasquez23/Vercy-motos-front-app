@@ -99,13 +99,15 @@ class BaseApiService {
   // las consultas más pesadas del backend y se lanzan varias a la vez. Por eso:
   // - timeout de 30 s, igual que el resto de servicios (antes 10 s: con el
   //   servidor ocupado las cifras se cortaban y la pantalla quedaba vacía);
-  // - un reintento si falló la red o venció el tiempo (un GET se puede
-  //   repetir sin efectos). Una respuesta HTTP de error no se reintenta.
+  // - sin reintento automático: en web, cortar la espera no cancela la
+  //   petición en el navegador ni en el servidor, así que reintentar lanzaba
+  //   otra consulta pesada encima de la que seguía corriendo (con Atlas frenado
+  //   eso duplicaba la carga). [intentos] queda para quien lo pida a propósito.
   Future<ApiResponse<T>> get<T>(
     String endpoint,
     T Function(dynamic)? fromJson, {
     Duration timeout = const Duration(seconds: 30),
-    int intentos = 2,
+    int intentos = 1,
   }) async {
     final url = buildUrl(endpoint);
     Object? ultimoError;
