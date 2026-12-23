@@ -4316,22 +4316,22 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
           '⚠️ Cliente no seleccionado del dropdown, buscando en API: "$clienteTexto"',
         );
         try {
-          final resultados = await _clienteService.buscarClientes(clienteTexto);
-          if (resultados.isNotEmpty) {
-            // Buscar coincidencia exacta primero
-            final exacto = resultados.where(
-              (c) =>
-                  c.nombreCompleto.toLowerCase() == clienteTexto.toLowerCase(),
-            );
-            clienteCapturado = exacto.isNotEmpty
-                ? exacto.first
-                : resultados.first;
+          // Una cédula escrita se busca exacta por documento (antes el primer
+          // resultado de "contiene" podía ser otro cliente, y si no aparecía
+          // la factura quedaba con la cédula como nombre).
+          clienteCapturado =
+              await _clienteService.resolverClienteEscrito(clienteTexto);
+          if (clienteCapturado != null) {
             appLog('✅ Cliente encontrado: ${clienteCapturado.nombreCompleto}');
-          } else {
-            appLog('❌ No se encontró cliente con ese nombre');
           }
         } catch (e) {
-          appLog('❌ Error buscando cliente: $e');
+          appLog('❌ Error buscando cliente: $e', level: LogLevel.warning);
+        }
+        if (clienteCapturado == null && mounted) {
+          showWarningSnackBar(
+            context,
+            'No se encontró un cliente registrado con «$clienteTexto»: la factura queda con ese texto como nombre y sin datos del cliente.',
+          );
         }
       }
 
@@ -4379,7 +4379,9 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
             fecha: fechaFacturaCapturada,
             tipo: TipoPedido.normal,
             mesa: 'FACTURACION',
-            cliente: clienteTexto,
+            // El nombre del cliente encontrado, no lo escrito (una cédula
+            // escrita salía como "Cliente: 1104700225" en el PDF).
+            cliente: clienteCapturado?.nombreCompleto ?? clienteTexto,
             mesero: nombreFacturador,
             items: itemsOriginales,
             total: total,
@@ -4517,10 +4519,8 @@ class _FacturacionScreenState extends State<FacturacionScreen> {
                 clienteTexto != 'CONSUMIDOR FINAL' &&
                 clienteTexto.isNotEmpty) {
               try {
-                final resultados = await _clienteService.buscarClientes(
-                  clienteTexto,
-                );
-                if (resultados.isNotEmpty) clienteCompleto = resultados.first;
+                clienteCompleto =
+                    await _clienteService.resolverClienteEscrito(clienteTexto);
               } catch (e) {
                 appLog('⚠️ Error buscando cliente para PDF: $e');
               }
