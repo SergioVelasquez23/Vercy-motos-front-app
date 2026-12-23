@@ -170,7 +170,9 @@ class ProductoService {
         timeoutPerAttempt: _getFastTimeoutForEnvironment(),
         shouldRetry: (error) {
           // Reintentar en timeouts y errores de red
-          return isNetworkError(error);
+          return error is TimeoutException ||
+              error.toString().contains('SocketException') ||
+              error.toString().contains('Connection');
         },
         onRetry: (attempt, delay) {
             
@@ -245,7 +247,9 @@ class ProductoService {
       operation: () => http.get(Uri.parse(url), headers: headers),
       timeoutPerAttempt: _getFastTimeoutForEnvironment(),
       shouldRetry: (error) {
-        return isNetworkError(error);
+        return error is TimeoutException ||
+            error.toString().contains('SocketException') ||
+            error.toString().contains('Connection');
       },
     );
 
@@ -335,7 +339,9 @@ class ProductoService {
         operation: () => http.get(Uri.parse(url), headers: headers),
         timeoutPerAttempt: _getFastTimeoutForEnvironment(),
         shouldRetry: (error) {
-          return isNetworkError(error);
+          return error is TimeoutException ||
+              error.toString().contains('SocketException') ||
+              error.toString().contains('Connection');
         },
         onRetry: (attempt, delay) {
           _logProducto(
@@ -630,7 +636,9 @@ class ProductoService {
         // parseo o un 4xx/5xx no cambia el resultado y solo suma tiempo de
         // espera antes de caer al respaldo de abajo.
         shouldRetry: (error) {
-          return isNetworkError(error);
+          return error is TimeoutException ||
+              error.toString().contains('SocketException') ||
+              error.toString().contains('Connection');
         },
       );
 
@@ -863,7 +871,7 @@ class ProductoService {
   // Carga masiva de productos desde Excel
   Future<Map<String, dynamic>> cargaMasivaProductos(
     List<int> excelBytes, {
-    required String tipo, // 'bodega', 'almacen' o 'ambos' (bodega y almacén a la vez)
+    required String tipo, // 'bodega' o 'almacen'
     // 'actualizar': si el producto ya existe, reemplaza inventario/precio/costo
     // con lo que traiga el Excel (comportamiento histórico).
     // 'sumar': si el producto ya existe, SUMA la cantidad del Excel al
@@ -878,11 +886,9 @@ class ProductoService {
       headers.remove('Content-Type');
 
       // Determinar el endpoint según el tipo
-      final endpoint = switch (tipo) {
-        'bodega' => '/carga-masiva',
-        'ambos' => '/carga-masiva-ambos',
-        _ => '/carga-masiva-almacen',
-      };
+      final endpoint = tipo == 'bodega'
+          ? '/carga-masiva'
+          : '/carga-masiva-almacen';
 
       final request = http.MultipartRequest(
         'POST',
@@ -909,16 +915,14 @@ class ProductoService {
         '📤 Enviando archivo Excel al backend para carga masiva ($tipo, modo=$modo)...',
       );
 
-      // Hasta 5 minutos: un Excel grande de «ambos» tarda en procesarse.
       final streamedResponse = await request.send().timeout(
-        const Duration(minutes: 5),
+        Duration(seconds: 180),
       );
-      final response = await http.Response.fromStream(streamedResponse)
-          .timeout(const Duration(minutes: 2));
+      final response = await http.Response.fromStream(streamedResponse);
 
       appLog('📥 Respuesta recibida: ${response.statusCode}');
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
 
         // Extraer datos según la estructura del backend
@@ -2447,7 +2451,7 @@ class ProductoService {
             producto.id,
           );
         } catch (e) {
-          appLog('Productos: no se pudieron cargar los ingredientes requeridos del combo', level: LogLevel.warning, error: e);
+            
         }
 
         // Cargar ingredientes opcionales
@@ -2456,7 +2460,7 @@ class ProductoService {
             producto.id,
           );
         } catch (e) {
-          appLog('Productos: no se pudieron cargar los ingredientes opcionales del combo', level: LogLevel.warning, error: e);
+            
         }
 
         // Crear una nueva instancia del producto con los ingredientes cargados

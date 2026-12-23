@@ -9,7 +9,6 @@ import 'package:path_provider/path_provider.dart';
 import 'pdf_download_helper.dart';
 import '../utils/logger.dart';
 import '../config/constants.dart';
-import '../utils/format_utils.dart';
 
 class PDFService {
   // Cache de fuentes para evitar cargas repetidas
@@ -713,13 +712,13 @@ class PDFService {
             _buildTableCell(codigo, font),
             _buildTableCell('$cantidad', font),
             _buildTableCell(nombre, font, align: pw.TextAlign.left),
-            _buildTableCell(formatNumberWithDots(precioUnit), font),
+            _buildTableCell(_formatearNumero(precioUnit), font),
             _buildTableCell('$porcentajeDescuento%', font),
-            _buildTableCell(formatNumberWithDots(valorDescuento), font),
+            _buildTableCell(_formatearNumero(valorDescuento), font),
             _buildTableCell('$porcentajeImpuesto%', font),
-            _buildTableCell(formatNumberWithDots(valorImpuesto), font),
-            _buildTableCell(formatNumberWithDots(totalItem), font),
-            _buildTableCell(formatNumberWithDots(totalItemConIva), font),
+            _buildTableCell(_formatearNumero(valorImpuesto), font),
+            _buildTableCell(_formatearNumero(totalItem), font),
+            _buildTableCell(_formatearNumero(totalItemConIva), font),
           ],
         ),
       );
@@ -802,7 +801,7 @@ class PDFService {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'PRODUCTOS: $cantidadProductos VENDEDOR: $vendedor TIPO: CONTADO TOTAL: ${formatNumberWithDots(total)}',
+                'PRODUCTOS: $cantidadProductos VENDEDOR: $vendedor TIPO: CONTADO TOTAL: ${_formatearNumero(total)}',
                 style: pw.TextStyle(font: fontBold, fontSize: 8),
               ),
               pw.SizedBox(height: 4),
@@ -878,7 +877,7 @@ class PDFService {
                       pw.Container(
                         padding: const pw.EdgeInsets.all(2),
                         child: pw.Text(
-                          formatNumberWithDots(baseIva),
+                          _formatearNumero(baseIva),
                           style: pw.TextStyle(font: font, fontSize: 8),
                           textAlign: pw.TextAlign.center,
                         ),
@@ -886,7 +885,7 @@ class PDFService {
                       pw.Container(
                         padding: const pw.EdgeInsets.all(2),
                         child: pw.Text(
-                          formatNumberWithDots(ivaCalculado),
+                          _formatearNumero(ivaCalculado),
                           style: pw.TextStyle(font: font, fontSize: 8),
                           textAlign: pw.TextAlign.center,
                         ),
@@ -894,7 +893,7 @@ class PDFService {
                       pw.Container(
                         padding: const pw.EdgeInsets.all(2),
                         child: pw.Text(
-                          formatNumberWithDots(baseIva),
+                          _formatearNumero(baseIva),
                           style: pw.TextStyle(font: font, fontSize: 8),
                           textAlign: pw.TextAlign.center,
                         ),
@@ -902,7 +901,7 @@ class PDFService {
                       pw.Container(
                         padding: const pw.EdgeInsets.all(2),
                         child: pw.Text(
-                          formatNumberWithDots(ivaCalculado),
+                          _formatearNumero(ivaCalculado),
                           style: pw.TextStyle(font: font, fontSize: 8),
                           textAlign: pw.TextAlign.center,
                         ),
@@ -915,7 +914,7 @@ class PDFService {
                 pw.Padding(
                   padding: const pw.EdgeInsets.only(top: 4),
                   child: pw.Text(
-                    'DCTO. GENERAL: -${formatCurrency(resumen['descuento'] ?? 0.0)}',
+                    'DCTO. GENERAL: -${_formatearMoneda(resumen['descuento'] ?? 0.0)}',
                     style: pw.TextStyle(font: fontBold, fontSize: 8),
                   ),
                 ),
@@ -969,7 +968,7 @@ class PDFService {
                             style: pw.TextStyle(font: font, fontSize: 7),
                           ),
                           pw.Text(
-                            formatNumberWithDots(monto),
+                            _formatearNumero(monto),
                             style: pw.TextStyle(font: font, fontSize: 7),
                           ),
                         ],
@@ -980,7 +979,7 @@ class PDFService {
                   pw.Container(
                     padding: const pw.EdgeInsets.all(2),
                     child: pw.Text(
-                      formatNumberWithDots(total),
+                      _formatearNumero(total),
                       style: pw.TextStyle(font: font, fontSize: 8),
                     ),
                   ),
@@ -997,7 +996,7 @@ class PDFService {
                 pw.Container(
                   padding: const pw.EdgeInsets.all(2),
                   child: pw.Text(
-                    formatNumberWithDots(total),
+                    _formatearNumero(total),
                     style: pw.TextStyle(font: fontBold, fontSize: 9),
                   ),
                 ),
@@ -1017,13 +1016,13 @@ class PDFService {
               children: [
                 _buildTotalRow(
                   'SUBTOTAL',
-                  formatCurrency(subtotal),
+                  _formatearMoneda(subtotal),
                   font,
                   fontBold,
                 ),
                 _buildTotalRow(
                   'IVA',
-                  formatCurrency(ivaCalculado),
+                  _formatearMoneda(ivaCalculado),
                   font,
                   fontBold,
                 ),
@@ -1031,28 +1030,28 @@ class PDFService {
                 if ((resumen['retencion'] ?? 0.0) > 0)
                   _buildTotalRow(
                     'RETENCIÓN (${(resumen['retencionPct'] ?? 0).toStringAsFixed(1)}%)',
-                    '-${formatCurrency(resumen['retencion'] ?? 0.0)}',
+                    '-${_formatearMoneda(resumen['retencion'] ?? 0.0)}',
                     font,
                     fontBold,
                   ),
                 if ((resumen['reteIVA'] ?? 0.0) > 0)
                   _buildTotalRow(
                     'RETEIVA (${(resumen['reteIVAPct'] ?? 0).toStringAsFixed(1)}%)',
-                    '-${formatCurrency(resumen['reteIVA'] ?? 0.0)}',
+                    '-${_formatearMoneda(resumen['reteIVA'] ?? 0.0)}',
                     font,
                     fontBold,
                   ),
                 if ((resumen['reteICA'] ?? 0.0) > 0)
                   _buildTotalRow(
                     'RETEICA (${(resumen['reteICAPct'] ?? 0).toStringAsFixed(1)}%)',
-                    '-${formatCurrency(resumen['reteICA'] ?? 0.0)}',
+                    '-${_formatearMoneda(resumen['reteICA'] ?? 0.0)}',
                     font,
                     fontBold,
                   ),
                 if ((resumen['aiu'] ?? 0.0) > 0)
                   _buildTotalRow(
                     'AIU (${(resumen['aiuPct'] ?? 0).toStringAsFixed(1)}%)',
-                    '+${formatCurrency(resumen['aiu'] ?? 0.0)}',
+                    '+${_formatearMoneda(resumen['aiu'] ?? 0.0)}',
                     font,
                     fontBold,
                   ),
@@ -1067,7 +1066,7 @@ class PDFService {
                         style: pw.TextStyle(font: fontBold, fontSize: 10),
                       ),
                       pw.Text(
-                        formatCurrency(total),
+                        _formatearMoneda(total),
                         style: pw.TextStyle(font: fontBold, fontSize: 10),
                       ),
                     ],
@@ -1097,6 +1096,25 @@ class PDFService {
         ],
       ),
     );
+  }
+
+  String _formatearNumero(dynamic numero) {
+    if (numero == null) return '0';
+    final valor = numero is double
+        ? numero
+        : (numero is int
+              ? numero.toDouble()
+              : double.tryParse(numero.toString()) ?? 0.0);
+    return valor
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+        );
+  }
+
+  String _formatearMoneda(dynamic numero) {
+    return '\$${_formatearNumero(numero)}';
   }
 
   String _numeroALetras(double numero) {
@@ -1330,7 +1348,7 @@ class PDFService {
             pw.Expanded(
               flex: 1,
               child: pw.Text(
-                formatCurrency(subtotal),
+                _formatearMoneda(subtotal),
                 style: pw.TextStyle(font: font, fontSize: 10),
                 textAlign: pw.TextAlign.right,
               ),
@@ -1360,7 +1378,7 @@ class PDFService {
             children: [
               pw.Text('Base:', style: pw.TextStyle(font: font, fontSize: 10)),
               pw.Text(
-                formatCurrency(base),
+                _formatearMoneda(base),
                 style: pw.TextStyle(font: font, fontSize: 10),
               ),
             ],
@@ -1373,7 +1391,7 @@ class PDFService {
                 style: pw.TextStyle(font: font, fontSize: 10),
               ),
               pw.Text(
-                formatCurrency(impuestos),
+                _formatearMoneda(impuestos),
                 style: pw.TextStyle(font: font, fontSize: 10),
               ),
             ],
@@ -1388,7 +1406,7 @@ class PDFService {
                 style: pw.TextStyle(font: font, fontSize: 10),
               ),
               pw.Text(
-                formatCurrency(propina),
+                _formatearMoneda(propina),
                 style: pw.TextStyle(font: font, fontSize: 10),
               ),
             ],
@@ -1406,7 +1424,7 @@ class PDFService {
               ),
             ),
             pw.Text(
-              formatCurrency(total),
+              _formatearMoneda(total),
               style: pw.TextStyle(
                 font: fontBold,
                 fontSize: 14,
@@ -1868,19 +1886,19 @@ class PDFService {
                           ),
                           _buildTotalRowInforme(
                             'Subtotal',
-                            formatCurrency(totalSubtotal),
+                            _formatearMoneda(totalSubtotal),
                             font,
                             fontBold,
                           ),
                           _buildTotalRowInforme(
                             'Descuentos',
-                            formatCurrency(totalDescuento),
+                            _formatearMoneda(totalDescuento),
                             font,
                             fontBold,
                           ),
                           _buildTotalRowInforme(
                             'Impuestos',
-                            formatCurrency(totalImpuesto),
+                            _formatearMoneda(totalImpuesto),
                             font,
                             fontBold,
                           ),
@@ -1910,7 +1928,7 @@ class PDFService {
                                   ),
                                 ),
                                 pw.Text(
-                                  formatCurrency(totalVentas),
+                                  _formatearMoneda(totalVentas),
                                   style: pw.TextStyle(
                                     font: fontBold,
                                     fontSize: 11,
@@ -1978,11 +1996,11 @@ class PDFService {
             _buildTableCell(nombreProducto, font, align: pw.TextAlign.left),
             _buildTableCell(codigoProducto, font),
             _buildTableCell('$cantidad', font),
-            _buildTableCell(formatNumberWithDots(precioUnitario), font),
-            _buildTableCell(formatNumberWithDots(subtotal), font),
-            _buildTableCell(formatNumberWithDots(descuento), font),
-            _buildTableCell(formatNumberWithDots(impuesto), font),
-            _buildTableCell(formatNumberWithDots(total), font),
+            _buildTableCell(_formatearNumero(precioUnitario), font),
+            _buildTableCell(_formatearNumero(subtotal), font),
+            _buildTableCell(_formatearNumero(descuento), font),
+            _buildTableCell(_formatearNumero(impuesto), font),
+            _buildTableCell(_formatearNumero(total), font),
           ],
         ),
       );
@@ -2107,7 +2125,7 @@ class PDFService {
           _buildSeccionTitulo('VENTAS DEL PERIODO', fontBold),
           _buildFilaExplicada(
             'Ventas',
-            formatCurrency(ventasPeriodo),
+            _formatearMoneda(ventasPeriodo),
             'Suma de todas las ventas pagadas/completadas del periodo elegido.',
             font,
             fontBold,
@@ -2115,7 +2133,7 @@ class PDFService {
           _buildSeccionTitulo('METODO 1: COSTO POR VENTA (detalle de costos)', fontBold),
           _buildFilaExplicada(
             'Costo de Mercancia Vendida (COGS)',
-            formatCurrency(metodoPorVenta['costoMercanciaVendida']),
+            _formatearMoneda(metodoPorVenta['costoMercanciaVendida']),
             'Suma de (cantidad x costo) de cada producto vendido en el periodo. '
             'Usa el costo guardado al momento de cada venta; si una venta es '
             'anterior a que el sistema empezara a guardarlo, se estima con el '
@@ -2125,7 +2143,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Utilidad Bruta Real',
-            formatCurrency(metodoPorVenta['utilidadBruta']),
+            _formatearMoneda(metodoPorVenta['utilidadBruta']),
             'Ventas menos Costo de Mercancia Vendida. Es la ganancia real antes '
             'de gastos operativos (arriendo, salarios, servicios, etc.).',
             font,
@@ -2158,7 +2176,7 @@ class PDFService {
           _buildSeccionTitulo('METODO 2: COSTO POR INVENTARIO (formula contable)', fontBold),
           _buildFilaExplicada(
             'Inventario Inicial',
-            tieneInventarioInicial ? formatCurrency(inventarioInicial) : 'No informado',
+            tieneInventarioInicial ? _formatearMoneda(inventarioInicial) : 'No informado',
             'Valor a costo de la mercancia que habia en existencia al inicio del '
             'periodo. Se informa manualmente porque el sistema no guarda un '
             'historico de inventario por fecha.',
@@ -2167,7 +2185,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Compras del Periodo (sin IVA)',
-            formatCurrency(metodoPorInventario['comprasSinIva']),
+            _formatearMoneda(metodoPorInventario['comprasSinIva']),
             'Total de compras a proveedores en el periodo, sin incluir el IVA '
             '(usado en la formula de costeo).',
             font,
@@ -2175,7 +2193,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Compras del Periodo (con IVA)',
-            formatCurrency(metodoPorInventario['comprasConIva']),
+            _formatearMoneda(metodoPorInventario['comprasConIva']),
             'Total de compras a proveedores en el periodo, incluyendo el IVA '
             '(lo que realmente se pago).',
             font,
@@ -2183,7 +2201,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Inventario Final',
-            formatCurrency(metodoPorInventario['inventarioFinalCalculado']),
+            _formatearMoneda(metodoPorInventario['inventarioFinalCalculado']),
             'Valor a costo de la mercancia en existencia hoy (cantidad x costo '
             'de cada producto activo). Solo es exacto si el fin del periodo es hoy.',
             font,
@@ -2191,7 +2209,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Costo de Mercancia Vendida',
-            tieneInventarioInicial ? formatCurrency(metodoPorInventario['costoMercanciaVendida']) : 'N/D',
+            tieneInventarioInicial ? _formatearMoneda(metodoPorInventario['costoMercanciaVendida']) : 'N/D',
             'Formula contable clasica: Inventario Inicial + Compras (sin IVA) − '
             'Inventario Final.',
             font,
@@ -2199,7 +2217,7 @@ class PDFService {
           ),
           _buildFilaExplicada(
             'Utilidad Bruta (por inventario)',
-            tieneInventarioInicial ? formatCurrency(metodoPorInventario['utilidadBruta']) : 'N/D',
+            tieneInventarioInicial ? _formatearMoneda(metodoPorInventario['utilidadBruta']) : 'N/D',
             'Ventas menos el Costo de Mercancia Vendida calculado por este '
             'metodo. Sirve para comparar/validar contra el Metodo 1.',
             font,
@@ -2211,7 +2229,7 @@ class PDFService {
             padding: const pw.EdgeInsets.all(8),
             child: pw.Column(
               children: [
-                _buildTotalRowInforme('Gastos Operativos', formatCurrency(gastosOperativos), font, fontBold),
+                _buildTotalRowInforme('Gastos Operativos', _formatearMoneda(gastosOperativos), font, fontBold),
                 pw.SizedBox(height: 4),
                 pw.Container(
                   decoration: const pw.BoxDecoration(
@@ -2223,7 +2241,7 @@ class PDFService {
                     children: [
                       pw.Text('UTILIDAD NETA', style: pw.TextStyle(font: fontBold, fontSize: 11)),
                       pw.Text(
-                        '${formatCurrency(utilidadNeta)}  (${margenNetoPorcentaje.toStringAsFixed(1)}%)',
+                        '${_formatearMoneda(utilidadNeta)}  (${margenNetoPorcentaje.toStringAsFixed(1)}%)',
                         style: pw.TextStyle(font: fontBold, fontSize: 11),
                       ),
                     ],
@@ -2337,10 +2355,10 @@ class PDFService {
               fontBold),
           _buildTablaRanking(porUtilidad, 'productoNombre', ['Cantidad', 'Ventas', 'Costo', 'Utilidad', 'Margen %'],
               (item) => [
-                    formatNumberWithDots(item['cantidadVendida']),
-                    formatCurrency(item['ventas']),
-                    formatCurrency(item['costo']),
-                    formatCurrency(item['utilidad']),
+                    _formatearNumero(item['cantidadVendida']),
+                    _formatearMoneda(item['ventas']),
+                    _formatearMoneda(item['costo']),
+                    _formatearMoneda(item['utilidad']),
                     '${((item['margenPorcentaje'] ?? 0.0) as num).toStringAsFixed(1)}%',
                   ],
               font, fontBold),
@@ -2348,9 +2366,9 @@ class PDFService {
           _buildSeccionTitulo('PRODUCTOS MAS VENDIDOS (revisar margen bajo)', fontBold),
           _buildTablaRanking(porCantidad, 'productoNombre', ['Cantidad', 'Ventas', 'Utilidad', 'Margen %'],
               (item) => [
-                    formatNumberWithDots(item['cantidadVendida']),
-                    formatCurrency(item['ventas']),
-                    formatCurrency(item['utilidad']),
+                    _formatearNumero(item['cantidadVendida']),
+                    _formatearMoneda(item['ventas']),
+                    _formatearMoneda(item['utilidad']),
                     '${((item['margenPorcentaje'] ?? 0.0) as num).toStringAsFixed(1)}%',
                   ],
               font, fontBold),
@@ -2361,9 +2379,9 @@ class PDFService {
               fontBold),
           _buildTablaRanking(clientesPorUtilidad, 'cliente', ['Pedidos', 'Ventas', 'Utilidad', 'Margen %'],
               (item) => [
-                    formatNumberWithDots(item['numeroPedidos']),
-                    formatCurrency(item['ventas']),
-                    formatCurrency(item['utilidad']),
+                    _formatearNumero(item['numeroPedidos']),
+                    _formatearMoneda(item['ventas']),
+                    _formatearMoneda(item['utilidad']),
                     '${((item['margenPorcentaje'] ?? 0.0) as num).toStringAsFixed(1)}%',
                   ],
               font, fontBold),
@@ -2486,26 +2504,26 @@ class PDFService {
               ),
               pw.TableRow(children: [
                 _buildTableCell('Ventas', font, align: pw.TextAlign.left),
-                _buildTableCell(formatCurrency(actual['ventasPeriodo']), font),
-                _buildTableCell(formatCurrency(anterior['ventasPeriodo']), font),
+                _buildTableCell(_formatearMoneda(actual['ventasPeriodo']), font),
+                _buildTableCell(_formatearMoneda(anterior['ventasPeriodo']), font),
                 _buildTableCell(variacionTexto(resumen['variacionVentasPorcentaje']), font),
               ]),
               pw.TableRow(children: [
                 _buildTableCell('Costo de Mercancia Vendida', font, align: pw.TextAlign.left),
-                _buildTableCell(formatCurrency(actual['costoMercanciaVendida']), font),
-                _buildTableCell(formatCurrency(anterior['costoMercanciaVendida']), font),
+                _buildTableCell(_formatearMoneda(actual['costoMercanciaVendida']), font),
+                _buildTableCell(_formatearMoneda(anterior['costoMercanciaVendida']), font),
                 _buildTableCell('-', font),
               ]),
               pw.TableRow(children: [
                 _buildTableCell('Utilidad Bruta', font, align: pw.TextAlign.left),
-                _buildTableCell(formatCurrency(actual['utilidadBruta']), font),
-                _buildTableCell(formatCurrency(anterior['utilidadBruta']), font),
+                _buildTableCell(_formatearMoneda(actual['utilidadBruta']), font),
+                _buildTableCell(_formatearMoneda(anterior['utilidadBruta']), font),
                 _buildTableCell(variacionTexto(resumen['variacionUtilidadBrutaPorcentaje']), font),
               ]),
               pw.TableRow(children: [
                 _buildTableCell('Utilidad Neta', font, align: pw.TextAlign.left),
-                _buildTableCell(formatCurrency(actual['utilidadNeta']), font),
-                _buildTableCell(formatCurrency(anterior['utilidadNeta']), font),
+                _buildTableCell(_formatearMoneda(actual['utilidadNeta']), font),
+                _buildTableCell(_formatearMoneda(anterior['utilidadNeta']), font),
                 _buildTableCell(variacionTexto(resumen['variacionUtilidadNetaPorcentaje']), font),
               ]),
               pw.TableRow(children: [

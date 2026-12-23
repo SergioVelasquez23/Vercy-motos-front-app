@@ -1,4 +1,3 @@
-import '../utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -78,7 +77,6 @@ class _AbrirCajaScreenState extends State<AbrirCajaScreen> with SubmitGuard {
         }
       });
     } catch (e) {
-      appLog('Abrir caja: no se pudo consultar qué cajas están abiertas', level: LogLevel.warning, error: e);
     } finally {
       setState(() {
         _isLoading = false;
@@ -135,8 +133,7 @@ class _AbrirCajaScreenState extends State<AbrirCajaScreen> with SubmitGuard {
     } catch (e) {
       String mensajeError = errorMessage(e);
 
-      // El backend responde 409 (conflicto) cuando ya hay una caja abierta del mismo tipo.
-      if (isConflictError(e)) {
+      if (e.toString().contains('Ya existe una caja')) {
         final nombreTipo = _tipoCajaSeleccionado == 'ENVIOS' ? 'Envíos' : 'Local';
         mensajeError =
             'Ya existe una caja $nombreTipo abierta. Debe cerrar esa caja antes de abrir otra del mismo tipo.';
@@ -310,14 +307,14 @@ class _TipoCajaButton extends StatelessWidget {
           border: Border.all(
             color: seleccionado
                 ? Colors.transparent
-                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
           ),
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              color: seleccionado ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             ),
             SizedBox(height: 4),
             Text(

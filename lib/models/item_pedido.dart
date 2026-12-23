@@ -15,7 +15,6 @@ library;
 
 // Import del modelo unificado base
 import 'item_pedido_unified.dart';
-import '../utils/json_parse.dart';
 
 /// ItemPedido - Versión unificada compatible
 ///
@@ -73,7 +72,7 @@ class ItemPedido extends ItemPedidoUnified {
       id: json['id']?.toString(),
       productoId: json['productoId']?.toString() ?? '',
       productoNombre: productoNombre,
-      cantidad: jsonCantidad(json['cantidad']),
+      cantidad: _parseToInt(json['cantidad']),
       precioUnitario: precio,
       notas: json['notas']?.toString(),
       ingredientesSeleccionados: json['ingredientesSeleccionados'] != null
@@ -127,9 +126,9 @@ class ItemPedido extends ItemPedidoUnified {
   /// Extrae precio de diferentes formatos JSON
   static double _extractPrice(Map<String, dynamic> json) {
     if (json.containsKey('precioUnitario')) {
-      return jsonDouble(json['precioUnitario']);
+      return _parseToDouble(json['precioUnitario']);
     } else if (json.containsKey('precio')) {
-      return jsonDouble(json['precio']);
+      return _parseToDouble(json['precio']);
     }
     return 0.0;
   }
@@ -158,6 +157,40 @@ class ItemPedido extends ItemPedidoUnified {
     }
 
     return null;
+  }
+
+  /// Convierte valor dinámico a double de forma segura
+  static double _parseToDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) {
+      try {
+        return double.parse(value);
+      } catch (_) {
+        return 0.0;
+      }
+    }
+    return 0.0;
+  }
+
+  /// Convierte valor dinámico a int de forma segura
+  static int _parseToInt(dynamic value) {
+    if (value == null) return 1;
+    if (value is int) return value;
+    if (value is double) return value.round();
+    if (value is String) {
+      try {
+        return int.parse(value);
+      } catch (_) {
+        try {
+          return double.parse(value).round();
+        } catch (_) {
+          return 1;
+        }
+      }
+    }
+    return 1;
   }
 
   // 🔍 MÉTODOS DE COMPATIBILIDAD CON VERSIÓN ANTERIOR

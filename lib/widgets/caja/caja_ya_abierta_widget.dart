@@ -22,9 +22,9 @@ class CajaYaAbiertaWidget extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppTheme.error.withValues(alpha: 0.15),
+            color: AppTheme.error.withOpacity(0.15),
             borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-            border: Border.all(color: AppTheme.error.withValues(alpha: 0.5)),
+            border: Border.all(color: AppTheme.error.withOpacity(0.5)),
           ),
           child: Padding(
             padding: EdgeInsets.all(16),
@@ -36,7 +36,7 @@ class CajaYaAbiertaWidget extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.error.withValues(alpha: 0.2),
+                        color: AppTheme.error.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(Icons.warning_amber_rounded, color: AppTheme.error, size: 24),
@@ -76,7 +76,7 @@ class CajaYaAbiertaWidget extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.warning.withValues(alpha: 0.15),
+                    color: AppTheme.warning.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -107,11 +107,11 @@ class CajaYaAbiertaWidget extends StatelessWidget {
             iconSize: 22,
             padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             gradient: LinearGradient(
-              colors: [AppTheme.warning, AppTheme.warning.withValues(alpha: 0.8)],
+              colors: [AppTheme.warning, AppTheme.warning.withOpacity(0.8)],
             ),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.warning.withValues(alpha: 0.3),
+                color: AppTheme.warning.withOpacity(0.3),
                 blurRadius: 8,
                 offset: Offset(0, 4),
               ),

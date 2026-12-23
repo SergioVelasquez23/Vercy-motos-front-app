@@ -466,7 +466,7 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
 
   Widget _buildFiltros() {
     final campoTipo = DropdownButtonFormField<String>(
-      initialValue: _filtroTipo,
+      value: _filtroTipo,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Tipo',
@@ -1283,9 +1283,7 @@ class _FacturasListScreenState extends State<FacturasListScreen> with Paginacion
           codigoPorId[p.id] = p.codigo!;
         }
       }
-    } catch (e) {
-      appLog('⚠️ Sin códigos de producto para el PDF: $e');
-    }
+    } catch (_) {}
 
     // Intentar obtener info del negocio, pero no fallar si no existe
     NegocioInfo? negocioInfo;

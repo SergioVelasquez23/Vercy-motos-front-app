@@ -70,7 +70,7 @@ class FacturaCompraService {
             } else {
                              }
           } catch (e) {
-            appLog('Facturas de compra: una factura no se pudo leer y no aparecerá en la lista', level: LogLevel.error, error: e);
+              
           }
         }
 
@@ -285,7 +285,7 @@ class FacturaCompraService {
             } else {
                              }
           } catch (e) {
-            appLog('Facturas de compra: un ingrediente no se pudo leer', level: LogLevel.warning, error: e);
+              
           }
         }
 

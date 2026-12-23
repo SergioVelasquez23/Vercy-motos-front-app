@@ -376,7 +376,7 @@ class CuadreCajaService implements ICuadreCajaService {
           ventasData = await getTodosPedidosHoy();
             
         } catch (e) {
-          appLog('Cuadre de caja: no se pudieron traer los pedidos de hoy', level: LogLevel.error, error: e);
+            
         }
       }
 

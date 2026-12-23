@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../services/libro_contable_service.dart';
 import '../services/pdf_service.dart';
@@ -8,8 +9,6 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
-import '../utils/datetime_utils.dart';
-import '../utils/format_utils.dart';
 
 /// Costeo de Inventario y Utilidad Real: responde con datos del sistema a las
 /// 3 preguntas clásicas para reconstruir la utilidad sin depender de un
@@ -242,14 +241,14 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
                 null,
                 Colors.teal,
                 'Utilidad Bruta Real dividida entre Ventas.',
-                valorTexto: formatPorcentaje(metodoPorVenta['margenBrutoPorcentaje']),
+                valorTexto: _formatearPorcentaje(metodoPorVenta['margenBrutoPorcentaje']),
               ),
               if (huboEstimacion)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withValues(alpha: 0.15),
+                    color: Colors.amber.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
@@ -294,7 +293,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
                 Colors.indigo,
                 'Valor a costo que ingresaste manualmente para el inicio del período.',
                 valorTexto: tieneInventarioInicial
-                    ? '\$${formatNumberWithDots(metodoPorInventario['inventarioInicial'])}'
+                    ? '\$${_formatearMonto(metodoPorInventario['inventarioInicial'])}'
                     : 'No informado',
               ),
               _buildFilaConInfo(
@@ -322,7 +321,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
                 Colors.brown,
                 'Inventario inicial + Compras (sin IVA) − Inventario final.',
                 valorTexto: tieneInventarioInicial
-                    ? '\$${formatNumberWithDots(metodoPorInventario['costoMercanciaVendida'])}'
+                    ? '\$${_formatearMonto(metodoPorInventario['costoMercanciaVendida'])}'
                     : 'N/D (falta inventario inicial)',
               ),
               _buildFilaConInfo(
@@ -332,7 +331,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
                 'Ventas menos el Costo de Mercancía Vendida de este método. '
                 'Compárala con la Utilidad Bruta Real del Método 1.',
                 valorTexto: tieneInventarioInicial
-                    ? '\$${formatNumberWithDots(metodoPorInventario['utilidadBruta'])}'
+                    ? '\$${_formatearMonto(metodoPorInventario['utilidadBruta'])}'
                     : 'N/D (falta inventario inicial)',
               ),
             ],
@@ -352,7 +351,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
               _buildFila('Gastos Operativos', _resultado!['gastosOperativos'], Colors.red),
               const SizedBox(height: 6),
               _buildFila(
-                'Utilidad Neta (${formatPorcentaje(_resultado!['margenNetoPorcentaje'])})',
+                'Utilidad Neta (${_formatearPorcentaje(_resultado!['margenNetoPorcentaje'])})',
                 _resultado!['utilidadNeta'],
                 Theme.of(context).primaryColor,
               ),
@@ -404,15 +403,15 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text('$titulo:', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text('\$${formatNumberWithDots(monto)}', style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+          Text('\$${_formatearMonto(monto)}', style: TextStyle(fontWeight: FontWeight.bold, color: color)),
         ],
       ),
     );
@@ -446,7 +445,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
                 ),
               ),
               Text(
-                valorTexto ?? '\$${formatNumberWithDots(monto)}',
+                valorTexto ?? '\$${_formatearMonto(monto)}',
                 style: TextStyle(fontWeight: FontWeight.bold, color: color),
               ),
             ],
@@ -527,7 +526,7 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
       ..._resultado!,
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateTimeUtils.hora(ahora),
+      'hora': DateFormat('HH:mm').format(ahora),
       'fechaDesde': formatearFechaCorta(_rangoSeleccionado!.start),
       'fechaHasta': formatearFechaCorta(_rangoSeleccionado!.end),
       'generadoPor': userProvider.userName ?? 'Sistema',
@@ -570,4 +569,23 @@ class _CosteoInventarioScreenState extends State<CosteoInventarioScreen> {
     }
   }
 
+  String _formatearMonto(dynamic monto) {
+    if (monto == null) return '0';
+    try {
+      final valor = double.parse(monto.toString());
+      return NumberFormat('#,##0', 'es_CO').format(valor);
+    } catch (e) {
+      return monto.toString();
+    }
+  }
+
+  String _formatearPorcentaje(dynamic porcentaje) {
+    if (porcentaje == null) return '0%';
+    try {
+      final valor = double.parse(porcentaje.toString());
+      return '${valor.toStringAsFixed(1)}%';
+    } catch (e) {
+      return '0%';
+    }
+  }
 }

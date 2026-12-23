@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import '../utils/api_error.dart';
 import '../config/api_config.dart';
 import 'base_api_service.dart';
 
@@ -39,7 +38,9 @@ class LibroContableService {
           .timeout(
             _timeout,
             onTimeout: () {
-              throw NetworkException('El servidor tardó demasiado en responder. Intenta con un mes con menos datos.', isTimeout: true);
+              throw Exception(
+                'El servidor tardó demasiado en responder. Intenta con un mes con menos datos.',
+              );
             },
           );
 
@@ -52,7 +53,7 @@ class LibroContableService {
           throw Exception(jsonData['message'] ?? 'Error desconocido');
         }
       } else if (response.statusCode == 401) {
-        throw const SessionExpiredException();
+        throw Exception('No autorizado. Verifica tus credenciales.');
       } else if (response.statusCode == 403) {
         throw Exception(
           'No tienes permisos para ver el libro contable.',
@@ -70,9 +71,9 @@ class LibroContableService {
         );
       }
     } on SocketException {
-      throw const NetworkException('Sin conexión a internet. Verifica tu conectividad.');
+      throw Exception('Sin conexión a internet. Verifica tu conectividad.');
     } on http.ClientException {
-      throw const NetworkException('Error de conexión con el servidor.');
+      throw Exception('Error de conexión con el servidor.');
     } on FormatException {
       throw Exception('Error en el formato de respuesta del servidor.');
     } catch (e) {
@@ -110,7 +111,9 @@ class LibroContableService {
           .timeout(
             _timeout,
             onTimeout: () {
-              throw NetworkException('El servidor tardó demasiado en responder. Intenta con un rango más corto.', isTimeout: true);
+              throw Exception(
+                'El servidor tardó demasiado en responder. Intenta con un rango más corto.',
+              );
             },
           );
 
@@ -123,7 +126,7 @@ class LibroContableService {
           throw Exception(jsonData['message'] ?? 'Error desconocido');
         }
       } else if (response.statusCode == 401) {
-        throw const SessionExpiredException();
+        throw Exception('No autorizado. Verifica tus credenciales.');
       } else if (response.statusCode == 403) {
         throw Exception(
           'No tienes permisos para ver el libro contable.',
@@ -137,9 +140,9 @@ class LibroContableService {
         );
       }
     } on SocketException {
-      throw const NetworkException('Sin conexión a internet. Verifica tu conectividad.');
+      throw Exception('Sin conexión a internet. Verifica tu conectividad.');
     } on http.ClientException {
-      throw const NetworkException('Error de conexión con el servidor.');
+      throw Exception('Error de conexión con el servidor.');
     } on FormatException {
       throw Exception('Error en el formato de respuesta del servidor.');
     } catch (e) {
@@ -182,7 +185,9 @@ class LibroContableService {
           .timeout(
             _timeout,
             onTimeout: () {
-              throw NetworkException('El servidor tardó demasiado en responder. Intenta con un rango más corto.', isTimeout: true);
+              throw Exception(
+                'El servidor tardó demasiado en responder. Intenta con un rango más corto.',
+              );
             },
           );
 
@@ -195,7 +200,7 @@ class LibroContableService {
           throw Exception(jsonData['message'] ?? 'Error desconocido');
         }
       } else if (response.statusCode == 401) {
-        throw const SessionExpiredException();
+        throw Exception('No autorizado. Verifica tus credenciales.');
       } else if (response.statusCode == 403) {
         throw Exception('No tienes permisos para ver este reporte.');
       } else {
@@ -207,9 +212,9 @@ class LibroContableService {
         );
       }
     } on SocketException {
-      throw const NetworkException('Sin conexión a internet. Verifica tu conectividad.');
+      throw Exception('Sin conexión a internet. Verifica tu conectividad.');
     } on http.ClientException {
-      throw const NetworkException('Error de conexión con el servidor.');
+      throw Exception('Error de conexión con el servidor.');
     } on FormatException {
       throw Exception('Error en el formato de respuesta del servidor.');
     } catch (e) {
@@ -238,7 +243,9 @@ class LibroContableService {
           .timeout(
             _timeout,
             onTimeout: () {
-              throw NetworkException('El servidor tardó demasiado en responder. Intenta con un rango más corto.', isTimeout: true);
+              throw Exception(
+                'El servidor tardó demasiado en responder. Intenta con un rango más corto.',
+              );
             },
           );
 
@@ -251,7 +258,7 @@ class LibroContableService {
           throw Exception(jsonData['message'] ?? 'Error desconocido');
         }
       } else if (response.statusCode == 401) {
-        throw const SessionExpiredException();
+        throw Exception('No autorizado. Verifica tus credenciales.');
       } else if (response.statusCode == 403) {
         throw Exception('No tienes permisos para ver este reporte.');
       } else {
@@ -263,9 +270,9 @@ class LibroContableService {
         );
       }
     } on SocketException {
-      throw const NetworkException('Sin conexión a internet. Verifica tu conectividad.');
+      throw Exception('Sin conexión a internet. Verifica tu conectividad.');
     } on http.ClientException {
-      throw const NetworkException('Error de conexión con el servidor.');
+      throw Exception('Error de conexión con el servidor.');
     } on FormatException {
       throw Exception('Error en el formato de respuesta del servidor.');
     } catch (e) {
@@ -371,7 +378,9 @@ class LibroContableService {
           .timeout(
             _timeout,
             onTimeout: () {
-              throw NetworkException('El servidor tardó demasiado en responder. Intenta con un rango más corto.', isTimeout: true);
+              throw Exception(
+                'El servidor tardó demasiado en responder. Intenta con un rango más corto.',
+              );
             },
           );
 
@@ -383,7 +392,7 @@ class LibroContableService {
           throw Exception(jsonData['message'] ?? 'Error desconocido');
         }
       } else if (response.statusCode == 401) {
-        throw const SessionExpiredException();
+        throw Exception('No autorizado. Verifica tus credenciales.');
       } else if (response.statusCode == 403) {
         throw Exception('No tienes permisos para ver este reporte.');
       } else {
@@ -395,9 +404,9 @@ class LibroContableService {
         );
       }
     } on SocketException {
-      throw const NetworkException('Sin conexión a internet. Verifica tu conectividad.');
+      throw Exception('Sin conexión a internet. Verifica tu conectividad.');
     } on http.ClientException {
-      throw const NetworkException('Error de conexión con el servidor.');
+      throw Exception('Error de conexión con el servidor.');
     } on FormatException {
       throw Exception('Error en el formato de respuesta del servidor.');
     } catch (e) {

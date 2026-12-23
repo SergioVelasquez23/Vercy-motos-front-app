@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import '../../utils/motion.dart';
-import '../common/animaciones.dart';
 
 class StatCard extends StatelessWidget {
   final String title;
@@ -25,21 +23,17 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Al entrar, el porcentaje cuenta y la barra y el anillo se llenan desde cero; si cambia el
-    // periodo, pasan del valor anterior al nuevo. Con el raton encima, la tarjeta sube un poco.
-    final fraccion = (percentage / 100).clamp(0.0, 1.0);
-    return ElevarAlPasar(
-      child: Container(
+    return Container(
       padding: EdgeInsets.all(
         context.isMobile ? AppTheme.spacingMedium : AppTheme.spacingLarge,
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
             blurRadius: 8,
             offset: Offset(0, 2),
             spreadRadius: 0,
@@ -56,7 +50,7 @@ class StatCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: color.withValues(alpha: 0.8),
+                    color: color.withOpacity(0.8),
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
                   ),
@@ -74,12 +68,12 @@ class StatCard extends StatelessWidget {
                       child: Container(
                         padding: EdgeInsets.all(AppTheme.spacingXSmall),
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.08),
+                          color: color.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(
                             AppTheme.radiusSmall,
                           ),
                           border: Border.all(
-                            color: color.withValues(alpha: 0.3),
+                            color: color.withOpacity(0.3),
                             width: 1,
                           ),
                         ),
@@ -95,15 +89,14 @@ class StatCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: color.withValues(alpha: 0.3),
+                          color: color.withOpacity(0.3),
                           blurRadius: 4,
                           offset: Offset(0, 1),
                         ),
                       ],
                     ),
-                    child: NumeroAnimado(
-                      valor: percentage,
-                      formato: (n) => '$n%',
+                    child: Text(
+                      '$percentage%',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -116,17 +109,8 @@ class StatCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppTheme.spacingMedium),
-          AnimatedSwitcher(
-            duration: Motion.o(context, Motion.media),
-            switchInCurve: Motion.entrada,
-            switchOutCurve: Motion.salida,
-            layoutBuilder: (actual, anteriores) => Stack(
-              alignment: Alignment.centerLeft,
-              children: [...anteriores, if (actual != null) actual],
-            ),
-            child: Text(
+          Text(
             value,
-            key: ValueKey(value),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
@@ -134,12 +118,11 @@ class StatCard extends StatelessWidget {
               letterSpacing: -0.5,
             ),
           ),
-          ),
           SizedBox(height: AppTheme.spacingXSmall),
           Text(
             objective,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               fontSize: 12,
             ),
           ),
@@ -156,21 +139,15 @@ class StatCard extends StatelessWidget {
                       height: 8,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
-                        color: color.withValues(alpha: 0.15),
+                        color: color.withOpacity(0.15),
                         border: Border.all(
-                          color: color.withValues(alpha: 0.2),
+                          color: color.withOpacity(0.2),
                           width: 0.5,
                         ),
                       ),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: fraccion),
-                        duration: Motion.o(context, Motion.larga * 1.4),
-                        curve: Motion.estandar,
-                        builder: (context, f, child) => FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: f,
-                          child: child,
-                        ),
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: (percentage / 100).clamp(0.0, 1.0),
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(4),
@@ -189,7 +166,7 @@ class StatCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [color.withValues(alpha: 0.1), Colors.transparent],
+                    colors: [color.withOpacity(0.1), Colors.transparent],
                   ),
                 ),
                 child: Stack(
@@ -198,17 +175,12 @@ class StatCard extends StatelessWidget {
                     SizedBox(
                       width: context.isMobile ? 60 : 70,
                       height: context.isMobile ? 60 : 70,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: percentage / 100),
-                        duration: Motion.o(context, Motion.larga * 1.4),
-                        curve: Motion.estandar,
-                        builder: (context, v, _) => CircularProgressIndicator(
-                        value: v,
+                      child: CircularProgressIndicator(
+                        value: percentage / 100,
                         strokeWidth: context.isMobile ? 5 : 6,
-                        backgroundColor: Colors.grey.withValues(alpha: 0.2),
+                        backgroundColor: Colors.grey.withOpacity(0.2),
                         valueColor: AlwaysStoppedAnimation<Color>(color),
                         strokeCap: StrokeCap.round,
-                      ),
                       ),
                     ),
                     Icon(
@@ -222,7 +194,6 @@ class StatCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
       ),
     );
   }

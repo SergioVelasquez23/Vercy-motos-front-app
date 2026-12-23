@@ -14,7 +14,6 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
-import '../utils/format_utils.dart';
 
 class InformesProductosScreen extends StatefulWidget {
   /// Caja con la que arranca el filtro ('TODAS'/'LOCAL'/'ENVIOS') — lo usa el
@@ -308,6 +307,12 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
     }
   }
 
+  String _formatCurrency(dynamic value) {
+    if (value == null) return '\$0';
+    final formatter = NumberFormat('#,##0', 'es_CO');
+    return '\$${formatter.format(value)}';
+  }
+
   /// Ranking "Ventas por Facturador": quién facturó cuánto, en el rango de
   /// fechas + caja elegidos — lo que rastrea de un vistazo quién factura qué
   /// en Facturación Envíos (varios asesores pueden facturar por la misma
@@ -385,7 +390,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppTheme.metal.withValues(alpha: 0.2),
+                    color: AppTheme.metal.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
@@ -411,7 +416,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                             'Filtrar por caja activa',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                             ),
                           ),
                           Switch(
@@ -421,7 +426,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                                 _filtrarPorCaja = v;
                               });
                             },
-                            activeThumbColor: AppTheme.success,
+                            activeColor: AppTheme.success,
                           ),
                         ],
                       );
@@ -448,7 +453,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                                 'Desde',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -485,7 +490,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                                 'Hasta',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -563,7 +568,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                               backgroundColor: AppTheme.success,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: AppTheme.success
-                                  .withValues(alpha: 0.5),
+                                  .withOpacity(0.5),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
@@ -585,7 +590,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                               backgroundColor: AppTheme.secondary,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: AppTheme.secondary
-                                  .withValues(alpha: 0.5),
+                                  .withOpacity(0.5),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
@@ -612,9 +617,9 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: AppTheme.secondary.withValues(alpha: 0.1),
+                    color: AppTheme.secondary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.3)),
+                    border: Border.all(color: AppTheme.secondary.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -643,10 +648,10 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                   ),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withValues(alpha: 0.1),
+                    color: AppTheme.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: AppTheme.primary.withValues(alpha: 0.3),
+                      color: AppTheme.primary.withOpacity(0.3),
                     ),
                   ),
                   child: Row(
@@ -684,7 +689,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           label,
           style: TextStyle(
             fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -695,7 +700,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           decoration: InputDecoration(
             hintText: label,
             hintStyle: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
               fontSize: 14,
             ),
             contentPadding: const EdgeInsets.symmetric(
@@ -705,14 +710,14 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
               borderSide: BorderSide(
-                color: AppTheme.metal.withValues(alpha: 0.2),
+                color: AppTheme.metal.withOpacity(0.2),
                 width: 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
               borderSide: BorderSide(
-                color: AppTheme.metal.withValues(alpha: 0.2),
+                color: AppTheme.metal.withOpacity(0.2),
                 width: 1,
               ),
             ),
@@ -736,7 +741,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           'Cliente',
           style: TextStyle(
             fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -766,19 +771,19 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
               decoration: InputDecoration(
                 hintText: 'Buscar cliente...',
                 hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
                   fontSize: 14,
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   size: 20,
                 ),
                 suffixIcon: controller.text.isNotEmpty
                     ? IconButton(
                         icon: Icon(
                           Icons.clear,
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           size: 18,
                         ),
                         onPressed: () {
@@ -794,14 +799,14 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
                   borderSide: BorderSide(
-                    color: AppTheme.metal.withValues(alpha: 0.2),
+                    color: AppTheme.metal.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
                   borderSide: BorderSide(
-                    color: AppTheme.metal.withValues(alpha: 0.2),
+                    color: AppTheme.metal.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
@@ -844,12 +849,12 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                         subtitle: Text(
                           cliente.numeroIdentificacion,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                             fontSize: 11,
                           ),
                         ),
                         onTap: () => onSelected(cliente),
-                        hoverColor: AppTheme.warning.withValues(alpha: 0.1),
+                        hoverColor: AppTheme.warning.withOpacity(0.1),
                       );
                     },
                   ),
@@ -870,7 +875,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           'Nombre Producto',
           style: TextStyle(
             fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -900,19 +905,19 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
               decoration: InputDecoration(
                 hintText: 'Buscar producto...',
                 hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
                   fontSize: 14,
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   size: 20,
                 ),
                 suffixIcon: controller.text.isNotEmpty
                     ? IconButton(
                         icon: Icon(
                           Icons.clear,
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           size: 18,
                         ),
                         onPressed: () {
@@ -928,14 +933,14 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
                   borderSide: BorderSide(
-                    color: AppTheme.metal.withValues(alpha: 0.2),
+                    color: AppTheme.metal.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
                   borderSide: BorderSide(
-                    color: AppTheme.metal.withValues(alpha: 0.2),
+                    color: AppTheme.metal.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
@@ -978,12 +983,12 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                         subtitle: Text(
                           producto.codigo ?? '',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                             fontSize: 11,
                           ),
                         ),
                         onTap: () => onSelected(producto),
-                        hoverColor: AppTheme.warning.withValues(alpha: 0.1),
+                        hoverColor: AppTheme.warning.withOpacity(0.1),
                       );
                     },
                   ),
@@ -1006,13 +1011,13 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
           'Caja',
           style: TextStyle(
             fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          initialValue: _tipoCaja,
+          value: _tipoCaja,
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -1046,14 +1051,14 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         alignment: Alignment.center,
         child: Text(
           'No hay ventas de ningún facturador en ese rango de fechas',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
         ),
       );
     }
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.metal.withValues(alpha: 0.2), width: 1),
+        border: Border.all(color: AppTheme.metal.withOpacity(0.2), width: 1),
         borderRadius: BorderRadius.circular(8),
         color: Theme.of(context).colorScheme.surface,
       ),
@@ -1061,11 +1066,11 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: WidgetStateProperty.all(
-            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.3),
+            Theme.of(context).scaffoldBackgroundColor.withOpacity(0.3),
           ),
           dataRowColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.hovered)) {
-              return AppTheme.secondary.withValues(alpha: 0.1);
+              return AppTheme.secondary.withOpacity(0.1);
             }
             return Theme.of(context).colorScheme.surface;
           }),
@@ -1089,9 +1094,9 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                 DataCell(Text(puesto, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
                 DataCell(Text(nombre, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13, fontWeight: FontWeight.w600))),
                 DataCell(Text('$cantidad', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
-                DataCell(Text(formatCurrency(promedio), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
+                DataCell(Text(_formatCurrency(promedio), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12))),
                 DataCell(Text(
-                  formatCurrency(total),
+                  _formatCurrency(total),
                   style: TextStyle(color: AppTheme.secondary, fontSize: 13, fontWeight: FontWeight.bold),
                 )),
               ],
@@ -1117,7 +1122,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         alignment: Alignment.center,
         child: Text(
           'No hay datos para mostrar',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 16),
         ),
       );
     }
@@ -1132,7 +1137,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppTheme.metal.withValues(alpha: 0.2),
+              color: AppTheme.metal.withOpacity(0.2),
               width: 1,
             ),
           ),
@@ -1158,7 +1163,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         Container(
           decoration: BoxDecoration(
             border: Border.all(
-              color: AppTheme.metal.withValues(alpha: 0.2),
+              color: AppTheme.metal.withOpacity(0.2),
               width: 1,
             ),
             borderRadius: BorderRadius.circular(8),
@@ -1168,13 +1173,13 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
             scrollDirection: Axis.horizontal,
             child: DataTable(
               headingRowColor: WidgetStateProperty.all(
-                Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.3),
+                Theme.of(context).scaffoldBackgroundColor.withOpacity(0.3),
               ),
               dataRowColor: WidgetStateProperty.resolveWith<Color>((
                 Set<WidgetState> states,
               ) {
                 if (states.contains(WidgetState.hovered)) {
-                  return AppTheme.primary.withValues(alpha: 0.1);
+                  return AppTheme.primary.withOpacity(0.1);
                 }
                 return Theme.of(context).colorScheme.surface;
               }),
@@ -1273,7 +1278,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        formatCurrency(precioUnitario),
+                        _formatCurrency(precioUnitario),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1282,7 +1287,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        formatCurrency(subtotal),
+                        _formatCurrency(subtotal),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1291,7 +1296,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        formatCurrency(descuento),
+                        _formatCurrency(descuento),
                         style: TextStyle(
                           color: descuento > 0
                               ? AppTheme.warning
@@ -1302,7 +1307,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        formatCurrency(impuesto),
+                        _formatCurrency(impuesto),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
@@ -1311,7 +1316,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     ),
                     DataCell(
                       Text(
-                        formatCurrency(total),
+                        _formatCurrency(total),
                         style: TextStyle(
                           color: AppTheme.success,
                           fontSize: 12,
@@ -1333,7 +1338,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppTheme.metal.withValues(alpha: 0.2),
+              color: AppTheme.metal.withOpacity(0.2),
               width: 1,
             ),
           ),
@@ -1351,23 +1356,23 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'SUBTOTAL',
-                      formatCurrency(_totalSubtotal),
+                      _formatCurrency(_totalSubtotal),
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'DESCUENTO',
-                      formatCurrency(_totalDescuento),
+                      _formatCurrency(_totalDescuento),
                       color: AppTheme.warning,
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'IMPUESTO',
-                      formatCurrency(_totalImpuesto),
+                      _formatCurrency(_totalImpuesto),
                     ),
                     const SizedBox(width: 30),
                     _buildTotalItem(
                       'TOTAL VENTAS',
-                      formatCurrency(_totalVentas),
+                      _formatCurrency(_totalVentas),
                       color: AppTheme.success,
                     ),
                   ],
@@ -1440,14 +1445,14 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          isInt ? valor.toInt().toString() : formatCurrency(valor),
+          isInt ? valor.toInt().toString() : _formatCurrency(valor),
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 15,
@@ -1464,7 +1469,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             fontSize: 11,
             fontWeight: FontWeight.w500,
           ),
@@ -1656,9 +1661,7 @@ class _InformesProductosScreenState extends State<InformesProductosScreen> {
       if (mounted) {
         try {
           Navigator.pop(context);
-        } catch (_) {
-          // El diálogo de carga ya estaba cerrado; el error real se muestra justo abajo.
-        }
+        } catch (_) {}
       }
 
       // Mostrar error

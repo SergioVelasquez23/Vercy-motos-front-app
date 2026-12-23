@@ -4,7 +4,6 @@ import '../services/role_service.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
-import '../utils/datetime_utils.dart';
 
 class RolesScreen extends StatefulWidget {
   const RolesScreen({super.key});
@@ -157,7 +156,7 @@ class _RolesScreenState extends State<RolesScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF6B00).withValues(alpha: 0.2),
+                    color: const Color(0xFFFF6B00).withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
@@ -219,7 +218,7 @@ class _RolesScreenState extends State<RolesScreen> {
               children: [
                 if (role.fechaCreacion != null)
                   Text(
-                    'Creado: ${DateTimeUtils.fecha(role.fechaCreacion!)}',
+                    'Creado: ${_formatDate(role.fechaCreacion!)}',
                     style: TextStyle(color: const Color.fromARGB(255, 0, 0, 0), fontSize: 12),
                   )
                 else
@@ -244,6 +243,10 @@ class _RolesScreenState extends State<RolesScreen> {
         ),
       ),
     );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   void _mostrarDialogoRol({Role? role}) {
@@ -352,7 +355,12 @@ class _RolesScreenState extends State<RolesScreen> {
     required bool activo,
   }) async {
     if (nombre.isEmpty) {
-      showWarningSnackBar(context, 'El nombre del rol es obligatorio');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El nombre del rol es obligatorio'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 

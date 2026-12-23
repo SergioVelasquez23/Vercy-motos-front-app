@@ -80,12 +80,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             children: [
               Text(
                 'Email: ${user['email']}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
               ),
               SizedBox(height: 8),
               Text(
                 'Rol actual: ${_formatRoleName(selectedRole)}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
               ),
               SizedBox(height: 24),
               Text(
@@ -96,34 +96,30 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 ),
               ),
               SizedBox(height: 12),
-              RadioGroup<String>(
-                groupValue: selectedRole,
-                onChanged: (value) {
-                  setDialogState(() {
-                    selectedRole = value!;
-                  });
-                },
-                child: Column(
-                  children: availableRoles.map((role) {
-                    final isSelected = selectedRole.toLowerCase() == role;
-                    return RadioListTile<String>(
-                      title: Text(
-                        _formatRoleName(role),
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                      ),
-                      subtitle: Text(
-                        _getRoleDescription(role),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                          fontSize: 12,
-                        ),
-                      ),
-                      value: role,
-                      activeColor: AppTheme.primary,
-                    );
-                  }).toList(),
-                ),
-              ),
+              ...availableRoles.map((role) {
+                final isSelected = selectedRole.toLowerCase() == role;
+                return RadioListTile<String>(
+                  title: Text(
+                    _formatRoleName(role),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                  ),
+                  subtitle: Text(
+                    _getRoleDescription(role),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                  value: role,
+                  groupValue: selectedRole,
+                  activeColor: AppTheme.primary,
+                  onChanged: (value) {
+                    setDialogState(() {
+                      selectedRole = value!;
+                    });
+                  },
+                );
+              }).toList(),
             ],
           ),
           actions: [
@@ -131,7 +127,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
               ),
             ),
             ElevatedButton(
@@ -226,7 +222,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           newStatus
               ? '¿Deseas activar a $nombre?'
               : '¿Deseas desactivar a $nombre? No podrá acceder al sistema.',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
         ),
         actions: [
           TextButton(
@@ -343,7 +339,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         child: Text(
                           'No hay usuarios registrados',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                             fontSize: 16,
                           ),
                         ),
@@ -411,7 +407,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       Text(
                         email,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -422,8 +418,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: activo
-                        ? Colors.green.withValues(alpha: 0.2)
-                        : Colors.red.withValues(alpha: 0.2),
+                        ? Colors.green.withOpacity(0.2)
+                        : Colors.red.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: activo ? Colors.green : Colors.red,
@@ -446,7 +442,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getRoleColor(rol).withValues(alpha: 0.2),
+                    color: _getRoleColor(rol).withOpacity(0.2),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: _getRoleColor(rol)),
                   ),
@@ -489,13 +485,13 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   Icon(
                     Icons.calendar_today,
                     size: 14,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   ),
                   SizedBox(width: 4),
                   Text(
                     'Registrado: ${_formatDate(fechaCreacion)}',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 12,
                     ),
                   ),

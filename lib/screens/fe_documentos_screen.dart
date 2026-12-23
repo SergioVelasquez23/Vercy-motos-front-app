@@ -60,7 +60,7 @@ class FEDocumentosScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.primary.withValues(alpha: 0.1),
+                color: AppTheme.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(Icons.receipt_long, color: AppTheme.primary, size: isMobile ? 24 : 30),
@@ -81,7 +81,7 @@ class FEDocumentosScreen extends StatelessWidget {
                   ),
                   Text(
                     'Emite y gestiona todos los documentos electrónicos ante la DIAN',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: isMobile ? 12 : 14),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: isMobile ? 12 : 14),
                   ),
                 ],
               ),
@@ -102,21 +102,21 @@ class FEDocumentosScreen extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppTheme.primary.withValues(alpha: 0.12),
-              AppTheme.secondary.withValues(alpha: 0.08),
+              AppTheme.primary.withOpacity(0.12),
+              AppTheme.secondary.withOpacity(0.08),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.25)),
+          border: Border.all(color: AppTheme.primary.withOpacity(0.25)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppTheme.primary.withValues(alpha: 0.15),
+                color: AppTheme.primary.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -142,7 +142,7 @@ class FEDocumentosScreen extends StatelessWidget {
                   Text(
                     'Ver documentos pendientes, enviados y rechazados',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 12,
                     ),
                   ),
@@ -268,7 +268,7 @@ class FEDocumentosScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Emite, corrige o elimina nóminas individuales ante la DIAN.',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -392,9 +392,9 @@ class _EstadoAuthChipState extends State<_EstadoAuthChip> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -413,7 +413,7 @@ class _EstadoAuthChipState extends State<_EstadoAuthChip> {
               const SizedBox(width: 6),
               Text(
                 '(Reintentar)',
-                style: TextStyle(color: color.withValues(alpha: 0.7), fontSize: 11),
+                style: TextStyle(color: color.withOpacity(0.7), fontSize: 11),
               ),
             ],
           ],
@@ -454,7 +454,7 @@ class _DocCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.25)),
+          border: Border.all(color: color.withOpacity(0.25)),
           boxShadow: AppTheme.cardShadow,
         ),
         child: Column(
@@ -465,7 +465,7 @@ class _DocCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
+                    color: color.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(icon, color: color, size: 20),
@@ -477,7 +477,7 @@ class _DocCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
+                    color: color.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -493,7 +493,7 @@ class _DocCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward_ios,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     size: 12,
                   ),
                 ],
@@ -513,7 +513,7 @@ class _DocCard extends StatelessWidget {
               descripcion,
               style: TextStyle(
                 fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                 height: 1.4,
               ),
             ),
@@ -603,7 +603,7 @@ class _BuscarDSDialogState extends State<_BuscarDSDialog> {
           children: [
             Text(
               'Ingresa los datos del DS que deseas ajustar:',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
             ),
             const SizedBox(height: 14),
             _tf(_numeroCtrl, 'Número del DS *'),
@@ -635,7 +635,7 @@ class _BuscarDSDialogState extends State<_BuscarDSDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             'Cancelar',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
           ),
         ),
         ElevatedButton(
@@ -673,7 +673,7 @@ class _BuscarDSDialogState extends State<_BuscarDSDialog> {
     keyboardType: keyboardType,
     decoration: InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
       filled: true,
       fillColor: Theme.of(context).colorScheme.surface,
       border: OutlineInputBorder(
@@ -785,7 +785,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -793,7 +793,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
               const SizedBox(height: 8),
               Text(
                 'Pega el JSON de la nómina según la estructura de Matias API (ver documentación):',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -805,7 +805,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
                   decoration: InputDecoration(
                     hintText: '{ "sequence": "1", "employee": { ... }, ... }',
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 12,
                     ),
                     filled: true,
@@ -823,7 +823,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.error.withValues(alpha: 0.1),
+                    color: AppTheme.error.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -837,7 +837,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.success.withValues(alpha: 0.1),
+                    color: AppTheme.success.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -854,7 +854,7 @@ class _NominaSimpleDialogState extends State<_NominaSimpleDialog> {
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       'Cerrar',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1007,7 +1007,7 @@ class _BuscarFacturaParaNotaDialogState
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.close),
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -1019,7 +1019,7 @@ class _BuscarFacturaParaNotaDialogState
           children: [
             Text(
               'Busca la factura sobre la que deseas emitir esta ${widget.tipo == TipoNota.credito ? "nota crédito" : "nota débito"}',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -1029,7 +1029,7 @@ class _BuscarFacturaParaNotaDialogState
                 labelText: 'Número de factura',
                 hintText: 'Ej: FV-001',
                 hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   fontSize: 13,
                 ),
                 filled: true,
@@ -1053,7 +1053,7 @@ class _BuscarFacturaParaNotaDialogState
                 labelText: 'O CUFE de la factura',
                 hintText: 'Código único CUFE',
                 hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   fontSize: 13,
                 ),
                 filled: true,
@@ -1074,7 +1074,7 @@ class _BuscarFacturaParaNotaDialogState
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.error.withValues(alpha: 0.1),
+                  color: AppTheme.error.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -1091,7 +1091,7 @@ class _BuscarFacturaParaNotaDialogState
           onPressed: () => Navigator.pop(context),
           child: Text(
             'Cancelar',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
           ),
         ),
         ElevatedButton.icon(

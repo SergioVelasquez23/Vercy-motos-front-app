@@ -2,8 +2,6 @@
 
 **Fecha:** 2026-11-03
 **Alcance:** 59 screens (`lib/screens/`), 48 servicios (`lib/services/`), 41 widgets (`lib/widgets/`).
-> **Vigencia (20-dic-2026):** la referencia actual es [`GUIA_DESARROLLO.md`](GUIA_DESARROLLO.md). Los conteos de este documento están desactualizados (por ejemplo, `showConfirmDialog` se usa en 7 archivos, no en 48). Para cifras actuales: `bash tool/medir_redundancias.sh`.
-
 **Método:** conteos con `grep`/`comm` sobre el código real, no estimación. Cada número de esta tabla se puede reproducir con el comando que lo acompaña.
 
 Este documento es complementario a [`analisis_arquitectura_frontend.md`](analisis_arquitectura_frontend.md)

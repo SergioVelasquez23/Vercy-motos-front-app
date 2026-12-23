@@ -1,4 +1,3 @@
-import '../utils/logger.dart';
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -9,13 +8,13 @@ import '../services/auth_service.dart';
 import '../providers/user_provider.dart';
 import '../providers/datos_cache_provider.dart';
 import '../theme/app_theme.dart';
+import 'package:http/http.dart' as http;
+import '../config/endpoints_config.dart';
 import '../utils/api_error.dart' as api_error;
 import '../utils/legal_texts.dart';
 import '../utils/dialogs_helper.dart';
 import 'package:universal_html/html.dart' as html;
 import '../config/constants.dart';
-import '../utils/motion.dart';
-import '../widgets/common/animaciones.dart';
 
 // Extension para validación de email
 extension EmailValidator on String {
@@ -80,24 +79,15 @@ class _LoginScreenState extends State<LoginScreen>
     _fadeAnimation = Tween<double>(
       begin: 0,
       end: 1,
-    ).animate(CurvedAnimation(parent: _fadeController, curve: Motion.entrada));
-    // Subida corta (6% de su alto): con 30% el formulario entraba desde muy abajo.
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeIn));
     _slideAnimation = Tween<Offset>(
-      begin: Offset(0, 0.06),
+      begin: Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _slideController, curve: Motion.entrada));
+    ).animate(CurvedAnimation(parent: _slideController, curve: Curves.easeOut));
 
-    // Iniciar animaciones (o dejarlas al final si el equipo pide reducir el movimiento).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (Motion.reducida(context)) {
-        _fadeController.value = 1;
-        _slideController.value = 1;
-      } else {
-        _fadeController.forward();
-        _slideController.forward();
-      }
-    });
+    // Iniciar animaciones
+    _fadeController.forward();
+    _slideController.forward();
 
     // Listeners para inputs
     emailController.addListener(() {
@@ -160,7 +150,11 @@ class _LoginScreenState extends State<LoginScreen>
 
   Future<void> _performWakeupStep() async {
     // Ping liviano para despertar el backend sin saturarlo con recargas de datos
-    await authService.despertarBackend();
+    try {
+      await http
+          .get(Uri.parse('${EndpointsConfig.baseUrl}/api/health'))
+          .timeout(const Duration(seconds: 30));
+    } catch (_) {}
   }
 
   Future<void> _loadSavedCredentials() async {
@@ -184,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } catch (e) {
-      appLog('Login: no se pudieron leer las credenciales guardadas', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -241,7 +235,7 @@ class _LoginScreenState extends State<LoginScreen>
         }
       }
     } catch (e) {
-      appLog('Login: falló el inicio de sesión automático', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -258,7 +252,7 @@ class _LoginScreenState extends State<LoginScreen>
       await _secureStorage.write(key: 'remember_credentials', value: 'true');
         
     } catch (e) {
-      appLog('Login: no se pudieron guardar las credenciales', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -269,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen>
       await _secureStorage.delete(key: 'remember_credentials');
         
     } catch (e) {
-      appLog('Login: no se pudieron borrar las credenciales guardadas', level: LogLevel.warning, error: e);
+        
     }
   }
 
@@ -477,7 +471,7 @@ class _LoginScreenState extends State<LoginScreen>
                           Container(
                             padding: EdgeInsets.all(AppTheme.spacingSmall),
                             decoration: BoxDecoration(
-                              color: AppTheme.primary.withValues(alpha: 0.15),
+                              color: AppTheme.primary.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(
                                 AppTheme.radiusSmall,
                               ),
@@ -498,12 +492,12 @@ class _LoginScreenState extends State<LoginScreen>
                           width: double.infinity,
                           padding: EdgeInsets.all(AppTheme.spacingMedium),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withValues(alpha: 0.1),
+                            color: AppTheme.error.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(
                               AppTheme.radiusMedium,
                             ),
                             border: Border.all(
-                              color: AppTheme.error.withValues(alpha: 0.3),
+                              color: AppTheme.error.withOpacity(0.3),
                             ),
                           ),
                           child: Row(
@@ -748,11 +742,16 @@ class _LoginScreenState extends State<LoginScreen>
                 // COLUMNA IZQUIERDA: Fondo con imagen de motos (70%)
                 Expanded(
                   flex: 7,
-                  child: ClipRect(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/fondologin.png'),
+                        fit: BoxFit.cover,
+                        onError: (exception, stackTrace) {},
+                      ),
+                    ),
                     child: Stack(
                       children: [
-                        // Foto de fondo con un acercamiento muy lento (se nota vivo, no distrae).
-                        const Positioned.fill(child: _FondoLento()),
                         // Overlay oscuro para mejorar legibilidad del texto
                         Container(
                           decoration: BoxDecoration(
@@ -795,7 +794,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     'Gestión inteligente de tu negocio',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.95),
+                                      color: Colors.white.withOpacity(0.95),
                                       fontSize: context.screenWidth > 1400 ? 20 : 18,
                                       fontWeight: FontWeight.w400,
                                       shadows: [
@@ -827,10 +826,7 @@ class _LoginScreenState extends State<LoginScreen>
           // Wake-up overlay
           if (_showWakeupOverlay)
             Positioned.fill(
-              child: EntradaSuave(
-                desplazamiento: 0,
-                duracion: Motion.media,
-                child: Container(
+              child: Container(
                 color: Colors.black.withValues(alpha: 0.6),
                 child: Center(
                   child: Column(
@@ -885,7 +881,6 @@ class _LoginScreenState extends State<LoginScreen>
                     ],
                   ),
                 ),
-              ),
               ),
             ),
         ],
@@ -966,24 +961,14 @@ class _LoginScreenState extends State<LoginScreen>
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         onChanged: (_) => setState(() {}),
-                        // El icono de valido/invalido cambia con un pequeño «pop» en vez de saltar.
                         suffixIcon: emailController.text.isNotEmpty
-                            ? AnimatedSwitcher(
-                                duration: Motion.o(context, Motion.media),
-                                switchInCurve: Motion.entrada,
-                                transitionBuilder: (child, anim) => ScaleTransition(
-                                  scale: anim,
-                                  child: FadeTransition(opacity: anim, child: child),
-                                ),
-                                child: Icon(
-                                  emailValid
-                                      ? Icons.check_circle
-                                      : Icons.error_outline,
-                                  key: ValueKey(emailValid),
-                                  color: emailValid
-                                      ? AppTheme.success
-                                      : AppTheme.error,
-                                ),
+                            ? Icon(
+                                emailValid
+                                    ? Icons.check_circle
+                                    : Icons.error_outline,
+                                color: emailValid
+                                    ? AppTheme.success
+                                    : AppTheme.error,
                               )
                             : null,
                       ),
@@ -1054,31 +1039,15 @@ class _LoginScreenState extends State<LoginScreen>
                           onPressed: _isLoading ? null : _login,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.secondaryDark,
-                            disabledBackgroundColor: AppTheme.secondaryDark.withValues(alpha: 0.6),
+                            disabledBackgroundColor: AppTheme.secondaryDark.withOpacity(0.6),
                             foregroundColor: Colors.white,
                             elevation: _isLoading ? 2 : 4,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          // Cambio suave entre «Iniciar Sesión» y «Iniciando sesión...».
-                          child: AnimatedSwitcher(
-                            duration: Motion.o(context, Motion.media),
-                            switchInCurve: Motion.entrada,
-                            switchOutCurve: Motion.salida,
-                            transitionBuilder: (child, anim) => FadeTransition(
-                              opacity: anim,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.4),
-                                  end: Offset.zero,
-                                ).animate(anim),
-                                child: child,
-                              ),
-                            ),
-                            child: _isLoading
+                          child: _isLoading
                               ? Row(
-                                  key: const ValueKey('cargando'),
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     SizedBox(
@@ -1105,14 +1074,12 @@ class _LoginScreenState extends State<LoginScreen>
                                 )
                               : Text(
                                   'Iniciar Sesión',
-                                  key: const ValueKey('listo'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w600,
                                     fontSize: context.isMobile ? 14 : 16,
                                   ),
                                 ),
-                          ),
                         ),
                       ),
                       SizedBox(height: context.isMobile ? 16 : 20),
@@ -1167,10 +1134,6 @@ class _LoginScreenState extends State<LoginScreen>
                       // Verificación 2FA
                       if (showCodeField) ...[
                         SizedBox(height: 32),
-                        EntradaSuave(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
                         Text(
                           'Código de verificación',
                           style: TextStyle(
@@ -1208,28 +1171,20 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ),
                         ),
-                            ],
-                          ),
-                        ),
                       ],
 
                       // Error message
-                      // Entra suave y se sacude una vez para que el error no pase desapercibido.
                       if (errorMessage != null) ...[
                         SizedBox(height: 24),
-                        EntradaSuave(
-                          duracion: Motion.media,
-                          desplazamiento: 8,
-                          child: Sacudida(
-                          disparador: errorMessage,
-                          child: Container(
+                        AnimatedContainer(
+                          duration: Duration(milliseconds: 300),
                           width: double.infinity,
                           padding: EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withValues(alpha: 0.1),
+                            color: AppTheme.error.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppTheme.error.withValues(alpha: 0.3),
+                              color: AppTheme.error.withOpacity(0.3),
                               width: 1,
                             ),
                           ),
@@ -1252,8 +1207,6 @@ class _LoginScreenState extends State<LoginScreen>
                                 ),
                               ),
                             ],
-                          ),
-                        ),
                           ),
                         ),
                       ],
@@ -1310,54 +1263,6 @@ class _LoginScreenState extends State<LoginScreen>
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Foto de fondo del login (escritorio) con un acercamiento muy lento de ida y vuelta.
-/// Se queda quieta si el equipo pide reducir el movimiento.
-class _FondoLento extends StatefulWidget {
-  const _FondoLento();
-
-  @override
-  State<_FondoLento> createState() => _FondoLentoState();
-}
-
-class _FondoLentoState extends State<_FondoLento> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 24),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (Motion.reducida(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, child) => Transform.scale(
-        scale: 1 + 0.06 * Curves.easeInOut.transform(_c.value),
-        child: child,
-      ),
-      child: Image.asset(
-        'assets/images/fondologin.png',
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
       ),
     );
   }

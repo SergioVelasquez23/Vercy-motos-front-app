@@ -1024,9 +1024,7 @@ class MatiasService {
         try {
           final j = jsonDecode(res.body) as Map<String, dynamic>;
           msg = j['message']?.toString() ?? msg;
-        } catch (e) {
-          appLog('$TAG ⚠️ resend-email: respuesta de error no es JSON: $e');
-        }
+        } catch (_) {}
         appLog('$TAG ❌ resend-email: $msg');
         return MatiasDocumentoResult.error(msg);
       }

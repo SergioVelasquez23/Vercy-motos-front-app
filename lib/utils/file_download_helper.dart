@@ -32,9 +32,7 @@ class FileDownloadHelper {
         html.Url.revokeObjectUrl(url);
         try {
           anchor.remove();
-        } catch (_) {
-          // El enlace temporal ya no estaba en la página: no hay nada que limpiar.
-        }
+        } catch (_) {}
       });
 
       appLog('✅ Archivo descargado: $filename');

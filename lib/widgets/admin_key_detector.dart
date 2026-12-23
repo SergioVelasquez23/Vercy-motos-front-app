@@ -135,7 +135,7 @@ class _AdminKeySequenceDetectorState extends State<AdminKeySequenceDetector> {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.8),
+                  color: Colors.red.withOpacity(0.8),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -215,7 +215,7 @@ class _AdminGestureDetectorState extends State<AdminGestureDetector> {
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.3),
+                          color: Colors.red.withOpacity(0.3),
                           shape: BoxShape.circle,
                         ),
                         child: Center(

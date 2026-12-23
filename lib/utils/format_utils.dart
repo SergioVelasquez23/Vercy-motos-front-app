@@ -1,5 +1,3 @@
-import 'datetime_utils.dart';
-
 // Utilidades para formatear valores en la aplicación
 // INMUNE A CORRUPCIÓN: No depende de configuraciones globales de Intl
 
@@ -87,11 +85,8 @@ String _formatNumberManually(num value) {
     // con NumberFormat.currency(decimalDigits: 0) usado en pdf_export_service.dart
     // y con toStringAsFixed(0)/round() usados en otros lados — antes truncaba
     // y podía mostrar un peso menos que esas otras partes de la app).
-    // El signo se decide DESPUÉS de redondear: -0.4 redondea a 0 y debe
-    // mostrarse "0", no "-0".
-    final int rounded = value.round();
-    final bool isNegative = rounded < 0;
-    int intValue = rounded.abs();
+    final bool isNegative = value < 0;
+    int intValue = value.round().abs();
 
     // Validar que el resultado sea un número válido
     final numStr = intValue.toString();
@@ -133,24 +128,48 @@ String _formatNumberManually(num value) {
   }
 }
 
-/// Formatea un precio con símbolo de peso y separadores de miles.
-/// Acepta num, String (con símbolos o comas de miles) o null.
+/// Formatea un precio como string con el símbolo de peso y separadores de miles
+/// ULTRA-ROBUSTO: Nunca se corrompe, sin importar qué operaciones se hagan
+///
 /// Ejemplo: 55500 -> $55.500
-///
-/// En código nuevo con un double ya conocido, preferir CurrencyUtils.format:
-/// ambas usan la misma implementación (formatNumberWithDots).
-String formatCurrency(dynamic value) => '\$${formatNumberWithDots(value)}';
+/// GARANTIZADO: Nunca devuelve caracteres especiales o símbolos raros
+String formatCurrency(dynamic value) {
+  try {
+    // Log para debugging cuando se corrompe
+    final originalValue = value;
 
-/// Formatea un valor que YA está en porcentaje, con un decimal: 12.5 -> "12.5%".
-/// Acepta num o String; nulo o inválido -> "0%".
-///
-/// Ojo: CurrencyUtils.formatPercentage es distinto, multiplica por 100
-/// (recibe una proporción: 0.125 -> "12.5%").
-String formatPorcentaje(dynamic valor) {
-  if (valor == null) return '0%';
-  final v = valor is num ? valor.toDouble() : double.tryParse(valor.toString());
-  if (v == null || v.isNaN || v.isInfinite) return '0%';
-  return '${v.toStringAsFixed(1)}%';
+    final formatted = formatNumberWithDots(value);
+
+    // Verificación ESTRICTA del formato resultante
+    final validPattern = RegExp(r'^-?\d{1,3}(\.\d{3})*$');
+    final isZero = formatted == '0';
+
+    if (validPattern.hasMatch(formatted) || isZero) {
+      // Aplicar detección y corrección de corrupción
+      final cleanFormatted = _detectAndFixCorruption(formatted, originalValue);
+      final result = '\$${cleanFormatted}';
+
+      // Verificación final - el resultado debe tener solo estos caracteres
+      if (RegExp(r'^[\$\-\d\.]+$').hasMatch(result)) {
+        return result;
+      } else {
+          
+        return '\$0';
+      }
+    } else {
+        
+                 
+        
+        
+      return '\$0';
+    }
+  } catch (e, stackTrace) {
+
+
+
+
+    return '\$0'; // Fallback absoluto
+  }
 }
 
 /// Formatea un valor como moneda redondeado HACIA ARRIBA al siguiente
@@ -178,22 +197,111 @@ void clearFormatCache() {
     
 }
 
+/// Detectar y corregir automáticamente números corruptos
+String _detectAndFixCorruption(String formatted, dynamic originalValue) {
+  // Detectar patrones de corrupción comunes
+  final corruptionPatterns = [
+    RegExp(
+      r'[^\d\.\-\$]',
+    ), // Caracteres que no son dígitos, puntos, guiones o $
+    RegExp(r'[^\x20-\x7E]'), // Caracteres no ASCII imprimibles
+    RegExp(
+      r'[\u0080-\uFFFF]',
+    ), // Caracteres Unicode que pueden aparecer como grises
+  ];
+
+  bool isCorrupted = false;
+  for (final pattern in corruptionPatterns) {
+    if (pattern.hasMatch(formatted)) {
+      isCorrupted = true;
+        
+        
+        
+      break;
+    }
+  }
+
+  if (isCorrupted) {
+      
+    clearFormatCache(); // Limpiar cache inmediatamente
+
+    // Intentar reparar extrayendo solo números
+    final cleanValue = formatted.replaceAll(RegExp(r'[^\d\.]'), '');
+    if (cleanValue.isNotEmpty) {
+      final repaired = formatNumberWithDots(double.tryParse(cleanValue) ?? 0);
+        
+      return repaired;
+    } else {
+        
+      return '0';
+    }
+  }
+
+  return formatted;
+}
+
 /// Formatea una fecha en formato legible dd/MM/yyyy hh:mm AM/PM (12 horas)
 /// Ejemplo: 2025-09-30T14:30:00.000Z -> 30/09/2025 02:30 PM
-String formatDate(DateTime dateTime) => DateTimeUtils.fechaHora12h(dateTime);
+String formatDate(DateTime dateTime) {
+  try {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final year = dateTime.year.toString();
+    
+    // Convertir a formato 12 horas
+    final hour24 = dateTime.hour;
+    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+
+    return '$day/$month/$year ${hour12.toString().padLeft(2, '0')}:$minute $period';
+  } catch (e) {
+      
+    return 'Fecha inválida';
+  }
+}
 
 /// Formatea solo la hora en formato 12 horas con AM/PM
 /// Ejemplo: 14:30 -> 02:30 PM
-String formatTime12h(DateTime dateTime) => DateTimeUtils.hora12h(dateTime);
+String formatTime12h(DateTime dateTime) {
+  try {
+    final hour24 = dateTime.hour;
+    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+
+    return '${hour12.toString().padLeft(2, '0')}:$minute $period';
+  } catch (e) {
+    return 'Hora inválida';
+  }
+}
 
 /// Formatea hora en formato 12h corto (sin padding en hora)
 /// Ejemplo: 14:30 -> 2:30 PM
 String formatTime12hShort(DateTime dateTime) {
-  final h12 = dateTime.hour == 0 ? 12 : (dateTime.hour > 12 ? dateTime.hour - 12 : dateTime.hour);
-  final minute = dateTime.minute.toString().padLeft(2, '0');
-  return '$h12:$minute ${dateTime.hour >= 12 ? 'PM' : 'AM'}';
+  try {
+    final hour24 = dateTime.hour;
+    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+
+    return '$hour12:$minute $period';
+  } catch (e) {
+    return 'Hora inválida';
+  }
 }
 
 /// Formatea una fecha en formato solo fecha dd/MM/yyyy
 /// Ejemplo: 2025-09-30T14:30:00.000Z -> 30/09/2025
-String formatDateOnly(DateTime dateTime) => DateTimeUtils.fecha(dateTime);
+String formatDateOnly(DateTime dateTime) {
+  try {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final year = dateTime.year.toString();
+
+    return '$day/$month/$year';
+  } catch (e) {
+      
+    return 'Fecha inválida';
+  }
+}
