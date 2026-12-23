@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/common/skeleton_list.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -24,10 +25,28 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
   final ClienteService _clienteService = ClienteService();
   final TextEditingController _searchController = TextEditingController();
 
+  /// Todos los clientes; solo se usa si el backend no tiene la página del
+  /// servidor ([_paginadoServidor] en `false`) y hay que filtrar aquí.
   List<Cliente> _clientes = [];
+
+  /// Lo que se pinta: la página que mandó el servidor, o (sin paginación del
+  /// servidor) la lista filtrada en el navegador.
   List<Cliente> _clientesFiltrados = [];
+
+  /// Total de clientes que cumplen el filtro (del servidor, o
+  /// `_clientesFiltrados.length` sin paginación del servidor).
+  int _total = 0;
+  bool _paginadoServidor = true;
   bool _isLoading = false;
   String _filtroEstado = 'todos'; // todos, activos, bloqueados
+  Timer? _debounceBusqueda;
+
+  /// Sube con cada petición: si el usuario sigue escribiendo, la respuesta de
+  /// una búsqueda vieja que llegue tarde se descarta.
+  int _cargaActual = 0;
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
 
   @override
   void initState() {
@@ -37,28 +56,78 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
 
   @override
   void dispose() {
+    _debounceBusqueda?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _cargarClientes() async {
+  String? get _estadoServidor => switch (_filtroEstado) {
+        'activos' => 'activo',
+        'bloqueados' => 'bloqueado',
+        _ => null,
+      };
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarClientes();
+  }
+
+  Future<void> _cargarClientes({bool forzar = false}) async {
+    final carga = ++_cargaActual;
     setState(() => _isLoading = true);
 
     try {
-      final clientes = await _clienteService.obtenerClientes();
-      if (!mounted) return;
+      final pagina = await _clienteService.obtenerClientesPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        q: _searchController.text,
+        estado: _estadoServidor,
+        forzar: forzar,
+      );
+      if (!mounted || carga != _cargaActual) return;
       setState(() {
-        _clientes = clientes;
-        _aplicarFiltros();
+        _paginadoServidor = pagina.esPaginado;
         _isLoading = false;
+        if (pagina.esPaginado) {
+          _clientesFiltrados = pagina.items;
+          _total = pagina.total;
+        } else {
+          _clientes = pagina.items;
+          _aplicarFiltros();
+        }
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || carga != _cargaActual) return;
       setState(() => _isLoading = false);
       showErrorDialog(context, 'Error al cargar clientes: ${errorMessage(e)}');
     }
   }
 
+  /// Cambió el texto o el estado: vuelve a la primera página y recarga.
+  void _filtrosCambiaron({bool esperar = false}) {
+    if (!_paginadoServidor) {
+      _aplicarFiltros();
+      return;
+    }
+    _debounceBusqueda?.cancel();
+    void recargar() {
+      if (!mounted) return;
+      // resetPagina recarga por onCambioPagina; si ya está en la primera, no.
+      if (paginaActual == 0) {
+        _cargarClientes();
+      } else {
+        resetPagina();
+      }
+    }
+
+    if (esperar) {
+      _debounceBusqueda = Timer(const Duration(milliseconds: 400), recargar);
+    } else {
+      recargar();
+    }
+  }
+
+  /// Filtro en el navegador, solo sin paginación del servidor.
   void _aplicarFiltros() {
     List<Cliente> filtrados = List.from(_clientes);
 
@@ -81,7 +150,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
 
     setState(() {
       _clientesFiltrados = filtrados;
-      resetPagina();
+      _total = filtrados.length;
       resetPagina();
     });
   }
@@ -94,7 +163,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
         ScreenHeader(
           icon: Icons.people,
           title: 'Lista de Clientes',
-          badge: '${_clientesFiltrados.length}',
+          badge: '$_total',
           actions: [
             ScreenHeaderAction.secondary(
               icon: Icons.upload_file,
@@ -174,7 +243,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surface,
               ),
-              onChanged: (value) => _aplicarFiltros(),
+              onChanged: (value) => _filtrosCambiaron(esperar: true),
             ),
           ),
           // Filtro por estado
@@ -198,7 +267,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
                 ],
                 onChanged: (value) {
                   setState(() => _filtroEstado = value!);
-                  _aplicarFiltros();
+                  _filtrosCambiaron();
                 },
               ),
             ),
@@ -211,7 +280,7 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
             ),
             child: IconButton(
               icon: Icon(Icons.refresh, color: Colors.white),
-              onPressed: _cargarClientes,
+              onPressed: () => _cargarClientes(forzar: true),
               tooltip: 'Refrescar',
             ),
           ),
@@ -255,6 +324,9 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
   }
 
   Widget _buildClientesList() {
+    // Con paginación del servidor ya llega solo la página actual.
+    final visibles =
+        _paginadoServidor ? _clientesFiltrados : paginarLista(_clientesFiltrados);
     return Container(
       margin: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -268,16 +340,13 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
         children: [
           Expanded(
             child: ListView.separated(
-              itemCount: paginarLista(_clientesFiltrados).length,
+              itemCount: visibles.length,
               separatorBuilder: (context, index) => Divider(height: 1),
-              itemBuilder: (context, index) {
-                final cliente = paginarLista(_clientesFiltrados)[index];
-                return _buildClienteItem(cliente);
-              },
+              itemBuilder: (context, index) => _buildClienteItem(visibles[index]),
             ),
           ),
           buildPaginacion(
-            totalItems: _clientesFiltrados.length,
+            totalItems: _total,
             accentColor: AppTheme.primary,
           ),
         ],
@@ -557,13 +626,24 @@ class _ClientesListScreenState extends State<ClientesListScreen> with Paginacion
     if (resultado is Cliente) {
       if (!mounted) return;
       setState(() {
-        final i = _clientes.indexWhere((c) => c.id != null && c.id == resultado.id);
-        if (i >= 0) {
-          _clientes[i] = resultado;
+        if (_paginadoServidor) {
+          final i = _clientesFiltrados
+              .indexWhere((c) => c.id != null && c.id == resultado.id);
+          if (i >= 0) {
+            _clientesFiltrados[i] = resultado;
+          } else {
+            _clientesFiltrados.insert(0, resultado);
+            _total++;
+          }
         } else {
-          _clientes.insert(0, resultado);
+          final i = _clientes.indexWhere((c) => c.id != null && c.id == resultado.id);
+          if (i >= 0) {
+            _clientes[i] = resultado;
+          } else {
+            _clientes.insert(0, resultado);
+          }
+          _aplicarFiltros();
         }
-        _aplicarFiltros();
       });
     }
     if (resultado != null) {

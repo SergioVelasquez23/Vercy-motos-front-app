@@ -6,12 +6,40 @@ import '../config/endpoints_config.dart';
 import '../utils/api_error.dart';
 import 'base_api_service.dart';
 
+/// Una página de clientes del servidor.
+///
+/// [esPaginado] es `false` cuando el backend todavía no tiene
+/// `GET /api/clientes/pagina` (respondió 404): entonces [items] trae todos los
+/// clientes, [total] es `items.length` y la pantalla sigue filtrando y
+/// paginando en el navegador, como antes.
+class PaginaClientes {
+  final List<Cliente> items;
+  final int total;
+  final bool esPaginado;
+  const PaginaClientes(this.items, this.total, this.esPaginado);
+}
+
 class ClienteService {
   final EndpointsConfig _config = EndpointsConfig();
   final BaseApiService _api = BaseApiService();
 
   String get baseUrl => '${_config.currentBaseUrl}/api/clientes';
   static const _timeout = Duration(seconds: 30);
+
+  /// Lista completa en memoria, compartida por todas las instancias: seis
+  /// pantallas (facturación, cotización, pedidos, reportes…) la pedían cada una
+  /// al abrirse y son ~3000 clientes por viaje. Se invalida al crear, editar,
+  /// bloquear, activar o deshabilitar un cliente.
+  static List<Cliente>? _cacheTodos;
+  static DateTime? _cacheTodosEn;
+  static Future<List<Cliente>>? _cargaEnCurso;
+  static const _vigenciaCache = Duration(minutes: 5);
+
+  /// Olvida la lista en memoria; la próxima lectura va al servidor.
+  static void invalidarCache() {
+    _cacheTodos = null;
+    _cacheTodosEn = null;
+  }
 
   /// Headers con Authorization (Bearer) desde BaseApiService
   Future<Map<String, String>> get _headers => _api.getHeaders();
@@ -27,10 +55,83 @@ class ClienteService {
 
   // CRUD
 
-  /// Obtener todos los clientes
-  Future<List<Cliente>> obtenerClientes() async {
+  /// Obtener todos los clientes. Sirve la copia en memoria si tiene menos de
+  /// 5 minutos (pasa [forzar] para ir al servidor). Dos pantallas que piden a
+  /// la vez comparten la misma petición.
+  Future<List<Cliente>> obtenerClientes({bool forzar = false}) async {
+    final cache = _cacheTodos;
+    final cacheEn = _cacheTodosEn;
+    if (!forzar &&
+        cache != null &&
+        cacheEn != null &&
+        DateTime.now().difference(cacheEn) < _vigenciaCache) {
+      return List.of(cache);
+    }
+    final enCurso = _cargaEnCurso;
+    if (enCurso != null) return List.of(await enCurso);
+
+    final carga = _traerTodos();
+    _cargaEnCurso = carga;
     try {
-        
+      final clientes = await carga;
+      _cacheTodos = clientes;
+      _cacheTodosEn = DateTime.now();
+      return List.of(clientes);
+    } finally {
+      if (identical(_cargaEnCurso, carga)) _cargaEnCurso = null;
+    }
+  }
+
+  /// Una página de clientes filtrada en el servidor.
+  ///
+  /// [estado]: `activo`, `bloqueado` o `null` para todos. [q]: palabras a
+  /// buscar en nombre, apellidos, razón social, documento, correo y teléfono.
+  Future<PaginaClientes> obtenerClientesPagina({
+    required int page,
+    required int size,
+    String? q,
+    String? estado,
+    bool forzar = false,
+  }) async {
+    final params = <String, String>{
+      'page': '$page',
+      'size': '$size',
+      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+      if (estado != null && estado.isNotEmpty) 'estado': estado,
+    };
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/pagina').replace(queryParameters: params),
+          headers: await _headers,
+        )
+        .timeout(_timeout);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      if (data is Map && data['content'] is List) {
+        final items = (data['content'] as List)
+            .map((j) => Cliente.fromJson(j))
+            .toList();
+        final total = (data['totalElements'] as num?)?.toInt() ?? items.length;
+        return PaginaClientes(items, total, true);
+      }
+      throw Exception('Estructura de respuesta inesperada');
+    }
+
+    // Backend sin el endpoint nuevo (desplegado antes que este front):
+    // se cae a la lista completa para que la pantalla siga funcionando.
+    if (response.statusCode == 404) {
+      final todos = await obtenerClientes(forzar: forzar);
+      return PaginaClientes(todos, todos.length, false);
+    }
+
+    throwBackendError(response.body, response.statusCode,
+        prefix: 'Error al obtener clientes');
+  }
+
+  Future<List<Cliente>> _traerTodos() async {
+    try {
+
       final response = await http.get(
         Uri.parse(baseUrl),
         headers: await _headers,
@@ -119,6 +220,7 @@ class ClienteService {
       ).timeout(_timeout);
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        invalidarCache();
         return Cliente.fromJson(json.decode(response.body));
       }
 
@@ -138,6 +240,7 @@ class ClienteService {
       ).timeout(_timeout);
 
       if (response.statusCode == 200) {
+        invalidarCache();
         return Cliente.fromJson(json.decode(response.body));
       }
 
@@ -155,6 +258,7 @@ class ClienteService {
         headers: await _headers,
         body: json.encode({'estado': 'inactivo'}),
       );
+      if (response.statusCode == 200) invalidarCache();
       return response.statusCode == 200;
     } catch (e) {
         
@@ -234,6 +338,7 @@ class ClienteService {
       );
 
       if (response.statusCode == 200) {
+        invalidarCache();
         return Cliente.fromJson(json.decode(response.body));
       }
 
@@ -252,6 +357,7 @@ class ClienteService {
       );
 
       if (response.statusCode == 200) {
+        invalidarCache();
         return Cliente.fromJson(json.decode(response.body));
       }
 
@@ -351,6 +457,7 @@ class ClienteService {
       var response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        invalidarCache();
         final data = json.decode(response.body);
 
         // El backend puede devolver errores como número o como lista
@@ -415,6 +522,7 @@ class ClienteService {
       var response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        invalidarCache();
         final data = json.decode(response.body);
 
         // El backend puede devolver errores como número o como lista
