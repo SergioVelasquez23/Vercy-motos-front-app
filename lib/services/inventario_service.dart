@@ -7,6 +7,7 @@ import '../models/movimiento_inventario.dart';
 import '../config/api_config.dart';
 import '../utils/api_error.dart';
 import 'base_api_service.dart';
+import 'pagina_servidor.dart';
 
 class InventarioService {
   final BaseApiService _apiService = BaseApiService();
@@ -37,12 +38,46 @@ class InventarioService {
 
       if (response.success && response.data != null) {
         return response.data!;
-      } else {
-        return [];
       }
+      throw Exception(response.message.isNotEmpty
+          ? response.message
+          : 'No se pudieron obtener los movimientos');
     } catch (e) {
-      return [];
+      // Antes devolvía una lista vacía: el historial decía "sin movimientos"
+      // cuando en realidad no habían cargado.
+      wrapOrThrow(e, context: 'Error al obtener movimientos de inventario');
     }
+  }
+
+  /// Una página de movimientos filtrada por el servidor
+  /// (`GET /api/inventario/movimientos/pagina`), los más recientes primero.
+  /// En [PaginaServidor.extra] llegan `productos` y `tipos`: los valores del
+  /// rango de fechas, para los desplegables. Con un backend sin ese endpoint
+  /// devuelve los de [getMovimientosInventario] con `esPaginado: false`.
+  Future<PaginaServidor<MovimientoInventario>> obtenerMovimientosPagina({
+    required int page,
+    required int size,
+    DateTime? desde,
+    DateTime? hasta,
+    String? producto,
+    String? tipo,
+    String? texto,
+  }) async {
+    final pagina = await pedirPaginaServidor(
+      Uri.parse(_buildUrl(path: 'movimientos/pagina')).replace(
+        queryParameters: parametrosPagina(page, size, {
+          'desde': desde?.toIso8601String(),
+          'hasta': hasta?.toIso8601String(),
+          'producto': producto,
+          'tipo': tipo,
+          'q': texto,
+        }),
+      ),
+      MovimientoInventario.fromJson,
+      contextoError: 'Error al obtener movimientos de inventario',
+      timeout: _timeout,
+    );
+    return pagina ?? PaginaServidor.completa(await getMovimientosInventario());
   }
 
   // Registrar un movimiento de inventario

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +8,7 @@ import '../models/movimiento_inventario.dart';
 import '../services/inventario_service.dart';
 import '../widgets/loading_indicator.dart';
 import '../utils/api_error.dart';
+import '../utils/pagination_mixin.dart';
 
 class HistorialInventarioScreen extends StatefulWidget {
   const HistorialInventarioScreen({super.key});
@@ -16,7 +18,8 @@ class HistorialInventarioScreen extends StatefulWidget {
       _HistorialInventarioScreenState();
 }
 
-class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
+class _HistorialInventarioScreenState extends State<HistorialInventarioScreen>
+    with PaginacionMixin<HistorialInventarioScreen> {
   final InventarioService _inventarioService = InventarioService();
 
   // Estados de UI
@@ -34,6 +37,27 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
   // Controladores
   final TextEditingController _searchController = TextEditingController();
 
+  /// El servidor filtra y pagina (`/api/inventario/movimientos/pagina`):
+  /// antes se bajaban hasta 2000 movimientos y se filtraba aquí. Sin ese
+  /// endpoint se vuelve a lo de antes ([_aplicarFiltrosLocal]).
+  bool _paginadoServidor = true;
+  int _total = 0;
+  Timer? _debounceFiltros;
+  /// Productos y tipos con movimientos en el rango de fechas (del servidor).
+  List<String> _productosDelRango = [];
+  List<String> _tiposDelRango = [];
+
+  @override
+  int get itemsPorPaginaPorDefecto => 50;
+
+  @override
+  void onCambioPagina() {
+    if (_paginadoServidor) _cargarMovimientos();
+  }
+
+  List<MovimientoInventario> get _visibles =>
+      _paginadoServidor ? _movimientosFiltrados : paginarLista(_movimientosFiltrados);
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +66,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
 
   @override
   void dispose() {
+    _debounceFiltros?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -50,30 +75,40 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
     setState(() => _isLoading = true);
 
     try {
-        
-      final movimientos = await _inventarioService.getMovimientosInventario();
-        
-
-      if (movimientos.isNotEmpty) {
-          
-      }
+      final desde = DateTime(_fechaDesde.year, _fechaDesde.month, _fechaDesde.day);
+      final hasta = DateTime(_fechaHasta.year, _fechaHasta.month, _fechaHasta.day, 23, 59, 59, 999);
+      final pagina = await _inventarioService.obtenerMovimientosPagina(
+        page: paginaActual,
+        size: itemsPorPagina,
+        desde: desde,
+        hasta: hasta,
+        producto: _productoSeleccionado == 'Todos los productos' ? null : _productoSeleccionado,
+        tipo: _tipoMovimientoSeleccionado == '-- Tipo --' ? null : _tipoMovimientoSeleccionado,
+        texto: _searchController.text,
+      );
+      if (!mounted) return;
 
       setState(() {
-        _movimientos = movimientos;
-        _movimientosFiltrados = movimientos;
+        _paginadoServidor = pagina.esPaginado;
+        _movimientos = pagina.items;
+        _movimientosFiltrados = pagina.items;
+        _total = pagina.total;
+        _productosDelRango = List<String>.from(pagina.extra['productos'] ?? const []);
+        _tiposDelRango = List<String>.from(pagina.extra['tipos'] ?? const []);
         _isLoading = false;
         _error = '';
       });
 
-      _aplicarFiltros();
+      if (!pagina.esPaginado) _aplicarFiltrosLocal();
     } catch (e) {
-        
+      if (!mounted) return;
       setState(() {
         _error = errorMessage(e);
         _isLoading = false;
       });
     }
   }
+
 
   // ✅ COMENTADO: Este método no se usa porque el endpoint no existe
   // Future<void> _sincronizarInventario() async {
@@ -217,7 +252,26 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
   //   }
   // }
 
+  /// Un filtro cambió: primera página (con una pausa corta para no pedir una
+  /// por tecla), o el filtro local con un backend sin paginación.
   void _aplicarFiltros() {
+    if (!_paginadoServidor) {
+      _aplicarFiltrosLocal();
+      resetPagina();
+      return;
+    }
+    _debounceFiltros?.cancel();
+    _debounceFiltros = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      if (paginaActual != 0) {
+        resetPagina(); // recarga por onCambioPagina
+      } else {
+        _cargarMovimientos();
+      }
+    });
+  }
+
+  void _aplicarFiltrosLocal() {
       
       
       
@@ -267,6 +321,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
        
     setState(() {
       _movimientosFiltrados = filtrados;
+      _total = filtrados.length;
     });
   }
 
@@ -293,6 +348,15 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
   // Obtener lista de productos disponibles
   List<String> get _productosDisponibles {
     Set<String> productos = {'Todos los productos'};
+    if (_paginadoServidor) {
+      // La página trae solo 50: los valores salen del servidor, y el elegido
+      // se mantiene aunque ya no esté en el rango.
+      return (productos
+            ..addAll(_productosDelRango)
+            ..add(_productoSeleccionado))
+          .toList()
+        ..sort();
+    }
     for (var movimiento in _movimientos) {
       if (movimiento.productoNombre.isNotEmpty) {
         productos.add(movimiento.productoNombre);
@@ -304,6 +368,13 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
   // Obtener lista de tipos de movimiento
   List<String> get _tiposMovimientoDisponibles {
     Set<String> tipos = {'-- Tipo --'};
+    if (_paginadoServidor) {
+      return (tipos
+            ..addAll(_tiposDelRango)
+            ..add(_tipoMovimientoSeleccionado))
+          .toList()
+        ..sort();
+    }
     for (var movimiento in _movimientos) {
       if (movimiento.tipoMovimiento.isNotEmpty) {
         tipos.add(movimiento.tipoMovimiento);
@@ -747,10 +818,9 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                 // CONTENIDO QUE OCUPA TODO EL RESTO
                                 Expanded(
                                   child: ListView.builder(
-                                    itemCount: _movimientosFiltrados.length,
+                                    itemCount: _visibles.length,
                                     itemBuilder: (context, index) {
-                                      final movimiento =
-                                          _movimientosFiltrados[index];
+                                      final movimiento = _visibles[index];
                                       bool esEntrada = movimiento.tipoMovimiento
                                           .toLowerCase()
                                           .contains('entrada');
@@ -989,6 +1059,7 @@ class _HistorialInventarioScreenState extends State<HistorialInventarioScreen> {
                                     },
                                   ),
                                 ),
+                                buildPaginacion(totalItems: _total),
                               ],
                             ),
                           ),
