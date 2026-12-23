@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/currency_utils.dart';
 import '../../utils/api_error.dart';
 import '../../utils/snackbar_helper.dart';
+import '../../utils/datetime_utils.dart';
 
 class DocumentoSoporteDialog extends StatefulWidget {
   /// Cuando se pasa, el dialog pre-llena todo desde la compra y solo
@@ -131,7 +132,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
 
   void _initFechaVencimiento() {
     final due = widget.compra?.fechaVencimiento ?? DateTime.now().add(const Duration(days: 30));
-    _dueDateCtrl.text = DateFormat('yyyy-MM-dd').format(due);
+    _dueDateCtrl.text = DateTimeUtils.fechaIso(due);
   }
 
   void _initCamposLegacy() {
@@ -160,7 +161,11 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
         _proveedores = lista;
         _matchProveedorPorNit();
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        showWarningSnackBar(context, 'No se pudieron cargar los proveedores. Inténtalo de nuevo.');
+      }
+    }
   }
 
   void _matchProveedorPorNit() {
@@ -293,7 +298,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
     final compra = widget.compra!;
     final p = _proveedorEncontrado;
     final fechaCompra = compra.fechaCreacion;
-    final date = DateFormat('yyyy-MM-dd').format(fechaCompra);
+    final date = DateTimeUtils.fechaIso(fechaCompra);
     final time = DateFormat('HH:mm:ss').format(fechaCompra);
 
     // Número de documento: usar numeroFactura de la compra (sin prefijo si tiene)
@@ -504,7 +509,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
     String? codigoPais,
   }) {
     final now = DateTime.now();
-    final date = DateFormat('yyyy-MM-dd').format(now);
+    final date = DateTimeUtils.fechaIso(now);
     final time = DateFormat('HH:mm:ss').format(now);
     final docNum = now.millisecondsSinceEpoch ~/ 1000;
     final dueDate = _dueDateCtrl.text.isNotEmpty ? _dueDateCtrl.text : date;
@@ -907,7 +912,7 @@ class _DocumentoSoporteDialogState extends State<DocumentoSoporteDialog> {
             title: Text(_esResidente ? 'Proveedor colombiano (residente)' : 'Proveedor extranjero', style: TextStyle(fontSize: 13, color: cs.onSurface)),
             subtitle: Text(_esResidente ? 'Operación tipo 9' : 'Operación tipo 10', style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha:0.5))),
             value: _esResidente,
-            activeColor: AppTheme.success,
+            activeThumbColor: AppTheme.success,
             onChanged: (v) => setState(() => _esResidente = v),
           ),
         ),

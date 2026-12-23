@@ -122,16 +122,12 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
       _selectedIds.clear();
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          errores == 0
-              ? '$eliminados pedido(s) eliminado(s) exitosamente'
-              : '$eliminados eliminado(s), $errores con error',
-        ),
-        backgroundColor: errores == 0 ? Colors.green : Colors.orange,
-      ),
-    );
+    if (!mounted) return;
+    if (errores == 0) {
+      showSuccessSnackBar(context, '$eliminados pedido(s) eliminado(s) exitosamente');
+    } else {
+      showWarningSnackBar(context, '$eliminados eliminado(s), $errores con error');
+    }
 
     _cargarPedidosHoy();
   }
@@ -159,15 +155,15 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
           children: [
             Text(
               'Esta accion eliminara permanentemente ${ids.length} pedido(s) de la base de datos.',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.withOpacity(0.3)),
+                border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -191,7 +187,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
               Text(
                 'IDs:',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -201,7 +197,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                 (id) => Text(
                   '  - ${id.length > 20 ? '${id.substring(0, 20)}...' : id}',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: 11,
                     fontFamily: 'monospace',
                   ),
@@ -215,23 +211,23 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 labelText: 'Razón de la eliminación (opcional)',
-                labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 hintText: 'Ej: Pedido duplicado, error en facturación...',
                 hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.5),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.5),
                 ),
                 filled: true,
                 fillColor: Theme.of(context).scaffoldBackgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7).withOpacity(0.3),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7).withValues(alpha: 0.3),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
@@ -247,7 +243,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
             onPressed: () => Navigator.pop(context, null),
             child: Text(
               'Cancelar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
             ),
           ),
           ElevatedButton.icon(
@@ -328,7 +324,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                 Text(
                   'Pedidos facturados de hoy: ${_pedidosHoy.length}',
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.7),
+                    color: onSurface.withValues(alpha: 0.7),
                     fontSize: 14,
                   ),
                 ),
@@ -371,7 +367,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -379,11 +375,11 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Pegar ID del pedido para eliminar...',
-                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3),
                   ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
@@ -448,7 +444,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
           ),
           style: OutlinedButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.onSurface,
-            side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.3)),
+            side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.3)),
           ),
         ),
         const SizedBox(width: 12),
@@ -457,7 +453,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.1),
+              color: Colors.red.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -509,7 +505,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
             const SizedBox(height: 12),
             Text(
               _errorMessage!,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -532,7 +528,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
             const SizedBox(height: 16),
             Text(
               'No hay pedidos facturados hoy',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 18),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 18),
             ),
           ],
         ),
@@ -570,7 +566,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'ID',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -581,7 +577,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'Cliente',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -592,7 +588,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'Items',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -603,7 +599,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'Total',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -614,7 +610,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'Pago',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -625,7 +621,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                   child: Text(
                     'Hora',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -642,7 +638,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
               itemCount: _pedidosHoy.length,
               separatorBuilder: (_, __) => Divider(
                 height: 1,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1),
               ),
               itemBuilder: (context, index) {
                 final pedido = _pedidosHoy[index];
@@ -671,7 +667,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
         : hora;
 
     return Container(
-      color: isSelected ? Colors.red.withOpacity(0.08) : Colors.transparent,
+      color: isSelected ? Colors.red.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(
         onTap: () {
           setState(() {
@@ -746,7 +742,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                 flex: 1,
                 child: Text(
                   '${pedido.items.length}',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
                 ),
               ),
               // Total
@@ -770,7 +766,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withOpacity(0.15),
+                    color: AppTheme.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -790,7 +786,7 @@ class _EliminarPedidosScreenState extends State<EliminarPedidosScreen> {
                 flex: 2,
                 child: Text(
                   fechaPago,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
                 ),
               ),
               // Acción eliminar individual

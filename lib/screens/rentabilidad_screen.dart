@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../services/libro_contable_service.dart';
 import '../services/pdf_service.dart';
@@ -9,6 +8,8 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/datetime_utils.dart';
+import '../utils/format_utils.dart';
 
 /// Rentabilidad por Producto y Cliente: responde "¿qué productos son más
 /// rentables?", "¿cuáles tienen mucha venta pero poco margen?" y "¿qué
@@ -225,7 +226,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: seleccionado ? Theme.of(context).primaryColor.withOpacity(0.15) : Colors.transparent,
+          color: seleccionado ? Theme.of(context).primaryColor.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: seleccionado ? Theme.of(context).primaryColor : Colors.grey.shade300,
@@ -260,7 +261,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
               _buildTituloSeccion('Productos más rentables', Icons.emoji_events, Colors.teal),
               const SizedBox(height: 4),
               Text(
-                'Margen promedio del período: ${_formatearPorcentaje(margenPromedio)} · '
+                'Margen promedio del período: ${formatPorcentaje(margenPromedio)} · '
                 '${_resultadoProductos!['cantidadProductosAnalizados']} productos analizados',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
@@ -274,7 +275,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
                   valorKey: 'utilidad',
                   color: Colors.teal,
                   subtitulo: (item) =>
-                      'Ventas \$${_formatearMonto(item['ventas'])} · Margen ${_formatearPorcentaje(item['margenPorcentaje'])}',
+                      'Ventas \$${formatNumberWithDots(item['ventas'])} · Margen ${formatPorcentaje(item['margenPorcentaje'])}',
                 ),
             ],
           ),
@@ -304,7 +305,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
                   nombreKey: 'productoNombre',
                   valorKey: 'cantidadVendida',
                   color: Colors.indigo,
-                  subtitulo: (item) => '${_formatearMonto(item['cantidadVendida'])} unidades vendidas',
+                  subtitulo: (item) => '${formatNumberWithDots(item['cantidadVendida'])} unidades vendidas',
                   margenKey: 'margenPorcentaje',
                 ),
             ],
@@ -329,7 +330,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
               _buildTituloSeccion('Clientes que más utilidad generan', Icons.people, Colors.deepPurple),
               const SizedBox(height: 4),
               Text(
-                'Margen promedio del período: ${_formatearPorcentaje(margenPromedio)} · '
+                'Margen promedio del período: ${formatPorcentaje(margenPromedio)} · '
                 '${_resultadoClientes!['cantidadClientesAnalizados']} clientes analizados',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
@@ -343,8 +344,8 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
                   valorKey: 'utilidad',
                   color: Colors.deepPurple,
                   subtitulo: (item) =>
-                      'Ventas \$${_formatearMonto(item['ventas'])} · ${item['numeroPedidos']} pedidos · '
-                      'Margen ${_formatearPorcentaje(item['margenPorcentaje'])}',
+                      'Ventas \$${formatNumberWithDots(item['ventas'])} · ${item['numeroPedidos']} pedidos · '
+                      'Margen ${formatPorcentaje(item['margenPorcentaje'])}',
                 ),
             ],
           ),
@@ -491,7 +492,7 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
       'clientes': _resultadoClientes,
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateFormat('HH:mm').format(ahora),
+      'hora': DateTimeUtils.hora(ahora),
       'fechaDesde': formatearFechaCorta(_rangoSeleccionado!.start),
       'fechaHasta': formatearFechaCorta(_rangoSeleccionado!.end),
       'generadoPor': userProvider.userName ?? 'Sistema',
@@ -534,23 +535,4 @@ class _RentabilidadScreenState extends State<RentabilidadScreen> {
     }
   }
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
-
-  String _formatearPorcentaje(dynamic porcentaje) {
-    if (porcentaje == null) return '0%';
-    try {
-      final valor = double.parse(porcentaje.toString());
-      return '${valor.toStringAsFixed(1)}%';
-    } catch (e) {
-      return '0%';
-    }
-  }
 }

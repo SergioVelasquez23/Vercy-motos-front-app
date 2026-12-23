@@ -345,14 +345,11 @@ class _ProveedoresScreenState extends State<ProveedoresScreen> with SubmitGuard 
 
         if (mounted) {
           Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(success
-                  ? 'Proveedor desactivado exitosamente'
-                  : 'Error al desactivar proveedor'),
-              backgroundColor: success ? Colors.orange : Colors.red,
-            ),
-          );
+          if (success) {
+            showSuccessSnackBar(context, 'Proveedor desactivado exitosamente');
+          } else {
+            showErrorSnackBar(context, 'Error al desactivar proveedor');
+          }
           if (success) await _cargarProveedores();
         }
       } catch (e) {

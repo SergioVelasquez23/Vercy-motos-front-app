@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/skeleton_list.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../models/cotizacion.dart';
@@ -20,6 +21,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/common/screen_header.dart';
 import '../utils/snackbar_helper.dart';
+import '../utils/submit_guard.dart';
 import '../config/constants.dart';
 
 class CotizacionesListScreen extends StatefulWidget {
@@ -28,7 +30,7 @@ class CotizacionesListScreen extends StatefulWidget {
 }
 
 class _CotizacionesListScreenState extends State<CotizacionesListScreen>
-    with PaginacionMixin<CotizacionesListScreen> {
+    with PaginacionMixin<CotizacionesListScreen>, SubmitGuard {
   final CotizacionService _cotizacionService = CotizacionService();
   final ClienteService _clienteService = ClienteService();
   final NegocioInfoService _negocioInfoService = NegocioInfoService();
@@ -100,12 +102,22 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
   }
 
   Future<void> _convertirEnPedidoAsesor(Cotizacion cotizacion) async {
+    if (submitInProgress) {
+      showInfoSnackBar(context, 'Se está convirtiendo una cotización. Espera a que termine.');
+      return;
+    }
+    await runGuarded(() => _convertirEnPedidoAsesorImpl(cotizacion));
+  }
+
+  Future<void> _convertirEnPedidoAsesorImpl(Cotizacion cotizacion) async {
     // Antes de confirmar, ver qué hay en bodega: lo que no alcance se excluye del pedido.
     // Si la verificación falla no se bloquea la conversión, solo no se muestra el detalle.
     List<DisponibilidadItem>? disponibilidad;
     try {
       disponibilidad = await _cotizacionService.verificarDisponibilidad(cotizacion.items);
-    } catch (_) {}
+    } catch (e) {
+      appLog('⚠️ No se pudo verificar disponibilidad: $e');
+    }
     if (!mounted) return;
 
     final confirmar = await showDialog<bool>(
@@ -184,7 +196,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
             _buildEstadisticas(),
             Expanded(
               child: _isLoading
-                  ? Center(child: CircularProgressIndicator())
+                  ? const SkeletonList(itemCount: 8)
                   : _cotizacionesFiltradas.isEmpty
                   ? _buildEmptyState()
                   : _buildCotizacionesList(),
@@ -229,8 +241,8 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
               style: TextStyle(color: onSurface),
               decoration: InputDecoration(
                 hintText: 'Buscar cotización...',
-                hintStyle: TextStyle(color: onSurface.withOpacity(0.6)),
-                prefixIcon: Icon(Icons.search, color: onSurface.withOpacity(0.7)),
+                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.6)),
+                prefixIcon: Icon(Icons.search, color: onSurface.withValues(alpha: 0.7)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -249,7 +261,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
           SizedBox(
             width: isMobile ? 160 : 220,
             child: DropdownButtonFormField<String>(
-              value: _filtroEstado,
+              initialValue: _filtroEstado,
               dropdownColor: Theme.of(context).colorScheme.surface,
               style: TextStyle(color: onSurface),
               isExpanded: true,
@@ -325,7 +337,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color),
       ),
@@ -422,7 +434,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        color: estadoColor.withOpacity(0.1),
+        color: estadoColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(_getEstadoIcon(cotizacion.estado), color: estadoColor),
@@ -524,7 +536,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.1),
+            color: AppTheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
@@ -758,7 +770,9 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
             codigoPorId[p.id] = p.codigo!;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        appLog('⚠️ Sin códigos de producto para el PDF: $e');
+      }
 
       // Preparar datos del resumen para el PDF
       final resumen = {
@@ -847,18 +861,7 @@ class _CotizacionesListScreenState extends State<CotizacionesListScreen>
 
       setState(() => _isLoading = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white),
-              SizedBox(width: 8),
-              Text('PDF de cotización generado correctamente'),
-            ],
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
+      showSuccessSnackBar(context, 'PDF de cotización generado correctamente');
     } catch (e) {
       setState(() => _isLoading = false);
       showErrorDialog(context, 'Error al generar PDF: ${errorMessage(e)}');

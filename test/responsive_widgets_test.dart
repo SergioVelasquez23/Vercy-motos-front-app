@@ -127,6 +127,7 @@ void main() {
           onGuardarYPagar: () {},
           onGuardarComoDeuda: () {},
           onVistaPrevia: () {},
+          totalAPagar: 119000,
         ),
       );
       expect(tester.takeException(), isNull);

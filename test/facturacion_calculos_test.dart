@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vercy_motos/models/item_pedido.dart';
 import 'package:vercy_motos/utils/facturacion_calculos.dart';
 
 void main() {
@@ -136,5 +137,122 @@ void main() {
 
       expect(r.precioUnitario.isFinite, isTrue);
     });
+  });
+
+  // Los casos marcados [PARIDAD] están repetidos, con los mismos números, en
+  // el backend (CalculadoraTotalesVentaTest). Si cambias la fórmula, cambia
+  // los dos lados.
+  group('calcularTotalesVenta', () {
+    test('[PARIDAD] sin retenciones: base + IVA', () {
+      final t = calcularTotalesVenta(
+        subtotal: 120000,
+        totalImpuestos: 17100,
+        descuentoProductos: 10000,
+      );
+      expect(t.baseGravable, 110000);
+      expect(t.total, 127100);
+    });
+
+    test('[PARIDAD] el descuento general reduce la base y el total', () {
+      final t = calcularTotalesVenta(
+        subtotal: 120000,
+        totalImpuestos: 17100,
+        descuentoProductos: 10000,
+        descuentoGeneral: 5000,
+      );
+      expect(t.totalDescuentos, 15000);
+      expect(t.baseGravable, 105000);
+      expect(t.total, 122100);
+    });
+
+    test('[PARIDAD] retención y reteICA sobre la base, reteIVA sobre el IVA', () {
+      final t = calcularTotalesVenta(
+        subtotal: 1000000,
+        totalImpuestos: 190000,
+        retencionPct: 2.5,
+        reteIVAPct: 15,
+        reteICAPct: 0.966,
+      );
+      expect(t.retencionValor, 25000);
+      expect(t.reteIVAValor, 28500);
+      expect(t.reteICAValor, 9660);
+      expect(t.totalRetenciones, 63160);
+      expect(t.total, 1126840);
+    });
+
+    test('[PARIDAD] con descuentos, las retenciones usan la base ya descontada', () {
+      final t = calcularTotalesVenta(
+        subtotal: 100000,
+        totalImpuestos: 19000,
+        descuentoProductos: 5000,
+        descuentoGeneral: 3000,
+        retencionPct: 2,
+        reteIVAPct: 15,
+        reteICAPct: 0.5,
+      );
+      expect(t.baseGravable, 92000);
+      expect(t.retencionValor, 1840);
+      expect(t.reteIVAValor, 2850);
+      expect(t.reteICAValor, 460);
+      expect(t.total, 105850);
+    });
+
+    test('[PARIDAD] descuentos mayores al subtotal no dan base ni total negativos', () {
+      final t = calcularTotalesVenta(
+        subtotal: 10000,
+        totalImpuestos: 0,
+        descuentoGeneral: 15000,
+        retencionPct: 2,
+      );
+      expect(t.baseGravable, 0);
+      expect(t.retencionValor, 0);
+      expect(t.total, 0);
+    });
+
+    test('[PARIDAD] redondea a centavos', () {
+      // 12345 × 2,37 % = 292,5765
+      final t = calcularTotalesVenta(
+        subtotal: 12345,
+        totalImpuestos: 0,
+        retencionPct: 2.37,
+      );
+      expect(t.retencionValor, 292.58);
+      expect(t.total, 12052.42);
+    });
+  });
+
+  group('calcularTotalesFactura', () {
+    // 2 × 50.000 con 10% de descuento e IVA 19% sobre la base con descuento,
+    // más 1 × 20.000 sin impuestos.
+    const items = [
+      ItemPedido(
+        productoId: 'a',
+        cantidad: 2,
+        precioUnitario: 50000,
+        valorDescuento: 10000,
+        valorImpuesto: 17100,
+      ),
+      ItemPedido(productoId: 'b', cantidad: 1, precioUnitario: 20000),
+    ];
+
+    test('suma las líneas y aplica la fórmula única', () {
+      final t = calcularTotalesFactura(items: items, dctoGeneral: 5000, reteIVAPct: 15);
+      expect(t.subtotal, 120000);
+      expect(t.totalImpuestos, 17100);
+      expect(t.descuentoProductos, 10000);
+      expect(t.totalDescuentos, 15000);
+      expect(t.reteIVAValor, 2565);
+      expect(t.total, 105000 + 17100 - 2565);
+    });
+
+    test('sin items todo es 0', () {
+      final t = calcularTotalesFactura(items: const []);
+      expect(t.total, 0);
+      expect(t.subtotal, 0);
+    });
+  });
+
+  test('el AIU es informativo y se calcula sobre el subtotal', () {
+    expect(valorAiuInformativo(100000, 10), 10000);
   });
 }

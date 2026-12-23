@@ -1,4 +1,5 @@
 import 'item_cotizacion.dart';
+import '../utils/facturacion_calculos.dart';
 
 class Cotizacion {
   String? id;
@@ -83,41 +84,31 @@ class Cotizacion {
 
   // Método: calcularTotales
   void calcularTotales() {
-    // 1. Calcular valores de impuestos y descuentos de cada item
     for (var item in items) {
-      item.calcularValorImpuesto();
-      item.calcularValorDescuento();
+      item.recalcularMontos();
     }
 
-    // 2. Calcular subtotal
-    subtotal = items.fold(0.0, (sum, item) => sum + item.subtotal);
+    final descuentoGeneralCalculado = tipoDescuentoGeneral == 'Porcentaje'
+        ? items.fold(0.0, (sum, item) => sum + item.subtotal) * descuentoGeneral / 100.0
+        : descuentoGeneral;
 
-    // 3. Calcular total de impuestos
-    totalImpuestos = items.fold(0.0, (sum, item) => sum + item.valorImpuesto);
-
-    // 4. Calcular descuento de productos
-    descuentoProductos = items.fold(
-      0.0,
-      (sum, item) => sum + item.valorDescuento,
+    // Misma fórmula que la factura (ver calcularTotalesVenta).
+    final t = calcularTotalesFactura(
+      items: items,
+      retencionPct: retencion,
+      reteIVAPct: reteIVA,
+      reteICAPct: reteICA,
+      dctoGeneral: descuentoGeneralCalculado,
     );
-
-    // 5. Calcular descuento general (si es porcentaje, convertirlo a valor)
-    double descuentoGeneralCalculado = descuentoGeneral;
-    if (tipoDescuentoGeneral == 'Porcentaje') {
-      descuentoGeneralCalculado = (subtotal * descuentoGeneral) / 100.0;
-    }
-
-    // 6. Calcular total de descuentos
-    totalDescuentos = descuentoGeneralCalculado + descuentoProductos;
-
-    // 7. Calcular retenciones
-    valorRetencion = (subtotal * retencion) / 100.0;
-    valorReteIVA = (totalImpuestos * reteIVA) / 100.0;
-    valorReteICA = (subtotal * reteICA) / 100.0;
-    totalRetenciones = valorRetencion + valorReteIVA + valorReteICA;
-
-    // 8. Calcular total final
-    totalFinal = subtotal + totalImpuestos - totalDescuentos - totalRetenciones;
+    subtotal = t.subtotal;
+    totalImpuestos = t.totalImpuestos;
+    descuentoProductos = t.descuentoProductos;
+    totalDescuentos = t.totalDescuentos;
+    valorRetencion = t.retencionValor;
+    valorReteIVA = t.reteIVAValor;
+    valorReteICA = t.reteICAValor;
+    totalRetenciones = t.totalRetenciones;
+    totalFinal = t.total;
   }
 
   // Método: agregar item

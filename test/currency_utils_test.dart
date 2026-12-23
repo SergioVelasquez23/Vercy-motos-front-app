@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vercy_motos/utils/currency_utils.dart';
+import 'package:vercy_motos/utils/format_utils.dart';
 
 TextEditingValue _apply(MilesInputFormatter f, String text) {
   return f.formatEditUpdate(
@@ -26,6 +27,38 @@ void main() {
     test('cero se formatea como \$0', () {
       expect(CurrencyUtils.format(0), '\$0');
     });
+
+    test('negativos conservan el signo después del símbolo', () {
+      expect(CurrencyUtils.format(-2000), '\$-2.000');
+    });
+
+    test('medio peso redondea hacia arriba', () {
+      expect(CurrencyUtils.format(1234.5), '\$1.235');
+    });
+
+    test('NaN e infinito dan \$0 en vez de texto raro', () {
+      expect(CurrencyUtils.format(double.nan), '\$0');
+      expect(CurrencyUtils.format(double.infinity), '\$0');
+    });
+
+    test('un negativo que redondea a cero no muestra "-0"', () {
+      expect(CurrencyUtils.format(-0.4), '\$0');
+      expect(formatCurrency(-0.4), '\$0');
+    });
+
+    test('millones agrupan cada tres dígitos', () {
+      expect(CurrencyUtils.format(1234567), '\$1.234.567');
+    });
+  });
+
+  group('una sola implementación: CurrencyUtils.format == formatCurrency', () {
+    const valores = <double>[0, 1, 999, 1000, 55500, 1234.5, 1234.4, -2000, -0.4, 108510, 1234567.89];
+    for (final v in valores) {
+      test('$v', () {
+        expect(CurrencyUtils.format(v), formatCurrency(v));
+        expect(CurrencyUtils.formatPlain(v), formatNumberWithDots(v));
+      });
+    }
   });
 
   group('CurrencyUtils.formatForMilesInput', () {

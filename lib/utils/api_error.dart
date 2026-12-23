@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
+
+import 'package:http/http.dart' as http;
 
 /// Mirrors the backend `ErrorCode` enum from `GlobalExceptionHandler.java`.
 ///
@@ -56,7 +60,8 @@ enum BackendErrorCode {
 
 BackendErrorCode _parseCode(String? raw) {
   switch (raw?.toUpperCase()) {
-    case 'VALIDATION_ERROR':       return BackendErrorCode.validationError;
+    case 'VALIDATION_ERROR':
+    case 'BAD_REQUEST':            return BackendErrorCode.validationError;
     case 'FIELD_VALIDATION':
     case 'FIELD_VALIDATION_ERROR': return BackendErrorCode.fieldValidation;
     case 'MISSING_PARAMETER':      return BackendErrorCode.missingParameter;
@@ -197,7 +202,10 @@ BackendException _build(String body, int statusCode, {String? prefix}) {
       // Some handlers put errorCode inside meta when top-level code is missing.
       if (rawCode.isEmpty) rawCode = (meta['errorCode'] as String?) ?? '';
     }
-  } catch (_) {}
+  } catch (_) {
+    // El cuerpo no es JSON (p. ej. una página de error del proxy): se queda el mensaje
+    // genérico 'Error <código>' y el código se deduce del estado HTTP.
+  }
 
   final errorCode = rawCode.isNotEmpty
       ? _parseCode(rawCode)
@@ -248,8 +256,59 @@ Never throwBackendError(String body, int statusCode, {String? prefix}) =>
 /// ```
 Never wrapOrThrow(Object e, {String context = 'Error de conexión'}) {
   if (e is BackendException) throw e;
+  if (e is NetworkException || e is SessionExpiredException) throw e;
+  if (isNetworkError(e)) {
+    throw NetworkException('$context: $e', isTimeout: isTimeoutError(e));
+  }
   throw Exception('$context: $e');
 }
+
+// ── Errores tipados (no detectar por texto) ──────────────────────────────────
+
+/// Fallo de red o timeout (sin respuesta del servidor).
+///
+/// En web el texto de estos errores cambia entre navegadores, por eso se
+/// detecta por tipo con [isNetworkError] y no con `e.toString().contains(...)`.
+class NetworkException implements Exception {
+  final String message;
+  final bool isTimeout;
+  const NetworkException(this.message, {this.isTimeout = false});
+
+  @override
+  String toString() => message;
+}
+
+/// El backend respondió 401: la sesión expiró o las credenciales no valen.
+class SessionExpiredException implements Exception {
+  final String message;
+  const SessionExpiredException(
+      [this.message = 'No autorizado. Verifica tus credenciales.']);
+
+  @override
+  String toString() => message;
+}
+
+/// `true` si [e] es un fallo de red: sin conexión, timeout o error del cliente
+/// HTTP (en web, `http.ClientException` es lo que lanza el navegador).
+bool isNetworkError(Object e) =>
+    e is NetworkException ||
+    e is TimeoutException ||
+    e is SocketException ||
+    e is http.ClientException;
+
+/// `true` si [e] es un timeout.
+bool isTimeoutError(Object e) =>
+    (e is NetworkException && e.isTimeout) || e is TimeoutException;
+
+/// `true` si el backend rechazó la operación por un conflicto con el estado actual (409): por
+/// ejemplo, abrir una caja cuando ya hay otra abierta del mismo tipo. Úsalo en vez de buscar el
+/// texto del mensaje.
+bool isConflictError(Object e) => e is BackendException && e.isConflict;
+
+/// `true` si [e] indica sesión vencida (401).
+bool isSessionExpired(Object e) =>
+    e is SessionExpiredException ||
+    (e is BackendException && e.statusCode == 401);
 
 /// Extracts the user-facing message from any exception.
 ///

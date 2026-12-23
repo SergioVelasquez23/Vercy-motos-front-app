@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/caja/pagar_desde_caja.dart';
@@ -12,6 +11,7 @@ import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/submit_guard.dart';
+import '../utils/datetime_utils.dart';
 
 class GastosProgramadosScreen extends StatefulWidget {
   const GastosProgramadosScreen({Key? key}) : super(key: key);
@@ -174,12 +174,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
               if (monto > 0) {
                 Navigator.pop(context, monto);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ingrese un monto válido'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
+                showWarningSnackBar(context, 'Ingrese un monto válido');
               }
             },
             child: const Text('Marcar Pagado'),
@@ -589,7 +584,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: estadoColor?.withOpacity(0.1),
+                    color: estadoColor?.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -683,7 +678,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                         ).textTheme.bodySmall?.copyWith(color: Colors.green),
                       ),
                       Text(
-                        DateFormat('dd/MM/yyyy').format(gasto.fechaUltimoPago!),
+                        DateTimeUtils.fecha(gasto.fechaUltimoPago!),
                         style: Theme.of(
                           context,
                         ).textTheme.bodySmall?.copyWith(color: Colors.green),
@@ -700,7 +695,7 @@ class _GastosProgramadosScreenState extends State<GastosProgramadosScreen>
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       Text(
-                        DateFormat('dd/MM/yyyy').format(gasto.proximaFecha!),
+                        DateTimeUtils.fecha(gasto.proximaFecha!),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -884,7 +879,7 @@ class __FormularioGastoProgramadoState
                 const SizedBox(height: 12),
 
                 DropdownButtonFormField<CategoriaGasto>(
-                  value: categoria,
+                  initialValue: categoria,
                   decoration: const InputDecoration(
                     labelText: 'Categoría',
                     border: OutlineInputBorder(),
@@ -904,7 +899,7 @@ class __FormularioGastoProgramadoState
                 const SizedBox(height: 12),
 
                 DropdownButtonFormField<FrecuenciaGasto>(
-                  value: frecuencia,
+                  initialValue: frecuencia,
                   decoration: const InputDecoration(
                     labelText: 'Frecuencia',
                     border: OutlineInputBorder(),

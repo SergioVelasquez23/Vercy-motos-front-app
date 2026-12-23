@@ -1,21 +1,19 @@
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'format_utils.dart';
 
 /// Utilidades específicas para formateo de moneda en el sistema de cartera
 class CurrencyUtils {
-  static final NumberFormat _formatter = NumberFormat('#,##0', 'es_CO');
+  // Una sola implementación del formato de pesos en toda la app:
+  // formatNumberWithDots (format_utils.dart), que redondea al entero, usa
+  // puntos de miles y devuelve "0" para NaN/infinito.
 
-  /// Formatea un valor como moneda con símbolo de peso
+  /// Formatea un valor como moneda con símbolo de peso.
   /// Ejemplo: 55500 -> $55.500
-  static String format(double value) {
-    return '\$${_formatter.format(value)}';
-  }
+  static String format(double value) => '\$${formatNumberWithDots(value)}';
 
-  /// Formatea un valor como moneda sin símbolo
+  /// Formatea un valor como moneda sin símbolo.
   /// Ejemplo: 55500 -> 55.500
-  static String formatPlain(double value) {
-    return _formatter.format(value);
-  }
+  static String formatPlain(double value) => formatNumberWithDots(value);
 
   /// Formatea un valor con puntos de miles y, si tiene parte decimal, un
   /// último punto como separador decimal — el mismo formato que produce
@@ -143,6 +141,26 @@ class CurrencyUtils {
     final normalizado = parteDecimal.isEmpty ? parteEntera : '$parteEntera.$parteDecimal';
     return double.tryParse(normalizado) ?? 0.0;
   }
+
+  /// Como [parseDecimal], pero devuelve `null` si el campo está vacío.
+  /// Para montos opcionales (p. ej. precios de venta alternativos).
+  static double? parseDecimalOrNull(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return null;
+    return parseDecimal(t);
+  }
+
+  /// Como [parseDecimal], pero devuelve [porDefecto] si el campo está vacío.
+  static double parseDecimalOrDefault(String text, double porDefecto) {
+    final t = text.trim();
+    if (t.isEmpty) return porDefecto;
+    return parseDecimal(t);
+  }
+
+  /// Prellena un campo con [MilesInputFormatter] a partir de un monto
+  /// opcional: `null` queda vacío; si no, se formatea con puntos de miles.
+  static String formatForMilesInputOrEmpty(double? value) =>
+      value == null ? '' : formatForMilesInputAuto(value);
 
   /// Formatea un valor como porcentaje del total
   /// Ejemplo: formatPercentageOf(250, 1000) -> "25.0%"

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../services/libro_contable_service.dart';
 import '../services/pdf_service.dart';
@@ -9,6 +8,8 @@ import '../utils/dialogs_helper.dart';
 import '../widgets/reportes/rango_fechas_dialog.dart';
 import '../utils/snackbar_helper.dart';
 import '../config/constants.dart';
+import '../utils/datetime_utils.dart';
+import '../utils/format_utils.dart';
 
 /// Comparación de Períodos: mes actual vs. mes anterior, o un rango contra el
 /// mismo rango del año anterior — usando la utilidad real (ventas, costo de
@@ -184,7 +185,7 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
-          color: seleccionado ? Theme.of(context).primaryColor.withOpacity(0.15) : Colors.transparent,
+          color: seleccionado ? Theme.of(context).primaryColor.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: seleccionado ? Theme.of(context).primaryColor : Colors.grey.shade300,
@@ -357,7 +358,7 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
       children: [
         Text(etiqueta, style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
         Text(
-          esPorcentaje ? _formatearPorcentaje(valor) : '\$${_formatearMonto(valor)}',
+          esPorcentaje ? formatPorcentaje(valor) : '\$${formatNumberWithDots(valor)}',
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ],
@@ -445,7 +446,7 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
           : 'Rango vs. mismo rango del año anterior',
       'nombreNegocio': kNombreAppMayus,
       'fecha': formatearFechaCorta(ahora),
-      'hora': DateFormat('HH:mm').format(ahora),
+      'hora': DateTimeUtils.hora(ahora),
       'generadoPor': userProvider.userName ?? 'Sistema',
     };
   }
@@ -486,23 +487,4 @@ class _ComparativoPeriodosScreenState extends State<ComparativoPeriodosScreen> {
     }
   }
 
-  String _formatearMonto(dynamic monto) {
-    if (monto == null) return '0';
-    try {
-      final valor = double.parse(monto.toString());
-      return NumberFormat('#,##0', 'es_CO').format(valor);
-    } catch (e) {
-      return monto.toString();
-    }
-  }
-
-  String _formatearPorcentaje(dynamic porcentaje) {
-    if (porcentaje == null) return '0%';
-    try {
-      final valor = double.parse(porcentaje.toString());
-      return '${valor.toStringAsFixed(1)}%';
-    } catch (e) {
-      return '0%';
-    }
-  }
 }

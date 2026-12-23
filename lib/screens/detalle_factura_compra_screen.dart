@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/factura_compra.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_utils.dart';
+import '../utils/datetime_utils.dart';
 
 class DetalleFacturaCompraScreen extends StatelessWidget {
   final FacturaCompra factura;
@@ -72,17 +73,17 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
             _buildInfoRow(
               context,
               'Fecha de Factura:',
-              _formatearFecha(factura.fechaFactura),
+              DateTimeUtils.fecha(factura.fechaFactura),
             ),
             _buildInfoRow(
               context,
               'Fecha de Creación:',
-              _formatearFechaConHora(factura.fechaCreacion),
+              DateTimeUtils.fechaCortaHora12h(factura.fechaCreacion),
             ),
             _buildInfoRow(
               context,
               'Fecha de Vencimiento:',
-              _formatearFecha(factura.fechaVencimiento),
+              DateTimeUtils.fecha(factura.fechaVencimiento),
             ),
             if (factura.origenCompraEfectivo != null)
               _buildInfoRow(context, 'Origen de la compra:', factura.origenCompraEfectivo!),
@@ -91,7 +92,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
               children: [
                 Text(
                   'Estado:',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 ),
                 // Si está pagado desde caja, mostrar PAGADA independientemente del estado en la base de datos
                 // Usar el método auxiliar para determinar el estado visual
@@ -106,7 +107,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
               children: [
                 Text(
                   'Pagado desde caja:',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 ),
                 Row(
                   children: [
@@ -125,7 +126,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
                       style: TextStyle(
                         color: factura.pagadoDesdeCaja
                             ? Colors.green
-                            : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -167,7 +168,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
                   ),
                   subtitle: Text(
                     '${item.cantidad} ${item.unidad} x ${CurrencyUtils.format(item.precioUnitario)}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   ),
                   trailing: Text(
                     CurrencyUtils.format(item.subtotal),
@@ -227,7 +228,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
             Text(
               'Nota: El IVA ya está incluido en los precios',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
               ),
@@ -244,7 +245,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
           Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         ],
       ),
@@ -270,7 +271,7 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color),
       ),
@@ -285,15 +286,4 @@ class DetalleFacturaCompraScreen extends StatelessWidget {
     );
   }
 
-  String _formatearFecha(DateTime fecha) {
-    return '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
-  }
-
-  // Añadir método para formatear fecha con hora (formato 12h con AM/PM)
-  String _formatearFechaConHora(DateTime fecha) {
-    final hour24 = fecha.hour;
-    final hour12 = hour24 == 0 ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-    final period = hour24 >= 12 ? 'PM' : 'AM';
-    return '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')} ${hour12.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')} $period';
-  }
 }

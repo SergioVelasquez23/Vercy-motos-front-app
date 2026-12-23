@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../utils/api_error.dart';
 import '../utils/dialogs_helper.dart';
 import '../widgets/common/gradient_action_button.dart';
+import '../utils/snackbar_helper.dart';
 
 class TrasladosScreen extends StatefulWidget {
   const TrasladosScreen({super.key});
@@ -201,7 +202,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
                       SizedBox(height: 16),
                       Text(
                         'Cargando traslados...',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
                   ),
@@ -244,7 +245,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
                   'Gestiona los traslados de inventario entre bodegas',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -253,7 +254,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withOpacity(0.2),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -276,7 +277,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: Column(
         children: [
@@ -285,7 +286,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Buscar por número, solicitante, producto...',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               prefixIcon: Icon(Icons.search, color: AppTheme.primary),
               filled: true,
               fillColor: Theme.of(context).colorScheme.surface,
@@ -351,9 +352,9 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
     if (isIconOnly) {
       return Container(
         decoration: BoxDecoration(
-          color: color.withOpacity(0.15),
+          color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: IconButton(
           onPressed: onPressed,
@@ -371,9 +372,9 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
               boxShadow: AppTheme.primaryShadow,
             )
           : BoxDecoration(
-              color: color.withOpacity(0.15),
+              color: color.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: color.withOpacity(0.3)),
+              border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
       child: Material(
         color: Colors.transparent,
@@ -428,7 +429,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
@@ -440,7 +441,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
               children: [
                 // Encabezado fijo
                 Container(
-                  color: AppTheme.primary.withOpacity(0.1),
+                  color: AppTheme.primary.withValues(alpha: 0.1),
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -513,7 +514,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+          bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
         ),
       ),
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -525,7 +526,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -541,7 +542,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
               traslado.fechaSolicitud != null
                   ? DateFormat('yy-MM-dd HH:mm').format(traslado.fechaSolicitud!)
                   : '-',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 11),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 11),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -614,7 +615,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
           '¿Está seguro que desea eliminar el traslado ${traslado.numero ?? ''}?\n\n'
           'Producto: ${traslado.productoNombre ?? '-'}\n'
           'Cantidad: ${traslado.cantidad?.toStringAsFixed(0) ?? '-'}',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
@@ -651,7 +652,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
       ),
       child: Text(
         nombre,
@@ -672,7 +673,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
           Container(
             padding: EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.1),
+              color: AppTheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(50),
             ),
             child: Icon(
@@ -693,7 +694,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
           SizedBox(height: 8),
           Text(
             'Crea tu primer traslado de inventario',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
           ),
           SizedBox(height: 24),
           ElevatedButton.icon(
@@ -820,7 +821,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cerrar',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
             ),
           ),
         ],
@@ -836,7 +837,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
           Container(
             padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.1),
+              color: AppTheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: AppTheme.primary, size: 18),
@@ -848,7 +849,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
               children: [
                 Text(
                   label,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 12),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 12),
                 ),
                 Text(
                   value,
@@ -870,20 +871,7 @@ class _TrasladosScreenState extends State<TrasladosScreen> {
   }
 
   void _mostrarExito(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(mensaje)),
-          ],
-        ),
-        backgroundColor: AppTheme.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    showSuccessSnackBar(context, mensaje);
   }
 
 }
@@ -1199,7 +1187,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                 SizedBox(height: 4),
                 Text(
                   'Complete los datos para crear un nuevo traslado',
-                  style: TextStyle(color: Colors.white.withOpacity(0.8)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
                 ),
               ],
             ),
@@ -1209,7 +1197,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
             icon: Icon(Icons.list_alt),
             label: Text('Ver Traslados'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surface.withOpacity(0.2),
+              backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
               foregroundColor: Colors.white,
             ),
           ),
@@ -1224,7 +1212,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -1241,7 +1229,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
           Container(
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withOpacity(0.1),
+              color: AppTheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(50),
             ),
             child: Icon(Icons.arrow_forward, color: AppTheme.primary),
@@ -1281,10 +1269,10 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
+            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
           ),
           child: DropdownButtonFormField<String>(
-            value: value,
+            initialValue: value,
             decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(
@@ -1295,11 +1283,11 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
             hint: _cargandoBodegas
                 ? Text(
                     'Cargando...',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                   )
                 : Text(
                     'Seleccione',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                   ),
             dropdownColor: Theme.of(context).colorScheme.surface,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -1332,7 +1320,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1439,12 +1427,12 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppTheme.primary.withOpacity(0.1),
-            AppTheme.secondary.withOpacity(0.1),
+            AppTheme.primary.withValues(alpha: 0.1),
+            AppTheme.secondary.withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1471,13 +1459,13 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: stockOrigen > 0 
-                    ? AppTheme.success.withOpacity(0.15)
-                    : AppTheme.error.withOpacity(0.15),
+                    ? AppTheme.success.withValues(alpha: 0.15)
+                    : AppTheme.error.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: stockOrigen > 0 
-                      ? AppTheme.success.withOpacity(0.4)
-                      : AppTheme.error.withOpacity(0.4),
+                      ? AppTheme.success.withValues(alpha: 0.4)
+                      : AppTheme.error.withValues(alpha: 0.4),
                 ),
               ),
               child: Row(
@@ -1497,7 +1485,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                           Text(
                             'BODEGA ORIGEN',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1522,9 +1510,9 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.warning.withOpacity(0.15),
+                color: AppTheme.warning.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppTheme.warning.withOpacity(0.4)),
+                border: Border.all(color: AppTheme.warning.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
@@ -1581,9 +1569,9 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -1592,7 +1580,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
           Text(
             label,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               fontSize: 10,
             ),
           ),
@@ -1632,7 +1620,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
-            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
+            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
           ),
           child: RawAutocomplete<Producto>(
             optionsBuilder: (TextEditingValue textEditingValue) {
@@ -1675,7 +1663,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                         vertical: 12,
                       ),
                       hintText: 'Buscar o seleccionar producto...',
-                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                      hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                       prefixIcon: Icon(
                         Icons.search,
                         color: AppTheme.primary,
@@ -1688,7 +1676,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                             IconButton(
                               icon: Icon(
                                 Icons.clear,
-                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                                 size: 18,
                               ),
                               onPressed: () {
@@ -1702,7 +1690,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                             ),
                           Icon(
                             Icons.arrow_drop_down,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                           ),
                           SizedBox(width: 8),
                         ],
@@ -1729,7 +1717,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withOpacity(0.1),
+                            color: AppTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.vertical(
                               top: Radius.circular(8),
                             ),
@@ -1772,7 +1760,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                                   decoration: BoxDecoration(
                                     border: Border(
                                       bottom: BorderSide(
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 
                                           0.1,
                                         ),
                                       ),
@@ -1783,7 +1771,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                                       Container(
                                         padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          color: AppTheme.primary.withOpacity(
+                                          color: AppTheme.primary.withValues(alpha: 
                                             0.1,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -1814,7 +1802,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                                             Text(
                                               'Cod: ${producto.codigo ?? (producto.id.length >= 8 ? producto.id.substring(0, 8) : producto.id)}',
                                               style: TextStyle(
-                                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                                                 fontSize: 10,
                                               ),
                                             ),
@@ -1828,7 +1816,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppTheme.success.withOpacity(
+                                          color: AppTheme.success.withValues(alpha: 
                                             0.15,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -1862,7 +1850,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppTheme.warning.withOpacity(
+                                          color: AppTheme.warning.withValues(alpha: 
                                             0.15,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -1946,7 +1934,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
-            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.2)),
+            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.2)),
           ),
           child: TextField(
             controller: controller,
@@ -1961,7 +1949,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                 vertical: 12,
               ),
               hintText: hint,
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               suffixIcon: suffixIcon,
             ),
           ),
@@ -2000,7 +1988,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: Column(
         children: [
@@ -2039,13 +2027,13 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                         children: [
                           Icon(
                             Icons.inventory_2_outlined,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                             size: 40,
                           ),
                           SizedBox(height: 8),
                           Text(
                             'No hay productos agregados',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
                           ),
                         ],
                       ),
@@ -2065,7 +2053,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1),
                             ),
                           ),
                         ),
@@ -2100,14 +2088,14 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
                               flex: 2,
                               child: Text(
                                 _origenSeleccionado ?? '-',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             ),
                             Expanded(
                               flex: 2,
                               child: Text(
                                 _destinoSeleccionado ?? '-',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                               ),
                             ),
                             IconButton(
@@ -2144,7 +2132,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6).withOpacity(0.1)),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6).withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2163,7 +2151,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Observaciones adicionales...',
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
               filled: true,
               fillColor: Theme.of(context).colorScheme.surface,
               border: OutlineInputBorder(
@@ -2208,20 +2196,7 @@ class _FormularioCrearTrasladoState extends State<_FormularioCrearTraslado> {
   }
 
   void _mostrarExito(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 8),
-            Expanded(child: Text(mensaje)),
-          ],
-        ),
-        backgroundColor: AppTheme.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    showSuccessSnackBar(context, mensaje);
   }
 
 }

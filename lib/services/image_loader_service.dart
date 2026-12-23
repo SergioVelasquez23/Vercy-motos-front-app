@@ -1,3 +1,4 @@
+import '../utils/logger.dart';
 import 'dart:async';
 import '../models/producto.dart';
 import 'producto_service.dart';
@@ -102,7 +103,7 @@ class ImageLoaderService {
           _notificarListeners(producto.id, imagenUrl);
         }
       } catch (e) {
-          
+        appLog('Imágenes: no se pudo cargar la imagen de un producto', level: LogLevel.warning, error: e);
       } finally {
         // Remover de lista de carga
         _cargandoImagenes.remove(producto.id);

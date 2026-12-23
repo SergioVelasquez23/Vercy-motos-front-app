@@ -34,7 +34,7 @@ class DescripcionYRetencionesCompacto extends StatelessWidget {
             children: [
               Text(
                 'Descripción',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 14),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -43,7 +43,7 @@ class DescripcionYRetencionesCompacto extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: 'Descripción de la compra...',
-                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   filled: true,
                   fillColor: Theme.of(context).colorScheme.surface,
                   border: OutlineInputBorder(
